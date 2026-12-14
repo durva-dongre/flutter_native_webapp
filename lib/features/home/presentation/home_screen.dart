@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
+import '../../../core/theme/app_breakpoints.dart';
 import '../../../domain/learning_progress/activity_models.dart';
 import '../../../domain/learning_progress/home_dashboard_provider.dart';
 import '../../../shared/text/first_name.dart';
@@ -29,7 +30,10 @@ class HomeScreen extends ConsumerWidget {
 
     return AppNav(
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F4F6),
+        // Figma F2-01 (desktop) has a #F7F7F8 page behind the white container.
+        backgroundColor: AppBreakpoints.isWide(context)
+            ? const Color(0xFFF7F7F8)
+            : const Color(0xFFF4F4F6),
         body: dashboardAsync.when(
           loading: () => const LoadingView(),
           error: (err, stack) => LoadErrorView(
@@ -63,6 +67,8 @@ class _HomeDashboard extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isWide = constraints.maxWidth >= 760;
+        // The desktop design (Figma F2-01): a 1200 container, 32 at the sides.
+        final desktop = AppBreakpoints.isWide(context);
         final horizontalPadding = switch (constraints.maxWidth) {
           >= 980 => 24.0,
           >= 640 => 20.0,
@@ -75,7 +81,7 @@ class _HomeDashboard extends StatelessWidget {
             child: Container(
               width: double.infinity,
               height: double.infinity,
-              constraints: const BoxConstraints(maxWidth: 1060),
+              constraints: BoxConstraints(maxWidth: desktop ? 1200 : 1060),
               color: Colors.white,
               child: Column(
                 children: [
@@ -93,12 +99,14 @@ class _HomeDashboard extends StatelessWidget {
                   Expanded(
                     child: SingleChildScrollView(
                       physics: const BouncingScrollPhysics(),
-                      padding: EdgeInsets.fromLTRB(
-                        horizontalPadding,
-                        isWide ? 56 : 16,
-                        horizontalPadding,
-                        34,
-                      ),
+                      padding: desktop
+                          ? const EdgeInsets.fromLTRB(32, 24, 32, 16)
+                          : EdgeInsets.fromLTRB(
+                              horizontalPadding,
+                              isWide ? 56 : 16,
+                              horizontalPadding,
+                              34,
+                            ),
                       child: !dashboard.hasEnrollment
                           ? const _NoEnrollmentState()
                           : _StageContent(
@@ -175,6 +183,9 @@ class _StageContent extends StatelessWidget {
     }
 
     final card = _ActiveCard(stage: stage, unit: unit!);
+    if (AppBreakpoints.isWide(context)) {
+      return _DesktopActive(card: card);
+    }
     // Figma M-F2-01: the card alone, with no TAP Buddy picture under it.
     return Center(
       child: ConstrainedBox(
@@ -308,4 +319,34 @@ class _ActiveCard extends ConsumerWidget {
       LearningStage.completed => const SizedBox.shrink(),
     };
   }
+}
+
+/// Figma desktop F2-01: a 572 wide card with TAP Buddy beside it, 22 apart, the
+/// two centred on each other. Every stage (start, send, quiz, waiting) looks the
+/// same on desktop: the same 329 x 667 picture, only the card text changes
+/// (product team, 14 Dec).
+class _DesktopActive extends StatelessWidget {
+  const _DesktopActive({required this.card});
+
+  final Widget card;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        SizedBox(width: 572, child: card),
+        const SizedBox(width: 22),
+        // A fixed width keeps the card from moving when the picture has loaded.
+        const SizedBox(
+          width: 329,
+          child: HomeBuddyArt(
+            stage: LearningStage.startActivity,
+            maxHeight: 667,
+          ),
+        ),
+      ],
+    ),
+  );
 }

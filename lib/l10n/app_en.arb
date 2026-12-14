@@ -558,6 +558,7 @@
   },
   "classOfflineHint": "Looks like your internet is off. Tap the button below to try again.",
   "headerAskTap": "Ask TAP",
+  "headerAskTapBuddy": "Ask TAP Buddy",
   "askTapTitle": "TAP Buddy",
   "askTapSubtitle": "Your learning didi",
   "askTapToday": "Today",

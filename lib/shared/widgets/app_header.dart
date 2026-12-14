@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../l10n/l10n.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../core/theme/app_breakpoints.dart';
 import '../../core/theme/app_theme.dart';
 import 'build_info_toggle.dart';
 import 'app_icon.dart';
@@ -104,6 +105,10 @@ class AppHeader extends StatelessWidget {
           ],
         ),
       );
+    }
+
+    if (showStudentSummary && AppBreakpoints.isWide(context)) {
+      return _wideHeader(context);
     }
 
     return Container(
@@ -239,6 +244,52 @@ class AppHeader extends StatelessWidget {
       ),
     );
   }
+
+  /// Figma desktop F2-01: the co-brand lockup, then the greeting with the points
+  /// pill and "Ask TAP Buddy" at the right, closed by a 1 px line. The Home
+  /// screen gives it the 1200 container.
+  Widget _wideHeader(BuildContext context) => Container(
+    color: Colors.white,
+    padding: const EdgeInsets.fromLTRB(32, 24, 32, 0),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const PostOnboardingBrand(wide: true),
+        const SizedBox(height: 24),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                context.l10n.headerHi(studentName),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.inter(
+                  fontSize: 28,
+                  height: 36 / 28,
+                  letterSpacing: -0.14,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.textColor,
+                ),
+              ),
+            ),
+            MetricPill(label: context.l10n.headerPoints(points), wide: true),
+            if (onAskTap != null) ...[
+              const SizedBox(width: 12),
+              Container(width: 1, height: 32, color: const Color(0xFFC3C3CC)),
+              const SizedBox(width: 12),
+              AskTapButton(onPressed: onAskTap!, wide: true),
+            ],
+          ],
+        ),
+        const SizedBox(height: 24),
+        Container(
+          key: const ValueKey('header-divider'),
+          height: 1,
+          color: const Color(0xFFC3C3CC),
+        ),
+      ],
+    ),
+  );
 }
 
 /// A 1 px line under the Home header (Figma M-F2-01).
@@ -259,7 +310,11 @@ class _HeaderDivider extends StatelessWidget {
 /// The two logos with a thin line between them: the Figma "Co-brand Lockup"
 /// (M-F2-01): both logos 42 high, a 1 x 14 divider, gaps of 6 and 7.
 class PostOnboardingBrand extends StatelessWidget {
-  const PostOnboardingBrand({super.key});
+  const PostOnboardingBrand({super.key, this.wide = false});
+
+  /// Desktop (Figma F2-01): the tiles are 75 x 52 and 86 x 53, radius 8, with
+  /// 8 between each part.
+  final bool wide;
 
   // Figma "Co-brand Lockup": each logo is on a grey tile (#EEEEF1, radius 6.4),
   // 42 high; the tiles are 60 and 69 wide with 3.2 above and below the logo.
@@ -274,9 +329,45 @@ class PostOnboardingBrand extends StatelessWidget {
     child: Image.asset(asset, fit: BoxFit.contain),
   );
 
+  Widget _wideTile(String key, String asset, double w, double h, double pad) =>
+      Container(
+        key: ValueKey(key),
+        padding: EdgeInsets.symmetric(horizontal: pad, vertical: 4),
+        decoration: BoxDecoration(
+          color: const Color(0xFFEEEEF1),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Image.asset(asset, width: w, height: h, fit: BoxFit.cover),
+      );
+
   @override
   Widget build(BuildContext context) {
     // Long-press or 5 taps shows the build (see [BuildInfoToggle]).
+    if (wide) {
+      return BuildInfoToggle(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _wideTile('logo-tile-gov', 'assets/logos/gov-logo.png', 43, 44, 16),
+            const SizedBox(width: 8),
+            Container(
+              key: const ValueKey('logo-divider'),
+              width: 1,
+              height: 18,
+              color: const Color(0xFFC3C3CC),
+            ),
+            const SizedBox(width: 8),
+            _wideTile(
+              'logo-tile-tap',
+              'assets/logos/tap-otherLogo.png',
+              62,
+              45,
+              12,
+            ),
+          ],
+        ),
+      );
+    }
     return BuildInfoToggle(
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -313,30 +404,41 @@ class MetricPill extends StatelessWidget {
   final String label;
   final bool activity;
 
-  const MetricPill({super.key, required this.label, this.activity = false});
+  /// Desktop (Figma "Points Pill/desktop"): 18 / 24 text, grey, border #DEDEE3.
+  final bool wide;
+
+  const MetricPill({
+    super.key,
+    required this.label,
+    this.activity = false,
+    this.wide = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       key: const ValueKey('points-pill'),
       height: 40,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      padding: EdgeInsets.symmetric(horizontal: wide ? 15 : 14),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: const Color(0xFFE7E7EF)),
+        border: Border.all(
+          color: wide ? AppTheme.borderColor : const Color(0xFFE7E7EF),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           activity ? const ActivityPointsCoin() : const PointsCoin(),
-          const SizedBox(width: 8),
+          SizedBox(width: wide ? 4 : 8),
           Text(
             label,
             style: GoogleFonts.inter(
-              fontSize: 16,
+              fontSize: wide ? 18 : 16,
+              height: wide ? 24 / 18 : null,
               fontWeight: FontWeight.w500,
-              color: const Color(0xFF3A3A46),
+              color: wide ? AppTheme.subheadingColor : const Color(0xFF3A3A46),
               letterSpacing: 0,
             ),
           ),
@@ -348,18 +450,23 @@ class MetricPill extends StatelessWidget {
 
 /// "Ask TAP": the quiet lavender button of the design that opens the help panel.
 class AskTapButton extends StatelessWidget {
-  const AskTapButton({super.key, required this.onPressed});
+  const AskTapButton({super.key, required this.onPressed, this.wide = false});
 
   final VoidCallback onPressed;
+
+  /// Desktop (Figma "Secondary Button/desktop-48"): the longer text of the copy
+  /// sheet, "Ask TAP Buddy" (TXT-0297).
+  final bool wide;
 
   // Figma "Ask TAP": 96 wide and 48 high.
   @override
   Widget build(BuildContext context) => AppTonalButton(
-    label: context.l10n.headerAskTap,
+    label: wide ? context.l10n.headerAskTapBuddy : context.l10n.headerAskTap,
     onPressed: onPressed,
     height: 48,
-    minWidth: 96,
-    radius: 20,
+    minWidth: wide ? 0 : 96,
+    radius: wide ? 12 : 20,
+    desktop: wide,
   );
 }
 

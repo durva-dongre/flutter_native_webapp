@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../core/theme/app_text.dart';
 
 /// The secondary button of the Figma ("Secondary Button/mobile-48"): light purple
@@ -14,6 +15,7 @@ class AppTonalButton extends StatelessWidget {
     this.height = 48,
     this.minWidth = 0,
     this.radius = 12,
+    this.desktop = false,
   });
 
   final String label;
@@ -27,6 +29,9 @@ class AppTonalButton extends StatelessWidget {
   /// 12 by default (Figma radius-md).
   final double radius;
 
+  /// Figma "Secondary Button/desktop-48": 24 side padding, label 18 / 24 medium.
+  final bool desktop;
+
   @override
   Widget build(BuildContext context) {
     return FilledButton(
@@ -36,7 +41,7 @@ class AppTonalButton extends StatelessWidget {
         foregroundColor: const Color(0xFF3E3EA8),
         minimumSize: Size(minWidth, height),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: EdgeInsets.symmetric(horizontal: desktop ? 24 : 16),
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radius),
@@ -50,7 +55,14 @@ class AppTonalButton extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppText.labelLarge(color: const Color(0xFF3E3EA8)),
+              style: desktop
+                  ? GoogleFonts.inter(
+                      fontSize: 18,
+                      height: 24 / 18,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFF3E3EA8),
+                    )
+                  : AppText.labelLarge(color: const Color(0xFF3E3EA8)),
             ),
           ),
           if (trailing != null) ...[

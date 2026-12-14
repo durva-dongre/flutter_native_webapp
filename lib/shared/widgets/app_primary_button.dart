@@ -15,6 +15,7 @@ class AppPrimaryButton extends StatelessWidget {
     this.loading = false,
     this.tall = false,
     this.desktop = false,
+    this.labelStyle,
   });
 
   static const double height = 52;
@@ -32,6 +33,10 @@ class AppPrimaryButton extends StatelessWidget {
 
   /// Figma "Primary CTA/desktop": 80 high, label 20 / 30 regular.
   final bool desktop;
+
+  /// For a desktop button whose Figma label is not 20 / 30 regular (the Home
+  /// card button is 18 / 24 medium).
+  final TextStyle? labelStyle;
 
   double get _height => desktop ? 80 : (tall ? tallHeight : height);
 
@@ -77,11 +82,13 @@ class AppPrimaryButton extends StatelessWidget {
               child: Text(
                 label,
                 maxLines: 1,
-                style: GoogleFonts.inter(
-                  fontSize: desktop ? 20 : 18,
-                  height: desktop ? 30 / 20 : null,
-                  fontWeight: desktop ? FontWeight.w400 : FontWeight.w600,
-                ),
+                style:
+                    labelStyle ??
+                    GoogleFonts.inter(
+                      fontSize: desktop ? 20 : 18,
+                      height: desktop ? 30 / 20 : null,
+                      fontWeight: desktop ? FontWeight.w400 : FontWeight.w600,
+                    ),
               ),
             ),
     );

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../core/router/app_routes.dart';
+import '../../core/theme/app_breakpoints.dart';
 import '../../core/theme/app_theme.dart';
 import 'app_icon.dart';
 
@@ -55,6 +56,35 @@ class _BottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).matchedLocation;
 
+    // Figma "Bottom Nav/desktop/v1": items 110 wide, 160 apart, 20 / 30 labels.
+    if (AppBreakpoints.isWide(context)) {
+      return Material(
+        color: Colors.white,
+        child: SafeArea(
+          top: false,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 64, vertical: 4),
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: AppTheme.borderColor)),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (final (i, item) in items.indexed) ...[
+                  if (i > 0) const SizedBox(width: 160),
+                  _WideNavItem(
+                    item: item,
+                    active: _isActive(item, location),
+                    atRoute: location == item.route,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     return Material(
       color: Colors.white,
       child: SafeArea(
@@ -93,6 +123,65 @@ bool _isActive(_NavDestination item, String location) =>
     location == item.route ||
     (item.route == AppRoutes.home && location == AppRoutes.classroom) ||
     (item.route == AppRoutes.me && location == AppRoutes.profile);
+
+class _WideNavItem extends StatelessWidget {
+  final _NavDestination item;
+  final bool active;
+  final bool atRoute;
+
+  const _WideNavItem({
+    required this.item,
+    required this.active,
+    required this.atRoute,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = active ? Colors.white : AppTheme.subheadingColor;
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: atRoute ? null : () => GoRouter.of(context).go(item.route),
+      child: Container(
+        width: 110,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: active ? AppTheme.buttonColor : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: active ? AppTheme.buttonColor : AppTheme.subheadingColor,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Center(
+                child: AppIcon(
+                  active ? item.solidIcon : item.icon,
+                  size: 24,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              item.label(context.l10n),
+              style: GoogleFonts.inter(
+                fontSize: 20,
+                height: 30 / 20,
+                fontWeight: FontWeight.w500,
+                color: color,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class _NavItem extends StatelessWidget {
   final _NavDestination item;

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/theme/app_breakpoints.dart';
 import '../../../../core/theme/app_text.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
 import 'card_deck_wrapper.dart';
 
@@ -44,7 +46,11 @@ class ActivityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     // Figma "Activity card": padding 16 and gap 16. The card is as high as its
     // content, with no empty space above the button.
+    // Desktop (Figma F2-01 "Card v2- Home"): a 240 picture, the title in Desktop
+    // Title (28 / 36), and an 80 high button with a 18 / 24 medium label.
+    final wide = AppBreakpoints.isWide(context);
     return CardDeckWrapper(
+      wide: wide,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -53,7 +59,7 @@ class ActivityCard extends StatelessWidget {
           children: [
             Container(
               key: const ValueKey('activity-thumb'),
-              height: 176,
+              height: wide ? 240 : 176,
               decoration: BoxDecoration(
                 color: const Color(0xFFEEEEF1),
                 borderRadius: BorderRadius.circular(14),
@@ -75,7 +81,18 @@ class ActivityCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (status != null) ...[status!, const SizedBox(height: 12)],
-                  Text(title, style: AppText.title()),
+                  Text(
+                    title,
+                    style: wide
+                        ? GoogleFonts.inter(
+                            fontSize: 28,
+                            height: 36 / 28,
+                            letterSpacing: -0.14,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.textColor,
+                          )
+                        : AppText.title(),
+                  ),
                   if (chip != null) ...[const SizedBox(height: 12), chip!],
                   if (body != null) ...[
                     const SizedBox(height: 12),
@@ -90,6 +107,14 @@ class ActivityCard extends StatelessWidget {
                 label: buttonLabel!,
                 onPressed: onPressed,
                 tall: true,
+                desktop: wide,
+                labelStyle: wide
+                    ? GoogleFonts.inter(
+                        fontSize: 18,
+                        height: 24 / 18,
+                        fontWeight: FontWeight.w500,
+                      )
+                    : null,
               ),
             ],
           ],
@@ -120,11 +145,16 @@ class ActivityChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Desktop (Figma "Chips/gamification-points"): 20 coin, 14 / 20 medium text,
+    // 8 at the left, 12 at the right, 6 above and below.
+    final wide = AppBreakpoints.isWide(context);
     return Align(
       alignment: Alignment.centerLeft,
       child: Container(
         key: const ValueKey('activity-chip'),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        padding: wide
+            ? const EdgeInsets.fromLTRB(8, 6, 12, 6)
+            : const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
           color: const Color(0xFFFCEFD6),
           borderRadius: BorderRadius.circular(999),
@@ -132,14 +162,18 @@ class ActivityChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            leading ?? Icon(icon, size: 16, color: const Color(0xFFE8A13B)),
+            if (wide && leading != null)
+              SizedBox(width: 20, height: 20, child: FittedBox(child: leading))
+            else
+              leading ?? Icon(icon, size: 16, color: const Color(0xFFE8A13B)),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
                 text,
                 style: GoogleFonts.inter(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                  fontSize: wide ? 14 : 13,
+                  height: wide ? 20 / 14 : null,
+                  fontWeight: wide ? FontWeight.w500 : FontWeight.w600,
                   color: const Color(0xFF9A5B00),
                   letterSpacing: 0,
                 ),
