@@ -873,6 +873,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get headerAskTap => 'TAP से पूछो';
 
   @override
+  String get headerAskTapBuddy => 'TAP Buddy से पूछो';
+
+  @override
   String get askTapTitle => 'TAP Buddy';
 
   @override

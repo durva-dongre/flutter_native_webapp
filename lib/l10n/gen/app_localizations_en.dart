@@ -874,6 +874,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get headerAskTap => 'Ask TAP';
 
   @override
+  String get headerAskTapBuddy => 'Ask TAP Buddy';
+
+  @override
   String get askTapTitle => 'TAP Buddy';
 
   @override

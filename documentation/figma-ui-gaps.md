@@ -267,3 +267,18 @@ Still open:
 3. **What does the Home card show for points, if anything?** The design shows "+40 points". R-75 gives points for each step (video +10, sharing +25, each correct quiz answer +1, valid work +10), not one total for the activity. Neither the requirements nor the docs say which number the card shows. Options: show nothing, show the sum of the steps, or show only the steps that give points at once. The product team has to decide (R-4).
 4. Does the accent color change to green (R-8)?
 5. The Gallery design is still being shaped (R-6).
+
+## Desktop and mobile alignment, December 2026
+
+Where the app and the Figma differ **on purpose**, or where we need an answer from the product team. Each task adds its rows. Figma file `KNgh2B5HnZT7YMRdLWpp45`, page "App Design_Jan'27 Release".
+
+| Screen | What differs | Why | Who decides |
+|---|---|---|---|
+| F1 / M-F1 Who is learning | The Figma text is "Hi Champ, please select who I will talk to". The app uses the copy sheet text. | The copy sheet wins over Figma text. | Product team: confirm the sheet text is final. |
+| F1 / M-F1 Who is learning | No "Hear again" button. | v1 has no audio (R-10, R-17). | Product team: v1.1 audio. |
+| F1 / M-F1 Who is learning | The "Selected" chip uses the Figma check icon. The copy "Selected ✓" has its own tick, so the app removes it. | One tick only. | Product team: use "Selected" in the sheet. |
+| F2-01 Home (desktop) | Quiz, send-work and waiting stages show the same TAP Buddy picture as the start stage. | Product team, 14 Dec: only the messages change. | Product team: confirm for "feedback ready". |
+| F2-01 Home (desktop) | The bottom bar says "Profile". Figma says "Me". | The app text comes from the copy sheet. | Product team: confirm the label. |
+| F2-01 Home (desktop) | The "done" screen keeps its own two-picture layout. | There is no desktop frame for it. | Design team. |
+| F2-01 Home (desktop) | The card button label is 18/24 medium. On the sign-in screens it is 20/30 regular. | Each frame was followed as drawn. | Design team: one style? |
+| Desktop sign-in and Home | Names and points in the frames ("Aarav", "3 Points", "+40") are samples. The app shows the student's name and the points from `/app/config`. | A sample is not a rule. | None. |

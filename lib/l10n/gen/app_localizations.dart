@@ -1568,6 +1568,12 @@ abstract class AppLocalizations {
   /// **'Ask TAP'**
   String get headerAskTap;
 
+  /// No description provided for @headerAskTapBuddy.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask TAP Buddy'**
+  String get headerAskTapBuddy;
+
   /// No description provided for @askTapTitle.
   ///
   /// In en, this message translates to:
