@@ -6,8 +6,11 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/router/app_routes.dart';
+import '../../../core/theme/app_breakpoints.dart';
 import '../../../domain/profile/profile_provider.dart';
 import '../../../shared/widgets/app_primary_button.dart';
+import '../../../shared/widgets/auth_frame.dart';
+import '../../../shared/widgets/tap_buddy_disc.dart';
 
 class WelcomeBackScreen extends ConsumerStatefulWidget {
   const WelcomeBackScreen({super.key, this.onDone});
@@ -26,9 +29,6 @@ class _WelcomeBackScreenState extends ConsumerState<WelcomeBackScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final isDesktop = size.width > 800;
-
     final activeProfileAsync = ref.watch(activeProfileProvider);
     // The class comes with the login (copy sheet TXT-0113); without it the
     // heading has no class line.
@@ -37,95 +37,38 @@ class _WelcomeBackScreenState extends ConsumerState<WelcomeBackScreen> {
       activeProfileAsync.valueOrNull?.studentName,
       fallback: context.l10n.welcomeThere,
     );
+    // One heading with both lines, as in the design (M-F1-04, F1-04).
+    final heading = grade.isEmpty
+        ? context.l10n.welcomeHeadingNoClass(studentName)
+        : context.l10n.welcomeHeading(studentName, grade);
+    final wide = AppBreakpoints.isWide(context);
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-          child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Image.asset(
-                    'assets/logos/gov-logo.png',
-                    height: isDesktop ? 64 : 54,
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) =>
-                        const SizedBox.shrink(),
-                  ),
-                  Image.asset(
-                    'assets/logos/tap_logo.png',
-                    height: isDesktop ? 48 : 38,
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) =>
-                        const SizedBox.shrink(),
-                  ),
-                ],
+    return AuthFrame(
+      child: SizedBox(
+        width: wide ? 461 : double.infinity,
+        child: Column(
+          children: [
+            TapBuddyDisc(size: wide ? 438 : 240),
+            SizedBox(height: wide ? 45 : 16),
+            Text(
+              heading,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.inter(
+                fontSize: wide ? 28 : 24,
+                height: wide ? 36 / 28 : 32 / 24,
+                letterSpacing: wide ? -0.14 : 0,
+                fontWeight: FontWeight.w700,
+                color: const Color(0xFF1C1C21),
               ),
-
-              const Spacer(),
-
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Center(
-                    child: Container(
-                      width: isDesktop ? 300 : 240,
-                      height: isDesktop ? 300 : 240,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFE8E8FB),
-                        shape: BoxShape.circle,
-                      ),
-                      padding: const EdgeInsets.all(24),
-                      child: Center(
-                        child: Image.asset(
-                          'assets/onboarding/hello_welcome.png',
-                          fit: BoxFit.contain,
-                          errorBuilder: (context, error, stackTrace) =>
-                              const Icon(
-                                Icons.person,
-                                size: 100,
-                                color: Color(0xFF5B5BD6),
-                              ),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 32),
-
-                  // One heading with both lines, as in the design (M-F1-04).
-                  Text(
-                    grade.isEmpty
-                        ? context.l10n.welcomeHeadingNoClass(studentName)
-                        : context.l10n.welcomeHeading(studentName, grade),
-                    style: GoogleFonts.inter(
-                      fontSize: 24,
-                      height: 1.3,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF1C1C21),
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-
-                  const SizedBox(height: 40),
-
-                  SizedBox(
-                    width: isDesktop ? 320 : double.infinity,
-                    child: AppPrimaryButton(
-                      label: context.l10n.buttonContinue,
-                      onPressed: _goHome,
-                    ),
-                  ),
-                ],
-              ),
-
-              const Spacer(flex: 2),
-            ],
-          ),
+            ),
+            SizedBox(height: wide ? 30 : 16),
+            AppPrimaryButton(
+              desktop: wide,
+              tall: true,
+              label: context.l10n.buttonContinue,
+              onPressed: _goHome,
+            ),
+          ],
         ),
       ),
     );

@@ -6,11 +6,15 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/router/app_routes.dart';
+import '../../../core/theme/app_breakpoints.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../domain/auth/auth_provider.dart';
 import '../../../domain/auth/redeemed_student.dart';
 import '../../../domain/profile/profile_provider.dart';
 import '../../../domain/program_content/program_content_provider.dart';
+import '../../../shared/widgets/app_icon.dart';
+import '../../../shared/widgets/auth_frame.dart';
+import '../../../shared/widgets/tap_buddy_disc.dart';
 
 class ProfileSelectScreen extends ConsumerStatefulWidget {
   const ProfileSelectScreen({super.key});
@@ -52,95 +56,52 @@ class _ProfileSelectScreenState extends ConsumerState<ProfileSelectScreen> {
   Widget build(BuildContext context) {
     final profilesAsync = ref.watch(linkRosterProvider);
     final courseNames = ref.watch(courseNameByIdProvider).valueOrNull ?? {};
+    final l = context.l10n;
+    // Figma M-F1-01 (375) and F1-01 (1440): same shape, bigger sizes on desktop.
+    final wide = AppBreakpoints.isWide(context);
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // The two logos, as in the design (M-F1-01).
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Image.asset(
-                        'assets/logos/gov-logo.png',
-                        height: 54,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                      ),
-                      Image.asset(
-                        'assets/logos/tap_logo.png',
-                        height: 38,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  Center(
-                    child: Container(
-                      width: 160,
-                      height: 160,
-                      padding: const EdgeInsets.all(14),
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFE8E8FB),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Image.asset(
-                        'assets/onboarding/hello_welcome.png',
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => const Icon(
-                          Icons.person,
-                          size: 80,
-                          color: Color(0xFF5B5BD6),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    context.l10n.profileWelcome,
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.inter(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF1C1C21),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    context.l10n.profilePickPrompt,
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.inter(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w400,
-                      color: const Color(0xFF6E6E7A),
-                    ),
-                  ),
-                  const SizedBox(height: 22),
-                  if (_errorText != null) ...[
-                    _ErrorBanner(text: _errorText!),
-                    const SizedBox(height: 16),
-                  ],
-                  profilesAsync.when(
-                    data: (profiles) => _buildRows(profiles, courseNames),
-                    loading: () => const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 48),
-                      child: Center(child: CircularProgressIndicator()),
-                    ),
-                    error: (err, stack) =>
-                        _ErrorBanner(text: context.l10n.profilesLoadFailed),
-                  ),
-                ],
+    return AuthFrame(
+      child: SizedBox(
+        width: wide ? 560 : double.infinity,
+        child: Column(
+          children: [
+            TapBuddyDisc(size: wide ? 262.8 : 160),
+            SizedBox(height: wide ? 32 : 16),
+            Text(
+              l.profileWelcome,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.inter(
+                fontSize: wide ? 28 : 24,
+                height: wide ? 36 / 28 : 32 / 24,
+                letterSpacing: wide ? -0.14 : 0,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.textColor,
               ),
             ),
-          ),
+            SizedBox(height: wide ? 8 : 16),
+            Text(
+              l.profilePickPrompt,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.inter(
+                fontSize: wide ? 18 : 16,
+                height: wide ? 27 / 18 : 24 / 16,
+                color: wide ? Colors.black : AppTheme.subheadingColor,
+              ),
+            ),
+            const SizedBox(height: 16),
+            if (_errorText != null) ...[
+              _ErrorBanner(text: _errorText!),
+              const SizedBox(height: 16),
+            ],
+            profilesAsync.when(
+              data: (profiles) => _buildRows(profiles, courseNames, wide),
+              loading: () => const Padding(
+                padding: EdgeInsets.symmetric(vertical: 48),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+              error: (err, stack) => _ErrorBanner(text: l.profilesLoadFailed),
+            ),
+          ],
         ),
       ),
     );
@@ -149,6 +110,7 @@ class _ProfileSelectScreenState extends ConsumerState<ProfileSelectScreen> {
   Widget _buildRows(
     List<RedeemedStudent> profiles,
     Map<String, String> courseNames,
+    bool wide,
   ) {
     if (profiles.isEmpty) {
       return Padding(
@@ -170,8 +132,10 @@ class _ProfileSelectScreenState extends ConsumerState<ProfileSelectScreen> {
         .firstOrNull;
     return Column(
       children: [
-        for (final profile in profiles) ...[
+        for (final (i, profile) in profiles.indexed) ...[
           _StudentRow(
+            wide: wide,
+            index: i,
             profile: profile,
             subject: courseNames[profile.courseId],
             selected: _pickedStudentId == profile.studentId,
@@ -179,12 +143,15 @@ class _ProfileSelectScreenState extends ConsumerState<ProfileSelectScreen> {
                 ? () => setState(() => _pickedStudentId = profile.studentId)
                 : null,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
         ],
-        // The design: a Continue button appears after a student is picked.
+        // The design: a Continue button appears after a student is picked. On
+        // desktop it sits 32 below the rows (Figma F1-02).
         if (picked != null) ...[
-          const SizedBox(height: 8),
+          if (wide) const SizedBox(height: 16),
           AppPrimaryButton(
+            desktop: wide,
+            tall: true,
             label: context.l10n.buttonContinue,
             loading: _selectingStudentId != null,
             onPressed: () => _selectProfile(picked),
@@ -195,122 +162,175 @@ class _ProfileSelectScreenState extends ConsumerState<ProfileSelectScreen> {
   }
 }
 
-/// One student: initials, name, "Class N • subject" and a Select button.
+/// One student: initials, name, "Class N • subject" and a Select chip. The whole
+/// row is the tap target (Figma "Sibling Switch Row v2").
 class _StudentRow extends StatelessWidget {
   const _StudentRow({
     required this.profile,
     required this.subject,
     required this.onSelect,
     required this.selected,
+    required this.wide,
+    required this.index,
   });
 
   final RedeemedStudent profile;
   final String? subject;
   final VoidCallback? onSelect;
 
-  /// The picked row: a purple border and a "Selected ✓" tag instead of Select.
+  /// The picked row: accent-soft fill, a 2 px accent border and a "Selected" chip.
   final bool selected;
+
+  /// The desktop design: bigger text and avatar.
+  final bool wide;
+  final int index;
+
+  static const _accent = Color(0xFF3E3EA8);
+  static const _border = Color(0xFFDEDEE3);
+  static const _soft = Color(0xFFE8E8FB);
 
   @override
   Widget build(BuildContext context) {
-    final meta = [
-      if (profile.grade.isNotEmpty) context.l10n.profileClass(profile.grade),
+    final l = context.l10n;
+    final borderWidth = selected ? 2.0 : 1.0;
+    final metaColor = selected ? _accent : AppTheme.subheadingColor;
+    final parts = [
+      if (profile.grade.isNotEmpty) l.profileClass(profile.grade),
       if (subject != null && subject!.isNotEmpty) subject!,
-    ].join(' • ');
-    return Container(
-      key: selected ? ValueKey('student-${profile.studentId}-selected') : null,
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: selected ? const Color(0xFF5B5BD6) : const Color(0xFFDADAE3),
-          width: selected ? 2 : 1,
+    ];
+    final metaStyle = GoogleFonts.inter(
+      fontSize: 14,
+      height: 20 / 14,
+      color: metaColor,
+    );
+    final chipStyle = GoogleFonts.inter(
+      fontSize: wide ? 18 : 14,
+      height: wide ? 24 / 18 : 18 / 14,
+      fontWeight: FontWeight.w500,
+      color: selected ? _accent : AppTheme.textColor,
+    );
+    // Figma "Selected" has a check icon; the copy has its own tick.
+    final selectedLabel = l.profileSelected.replaceAll('✓', '').trim();
+    final avatar = wide ? 48.0 : 40.0;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onSelect,
+      child: Container(
+        key: selected
+            ? ValueKey('student-${profile.studentId}-selected')
+            : null,
+        // Figma draws the border inside the padding: the row is the same height
+        // picked or not.
+        padding: EdgeInsets.symmetric(
+          horizontal: (wide ? 16 : 12) - borderWidth,
+          vertical: 12 - borderWidth,
         ),
-      ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 22,
-            backgroundColor: const Color(0xFFE8E8FB),
-            child: Text(
-              _initials(profile.name),
-              style: GoogleFonts.inter(
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
-                color: const Color(0xFF5B5BD6),
+        decoration: BoxDecoration(
+          color: selected ? _soft : Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selected ? AppTheme.buttonColor : _border,
+            width: borderWidth,
+          ),
+        ),
+        child: Row(
+          children: [
+            // Figma avatar-1 and avatar-2 (desktop): the rows take turns.
+            Container(
+              width: avatar,
+              height: avatar,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: selected
+                    ? Colors.white
+                    : (wide && index.isOdd ? const Color(0xFFE4F5EA) : _soft),
+              ),
+              child: Text(
+                _initials(profile.name),
+                style: GoogleFonts.inter(
+                  fontSize: wide ? 18 : 14,
+                  height: wide ? 27 / 18 : 20 / 14,
+                  color: _accent,
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  profile.name.isEmpty
-                      ? context.l10n.profileStudent
-                      : profile.name,
-                  style: GoogleFonts.inter(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                    color: const Color(0xFF1C1C21),
-                  ),
-                ),
-                if (meta.isNotEmpty) ...[
-                  const SizedBox(height: 4),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    meta,
+                    profile.name.isEmpty ? l.profileStudent : profile.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.inter(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
-                      color: const Color(0xFF6E6E7A),
+                      fontSize: wide ? 18 : 16,
+                      height: wide ? 27 / 18 : 24 / 16,
+                      fontWeight: wide ? FontWeight.w400 : FontWeight.w500,
+                      color: AppTheme.textColor,
                     ),
                   ),
+                  if (parts.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        for (final (i, part) in parts.indexed) ...[
+                          if (i > 0)
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: metaColor,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          Text(part, style: metaStyle),
+                        ],
+                      ],
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-          const SizedBox(width: 10),
-          selected
-              ? Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFE8E8FB),
-                    borderRadius: BorderRadius.all(Radius.circular(999)),
-                  ),
-                  child: Text(
-                    context.l10n.profileSelected,
-                    style: GoogleFonts.inter(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF5B5BD6),
-                    ),
-                  ),
-                )
-              : OutlinedButton(
-                  onPressed: onSelect,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF1C1C21),
-                    side: const BorderSide(color: Color(0xFFDADAE3)),
-                    shape: const StadiumBorder(),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 12,
-                    ),
-                  ),
-                  child: Text(
-                    context.l10n.profileSelect,
-                    style: GoogleFonts.inter(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
+            const SizedBox(width: 12),
+            Container(
+              height: 34,
+              // The chip is 84 wide ("Select") or 115 ("Selected") in Figma, and
+              // grows for a longer word.
+              constraints: BoxConstraints(minWidth: selected ? 115 : 84),
+              padding: EdgeInsets.symmetric(horizontal: (wide ? 16 : 12) - 1),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: selected ? _soft : Colors.white,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: selected ? AppTheme.buttonColor : _border,
                 ),
-        ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    selected ? selectedLabel : l.profileSelect,
+                    style: chipStyle,
+                  ),
+                  if (selected) ...[
+                    SizedBox(width: wide ? 0 : 4),
+                    AppIcon(
+                      AppIcons.check,
+                      size: wide ? 24 : 16,
+                      color: _accent,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

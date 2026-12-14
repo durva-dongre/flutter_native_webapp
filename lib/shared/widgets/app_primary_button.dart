@@ -14,6 +14,7 @@ class AppPrimaryButton extends StatelessWidget {
     required this.onPressed,
     this.loading = false,
     this.tall = false,
+    this.desktop = false,
   });
 
   static const double height = 52;
@@ -29,13 +30,18 @@ class AppPrimaryButton extends StatelessWidget {
   /// 56 high, as the Figma button of the Home card, instead of 52.
   final bool tall;
 
+  /// Figma "Primary CTA/desktop": 80 high, label 20 / 30 regular.
+  final bool desktop;
+
+  double get _height => desktop ? 80 : (tall ? tallHeight : height);
+
   @override
   Widget build(BuildContext context) {
     // Full width when the parent gives a width; the width of the label when it
     // does not (for example in a Row).
     return LayoutBuilder(
       builder: (context, constraints) => SizedBox(
-        height: tall ? tallHeight : height,
+        height: _height,
         width: constraints.hasBoundedWidth ? double.infinity : null,
         child: _button(),
       ),
@@ -51,8 +57,8 @@ class AppPrimaryButton extends StatelessWidget {
         disabledBackgroundColor: AppTheme.mutedLavender,
         disabledForegroundColor: Colors.white,
         elevation: 0,
-        minimumSize: Size(0, tall ? tallHeight : height),
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        minimumSize: Size(0, _height),
+        padding: EdgeInsets.symmetric(horizontal: desktop ? 32 : 20),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radius),
         ),
@@ -72,8 +78,9 @@ class AppPrimaryButton extends StatelessWidget {
                 label,
                 maxLines: 1,
                 style: GoogleFonts.inter(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
+                  fontSize: desktop ? 20 : 18,
+                  height: desktop ? 30 / 20 : null,
+                  fontWeight: desktop ? FontWeight.w400 : FontWeight.w600,
                 ),
               ),
             ),

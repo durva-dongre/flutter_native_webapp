@@ -7,6 +7,7 @@ import 'package:tapapp/domain/profile/active_profile_model.dart';
 import 'package:tapapp/domain/profile/profile_provider.dart';
 import 'package:tapapp/features/welcome/presentation/welcome_screen.dart';
 import 'package:tapapp/l10n/gen/app_localizations.dart';
+import 'package:tapapp/shared/widgets/tap_buddy_disc.dart';
 
 /// R-3: after the student is chosen there is a "Welcome back" screen. The
 /// Continue button works at once: a tester waited 5 seconds for nothing.
@@ -149,5 +150,53 @@ void main() {
         'Aarav, तुम्हें फिर से देखकर अच्छा लगा!\nचलो, देखते हैं क्या नया है।',
       );
     });
+  });
+
+  // Figma desktop F1-04 (1440): logos 97 x 99 and 275 x 65 at the two ends of a
+  // 1200 container, a 438 circle, and a Continue button 461 x 80.
+  testWidgets('desktop: the Figma sizes', (tester) async {
+    tester.view.physicalSize = const Size(1440, 1024);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    await _pumpFor(tester, 'Aarav Kumar', grade: '5');
+    final button = find.byType(ElevatedButton);
+    expect(tester.getSize(button), const Size(461, 80));
+    expect(tester.getCenter(button).dx, 720);
+    final gov = tester.getRect(
+      find.byWidgetPredicate((w) => w is Image && w.width == 97),
+    );
+    final tap = tester.getRect(
+      find.byWidgetPredicate((w) => w is Image && w.width == 275),
+    );
+    expect(
+      [gov.left, gov.size, tap.right, tap.size],
+      [120, const Size(97, 99), 1320, const Size(275, 65)],
+    );
+    final circle = tester.getRect(
+      find.byWidgetPredicate(
+        (w) => w is SizedBox && w.width == 438 && w.height == 438,
+      ),
+    );
+    expect(circle.top, 163, reason: '32 + 99 + 32 under the page top');
+    expect(
+      tester.getTopLeft(find.byType(Text).first).dy,
+      greaterThan(circle.bottom),
+    );
+  });
+
+  // Figma M-F1-04 (375): a 240 circle under the logos, the 24 / 32 heading and
+  // a Continue button 343 x 56, 16 between each.
+  testWidgets('mobile: the Figma sizes', (tester) async {
+    tester.view.physicalSize = const Size(375, 812);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    await _pumpFor(tester, 'Aarav Kumar', grade: '5');
+    expect(tester.getSize(find.byType(ElevatedButton)), const Size(343, 56));
+    final disc = tester.getRect(find.byType(TapBuddyDisc));
+    expect(disc.width, closeTo(240, 0.01));
+    expect(disc.height, closeTo(240, 0.01));
+    expect(disc.top, closeTo(12 + 57.261 + 16, 0.01), reason: 'top aligned');
+    final heading = find.textContaining('Aarav');
+    expect(tester.getTopLeft(heading).dy - disc.bottom, 16);
   });
 }
