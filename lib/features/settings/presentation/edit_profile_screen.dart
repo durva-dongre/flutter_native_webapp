@@ -126,7 +126,7 @@ class _EditProfileFormState extends State<EditProfileForm> {
   bool _sibling = false;
   bool _saving = false;
   late String _name;
-  late final String _savedLanguage;
+  late String _savedLanguage;
   late String _language;
 
   @override
@@ -138,6 +138,16 @@ class _EditProfileFormState extends State<EditProfileForm> {
     _savedLanguage = _language = AppConstants.languageCodeFor(widget.language);
     widget.firstName.addListener(_rebuild);
     widget.lastName.addListener(_rebuild);
+  }
+
+  // The screen loads the profile after the form opens, then rebuilds it: the
+  // saved name and language are the loaded ones.
+  // shortcut: any parent rebuild resets them, the screen only rebuilds on load.
+  @override
+  void didUpdateWidget(EditProfileForm old) {
+    super.didUpdateWidget(old);
+    _name = _fullName;
+    _savedLanguage = _language = AppConstants.languageCodeFor(widget.language);
   }
 
   @override

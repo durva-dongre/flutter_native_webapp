@@ -188,4 +188,40 @@ void main() {
     expect(find.text('98XXXXXX21'), findsOneWidget);
     expect(find.text('9876543221'), findsNothing);
   });
+
+  testWidgets('a profile that loads after the form opens is the saved one', (
+    tester,
+  ) async {
+    final first = TextEditingController();
+    final last = TextEditingController();
+    final saved = <List<String?>>[];
+    Widget app(String language) => MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: EditProfileForm(
+        firstName: first,
+        lastName: last,
+        language: language,
+        onBack: () {},
+        onSave: (n, l) async => saved.add([n, l]),
+      ),
+    );
+    await tester.pumpWidget(app(''));
+    first.text = 'Aarav'; // the screen reads the profile, then rebuilds
+    await tester.pumpWidget(app('hi'));
+    expect(find.text('Hindi'), findsOneWidget);
+    expect(
+      tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed,
+      isNull, // nothing changed yet
+    );
+    await tester.tap(find.byKey(const ValueKey('edit-language')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('English').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(ElevatedButton));
+    await tester.pumpAndSettle();
+    expect(saved, [
+      [null, 'en'],
+    ]);
+  });
 }
