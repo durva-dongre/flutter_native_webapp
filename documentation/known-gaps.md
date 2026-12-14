@@ -6,6 +6,34 @@ TapApp (this repo) and the Frappe `tapapp` module are **prototypes**. They were 
 
 **Codes used in these documents:** see [codes.md](codes.md).
 
+## Status refresh, 14 December 2026
+
+The tables below are the November review of the prototype. They were **not** re-checked line by line in December. Read them like this:
+
+- **Security items S1, S2, S4, S9 and S12** are about the old password login. v1 has no password login (it uses the WhatsApp link), so they do not apply to v1. The "v1 status" column says the same.
+- **The `worker/` folder in this repo is the old prototype Worker.** The Worker that v1 really uses is not in this repo. For its routes use the API Reference v7 and the API Contract in `~/Documents/TAP/Requirements/v1/`. So S5, S6, S7 and S8 below are about the old Worker. Ask the backend developer how the live Worker is set up.
+- **Still open in this repo:** S11. `scripts/.env` and `worker/.env` are still tracked by git. The old `worker/wrangler.toml` still has `ALLOWED_ORIGINS = "*"`.
+
+## v1 findings, December 2026
+
+Found while testing v1 on real phones in the WhatsApp browser.
+
+| # | Area | Finding | State | Owner |
+|---|---|---|---|---|
+| V1 | Login | `/auth/redeem` can answer 429 ("Please wait a little") on a phone, while the same link works on a desktop. The limit and what it counts (IP, code or phone) are not known. | Open | Backend developer |
+| V2 | Progress | After a flagged work the Worker already says `unit_completed: true` and names the next unit. The app keeps the student on that unit (`LearnerStateRepository.alignToWorkerUnit`). The same jump for a work that is still pending is not covered. | App guard done. Backend fix open. | Backend developer |
+| V3 | API | `/submission/list` and `/progress/sync` differ for one work: `submission_validity` is missing or null, and the points have two names (`points` and `points_awarded`). The app decides valid or not valid from `result_status`. | Open | Backend developer |
+| V4 | API | `/progress/sync` can answer `updated_at: 0` for a student who has progress. The app then forgets what it saved. | Open (reported) | Backend developer |
+| V5 | Points | The Worker sends the quiz points once, at the end. After the app is reopened the activity points show 0 for a finished quiz. The app needs `quiz_points` for each unit. | Known shortcut in the code | Backend developer |
+| V6 | Home | Home does not check for new feedback by itself. It reloads when the student comes back to it. "Check again" was removed (product team). | Known | App |
+| V7 | Storage | The Welcome-seen flag and all saved data live in the browser. A different browser, or cleared site data, shows the Welcome screen again. A reset of the student's data does not clear the flag. | Known | App |
+| V8 | Deploy | The app has no "new version, reload" message. A page that is already open keeps the old code, while files it loads later come from the new deploy. | Open | App |
+| V9 | Icon | Browsers keep favicons for a long time. After the icon change some still show the old one. A version in the link (`favicon.ico?v=2`) would fix it. Home-screen shortcuts keep the old icon until they are added again. | Open | App |
+| V10 | Pictures | The backend has no poster picture for videos. The Gallery and the "friends made" row show a grey box for a video. | Open | Backend developer |
+| V11 | Feedback link | The Glific timer asks for the last submission of a **phone**, so two siblings who submit close together can get the wrong child. The app reads `?st_id=<student id>` and opens that child. The backend must send it and must say which child is waiting. The link also flips `feedback_tobe_viewed` to `feedback_viewed` when it is made. The link base URL still points to a preview address. | App done. Backend and Glific open. | Backend developer, Glific team |
+| V12 | Puzzle | There are pictures for units 1 to 4. Units 5 and 6 show the first picture (agreed with the product team). | Agreed | Product team |
+| V13 | Texts | Hindi is imported for the texts that match the product team's sheet (about 150 of 330). The rest show English. Hinglish is not needed. | Open | Product team |
+
 ## What was reviewed
 
 - **This repo:** `worker/src/*`, `wrangler.toml`, part of `lib/`, `README.md`.
