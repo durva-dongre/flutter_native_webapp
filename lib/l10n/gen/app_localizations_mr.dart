@@ -1094,6 +1094,10 @@ class AppLocalizationsMr extends AppLocalizations {
   String get editUpdate => 'Save and continue';
 
   @override
+  String get editProfileSaveFailed =>
+      'We could not save your changes. Please try again in a minute.';
+
+  @override
   String meHalfway(int n, String year) {
     return 'Halfway there! Finish $n more projects to complete TAP activities 💪';
   }

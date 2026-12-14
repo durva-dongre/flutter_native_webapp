@@ -100,6 +100,27 @@ class LearnerStateRepository {
     return model;
   }
 
+  /// Keeps the saved name and language the Worker just accepted. Home, Me and
+  /// the chat read the name from here.
+  Future<void> applyProfile(StudentProfile p) async {
+    final state = await readCached(p.studentId);
+    if (state == null) return;
+    final old = state.profile;
+    state.profile = LearnerProfileFieldsModel(
+      studentName: p.name,
+      language: p.language ?? old?.language,
+      district: old?.district,
+      state: old?.state,
+      schoolId: old?.schoolId,
+      schoolName: old?.schoolName,
+      birthdate: old?.birthdate,
+    );
+    await _localCache.setForeverRaw(
+      CacheKeys.learnerState(p.studentId),
+      state.toJson(),
+    );
+  }
+
   /// Takes the student's points from the Worker. A network problem keeps the
   /// saved points: the home screen must still open.
   Future<void> refreshPoints(String learnerId) async {

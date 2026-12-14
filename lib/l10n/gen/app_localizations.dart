@@ -1940,11 +1940,17 @@ abstract class AppLocalizations {
   /// **'Update your details'**
   String get editProfileSubtitle;
 
-  /// Design M-ME-03, Edit profile. Screen only: nothing is saved yet)
+  /// Design M-ME-03, Edit profile. Saves the name and language.
   ///
   /// In en, this message translates to:
   /// **'Save and continue'**
   String get editUpdate;
+
+  /// Edit profile: shown when the save fails (no network, or too many tries). Not in the Figma yet.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not save your changes. Please try again in a minute.'**
+  String get editProfileSaveFailed;
 
   /// Design M-ME-01 and M-ME-02, Me. The projects left come from the journey; the year from the date
   ///

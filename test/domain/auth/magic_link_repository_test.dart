@@ -10,6 +10,7 @@ import 'package:tapapp/core/cache/secure_token_store.dart';
 import 'package:tapapp/core/network/api_exception.dart';
 import 'package:tapapp/core/network/http_client.dart';
 import 'package:tapapp/domain/auth/magic_link_repository.dart';
+import 'package:tapapp/domain/progress/progress_models.dart';
 
 import '../../support/fake_worker.dart';
 
@@ -327,5 +328,35 @@ void main() {
         reason: 'opening the link again must not lose the progress',
       );
     });
+  });
+
+  test('saveProfile keeps the new name and language on the phone', () async {
+    final adapter = FakeWorkerAdapter(
+      (_) => ok({
+        'phone_token': 'phone-tok',
+        'active_student_id': 'S1',
+        'students': [student('S1', 'Asha', '5'), student('S2', 'Ravi', '6')],
+      }),
+    );
+    final repo = repoFor(adapter);
+    await repo.redeem('AEAA-AAGX-72SS', studentId: 'S1');
+
+    await repo.saveProfile(
+      const StudentProfile(
+        studentId: 'S1',
+        name: 'Asha K',
+        grade: '5',
+        language: 'hi',
+      ),
+    );
+
+    final roster = await repo.readRoster();
+    expect(roster.map((s) => [s.name, s.language]), [
+      ['Asha K', 'hi'],
+      ['Ravi', 'en'], // the other child is untouched
+    ]);
+    final active = cache.getForeverRaw(CacheKeys.activeProfile())!;
+    expect([active['student_name'], active['language']], ['Asha K', 'hi']);
+    expect(active['grade'], '5'); // not part of update_profile: kept
   });
 }

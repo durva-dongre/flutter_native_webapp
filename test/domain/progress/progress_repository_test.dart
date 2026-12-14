@@ -268,6 +268,29 @@ void main() {
     expect(config.tierFor(1000), 'silver');
   });
 
+  test(
+    'update_profile sends only what changed and reads the saved profile',
+    () async {
+      final adapter = FakeWorkerAdapter(
+        (r) => ok({
+          'student_id': 'S1',
+          'name1': 'Durva',
+          'language': 'hi',
+          'grade': '5',
+        }),
+      );
+      final repo = repoFor(adapter);
+
+      final both = await repo.updateProfile(name: 'Durva', language: 'hi');
+      expect(adapter.seen.last.path, '/profile/update_profile');
+      expect(adapter.seen.last.body, {'name1': 'Durva', 'language': 'hi'});
+      expect([both.name, both.language], ['Durva', 'hi']);
+
+      await repo.updateProfile(language: 'en');
+      expect(adapter.seen.last.body, {'language': 'en'}); // no name1 key at all
+    },
+  );
+
   // shortcut: the test Worker renamed point_tiers to tiers on 2026-11-13.
   test('config reads the tiers under either name', () async {
     final adapter = FakeWorkerAdapter(

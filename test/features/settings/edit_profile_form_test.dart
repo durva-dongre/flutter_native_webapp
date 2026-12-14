@@ -3,13 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tapapp/features/settings/presentation/edit_profile_screen.dart';
 import 'package:tapapp/l10n/gen/app_localizations.dart';
 
-/// Figma M-ME-03: Edit profile. There is no profile API yet, so "Update &
-/// continue" saves nothing: it goes back.
+/// Figma M-ME-03: Edit profile. "Save and continue" is on only after a change
+/// and hands the form only what changed.
 Future<void> _pump(
   WidgetTester tester, {
   VoidCallback? onBack,
   String language = 'Hindi',
   String phone = '',
+  Future<void> Function(String?, String?)? onSave,
 }) async {
   tester.view.physicalSize = const Size(375, 812);
   tester.view.devicePixelRatio = 1;
@@ -24,6 +25,7 @@ Future<void> _pump(
         language: language,
         phone: phone,
         onBack: onBack ?? () {},
+        onSave: onSave,
       ),
     ),
   );
@@ -71,23 +73,80 @@ void main() {
     );
   });
 
-  // There is no profile API yet, so the CTA is off (product bugs #9 and #8). It
-  // turns on when a change can be saved.
-  testWidgets('Update & continue is disabled; back still works', (
+  ElevatedButton saveButton(WidgetTester tester) =>
+      tester.widget<ElevatedButton>(
+        find.ancestor(
+          of: find.text('Save and continue'),
+          matching: find.byType(ElevatedButton),
+        ),
+      );
+
+  testWidgets('back works, and Save is off until something changes', (
     tester,
   ) async {
     var back = 0;
-    await _pump(tester, onBack: () => back++);
+    await _pump(tester, onBack: () => back++, onSave: (_, _) async {});
     await tester.tap(find.byKey(const ValueKey('edit-back')));
     expect(back, 1);
     await tester.ensureVisible(find.text('Save and continue'));
-    final button = tester.widget<ElevatedButton>(
-      find.ancestor(
-        of: find.text('Save and continue'),
-        matching: find.byType(ElevatedButton),
-      ),
+    expect(saveButton(tester).onPressed, isNull);
+  });
+
+  testWidgets('a new language is sent alone; the name is not', (tester) async {
+    final sent = <List<String?>>[];
+    await _pump(
+      tester,
+      language: 'en',
+      onSave: (n, l) async => sent.add([n, l]),
     );
-    expect(button.onPressed, isNull);
+    await tester.tap(find.byKey(const ValueKey('edit-language')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('हिन्दी'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hindi'), findsOneWidget);
+    await tester.ensureVisible(find.text('Save and continue'));
+    await tester.tap(find.text('Save and continue'));
+    await tester.pump();
+    expect(sent, [
+      [null, 'hi'],
+    ]);
+  });
+
+  testWidgets('a new name is sent alone; a blank name cannot be saved', (
+    tester,
+  ) async {
+    final sent = <List<String?>>[];
+    await _pump(tester, onSave: (n, l) async => sent.add([n, l]));
+    await tester.enterText(find.widgetWithText(TextField, 'Aarav'), 'Aarush');
+    await tester.pump();
+    await tester.ensureVisible(find.text('Save and continue'));
+    await tester.tap(find.text('Save and continue'));
+    await tester.pump();
+    expect(sent, [
+      ['Aarush Kumar', null],
+    ]);
+
+    await tester.enterText(find.widgetWithText(TextField, 'Aarush'), '');
+    await tester.enterText(find.widgetWithText(TextField, 'Kumar'), '');
+    await tester.pump();
+    expect(saveButton(tester).onPressed, isNull);
+  });
+
+  testWidgets('a failed save says so and keeps the form open', (tester) async {
+    await _pump(
+      tester,
+      language: 'en',
+      onSave: (_, _) async => throw Exception('RATE_LIMITED'),
+    );
+    await tester.tap(find.byKey(const ValueKey('edit-language')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('हिन्दी'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Save and continue'));
+    await tester.tap(find.text('Save and continue'));
+    await tester.pump();
+    expect(find.textContaining('could not save'), findsOneWidget);
+    expect(saveButton(tester).onPressed, isNotNull); // can try again
   });
 
   testWidgets('the sibling question can be answered (local only)', (

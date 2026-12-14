@@ -2,13 +2,13 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// R-74 changed (2026-12-03): the Edit profile screen is built from the Figma
-/// design (M-ME-03) but there is no profile API, so it saves nothing. R-35 and
-/// R-73: Me still has no Sign out and no theme switch. About TAP is gone.
+/// R-74 changed (2026-12-14): the Edit profile screen saves the name and the
+/// language with `/profile/update_profile`. R-35 and R-73: Me still has no Sign
+/// out and no theme switch. About TAP is gone.
 void main() {
   String read(String path) => File(path).readAsStringSync();
 
-  test('the Edit profile screen sends nothing to the server', () {
+  test('the Edit profile screen does no network work itself', () {
     final text = read(
       'lib/features/settings/presentation/edit_profile_screen.dart',
     );

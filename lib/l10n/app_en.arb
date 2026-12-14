@@ -780,7 +780,11 @@
   },
   "editUpdate": "Save and continue",
   "@editUpdate": {
-    "description": "Design M-ME-03, Edit profile. Screen only: nothing is saved yet)"
+    "description": "Design M-ME-03, Edit profile. Saves the name and language."
+  },
+  "editProfileSaveFailed": "We could not save your changes. Please try again in a minute.",
+  "@editProfileSaveFailed": {
+    "description": "Edit profile: shown when the save fails (no network, or too many tries). Not in the Figma yet."
   },
   "meHalfway": "Halfway there! Finish {n} more projects to complete TAP activities 💪",
   "@meHalfway": {

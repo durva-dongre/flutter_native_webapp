@@ -81,6 +81,18 @@ class ProgressRepository {
   Future<StudentProfile> getProfile() async =>
       StudentProfile.fromJson(await _http.postApi('/profile/get_profile'));
 
+  /// Changes the student's display name and/or language. Send only what
+  /// changed. The answer is the profile as saved.
+  Future<StudentProfile> updateProfile({
+    String? name,
+    String? language,
+  }) async => StudentProfile.fromJson(
+    await _http.postApi(
+      '/profile/update_profile',
+      body: {'name1': ?name, 'language': ?language},
+    ),
+  );
+
   Future<AppConfig> appConfig() async =>
       AppConfig.fromJson(await _http.getApi('/app/config'));
 }

@@ -4,6 +4,7 @@ import '../../core/cache/secure_token_store.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/network/http_client.dart';
 import '../profile/active_profile_model.dart';
+import '../progress/progress_models.dart';
 import 'redeemed_student.dart';
 
 /// Signing in with the WhatsApp magic link (R-32, R-34, R-81).
@@ -71,6 +72,37 @@ class MagicLinkRepository {
   Future<List<RedeemedStudent>> readRoster() async =>
       _cache.getForeverList(CacheKeys.linkRoster(), RedeemedStudent.fromJson) ??
       const [];
+
+  /// Keeps what the Worker saved (`update_profile`) for the student on the
+  /// phone, so switching profile does not bring the old name or language back.
+  Future<void> saveProfile(StudentProfile p) async {
+    final roster = await readRoster();
+    final updated = [
+      for (final s in roster)
+        if (s.studentId == p.studentId)
+          RedeemedStudent(
+            studentId: s.studentId,
+            name: p.name,
+            grade: s.grade,
+            points: s.points,
+            pointsTier: s.pointsTier,
+            currentLearningUnit: s.currentLearningUnit,
+            courseId: s.courseId,
+            language: p.language ?? s.language,
+            schoolName: s.schoolName,
+          )
+        else
+          s,
+    ];
+    await _cache.setForeverRawList(
+      CacheKeys.linkRoster(),
+      updated.map((s) => s.toJson()).toList(),
+    );
+    final active = _cache.getForeverRaw(CacheKeys.activeProfile());
+    if (active?['learner_id'] == p.studentId) {
+      await _activate(updated.firstWhere((s) => s.studentId == p.studentId));
+    }
+  }
 
   /// Makes [studentId] the active student. Uses the saved token. If it is gone,
   /// asks the Worker for a new one with the phone token.

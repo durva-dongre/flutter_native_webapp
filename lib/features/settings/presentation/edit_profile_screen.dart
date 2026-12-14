@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/constants/app_constants.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/app_theme.dart';
@@ -33,9 +34,9 @@ String maskPhone(String phone) {
 }
 
 /// Figma "Edit Profile Form/mobile" (M-ME-03), opened by "Edit profile" on Me.
-// shortcut: there is no profile API yet (R-74), so "Update & continue" is
-// disabled (greyed out) and nothing is saved. Turn it on, only after a change, when
-// the API comes.
+// "Save and continue" is on only after a change. It sends the name and/or the
+// language to `/profile/update_profile`. Grade and the sibling question are not
+// part of that route, so they are not saved.
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
 
@@ -70,6 +71,15 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     }
   }
 
+  Future<void> _save(String? name, String? language) async {
+    await const ProfileSettingsActions().save(
+      ref,
+      name: name,
+      language: language,
+    );
+    if (mounted) context.go(AppRoutes.me);
+  }
+
   @override
   void dispose() {
     _form.dispose();
@@ -83,6 +93,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     language: _form.languageValue,
     phone: _phone,
     onBack: () => context.go(AppRoutes.me),
+    onSave: _save,
   );
 }
 
@@ -92,6 +103,7 @@ class EditProfileForm extends StatefulWidget {
     required this.lastName,
     required this.language,
     required this.onBack,
+    this.onSave,
     this.phone = '',
     super.key,
   });
@@ -102,6 +114,9 @@ class EditProfileForm extends StatefulWidget {
   final String phone;
   final VoidCallback onBack;
 
+  /// Gets only what changed (null for the rest). Throws if it could not save.
+  final Future<void> Function(String? name, String? language)? onSave;
+
   @override
   State<EditProfileForm> createState() => _EditProfileFormState();
 }
@@ -109,6 +124,58 @@ class EditProfileForm extends StatefulWidget {
 class _EditProfileFormState extends State<EditProfileForm> {
   static const _secondary = Color(0xFF6E6E7A);
   bool _sibling = false;
+  bool _saving = false;
+  late String _name;
+  late final String _savedLanguage;
+  late String _language;
+
+  @override
+  void initState() {
+    super.initState();
+    // The form may open before the profile is read: the saved values are the
+    // first ones it is given.
+    _name = _fullName;
+    _savedLanguage = _language = AppConstants.languageCodeFor(widget.language);
+    widget.firstName.addListener(_rebuild);
+    widget.lastName.addListener(_rebuild);
+  }
+
+  @override
+  void dispose() {
+    widget.firstName.removeListener(_rebuild);
+    widget.lastName.removeListener(_rebuild);
+    super.dispose();
+  }
+
+  void _rebuild() => setState(() {});
+
+  String get _fullName => [
+    widget.firstName.text.trim(),
+    widget.lastName.text.trim(),
+  ].where((v) => v.isNotEmpty).join(' ');
+
+  bool get _canSave =>
+      !_saving &&
+      widget.onSave != null &&
+      _fullName.isNotEmpty &&
+      (_fullName != _name || _language != _savedLanguage);
+
+  Future<void> _save() async {
+    setState(() => _saving = true);
+    try {
+      await widget.onSave!(
+        _fullName == _name ? null : _fullName,
+        _language == _savedLanguage ? null : _language,
+      );
+    } catch (e) {
+      debugPrint('Failed to save profile: $e');
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.editProfileSaveFailed)),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -146,7 +213,7 @@ class _EditProfileFormState extends State<EditProfileForm> {
                 const SizedBox(height: 16),
                 _field(l.settingsLastName, widget.lastName),
                 const SizedBox(height: 16),
-                _dropdown(l.settingsLanguage, languageName(widget.language)),
+                _dropdown(l.settingsLanguage, languageName(_language)),
                 const SizedBox(height: 16),
                 _siblingQuestion(),
                 const SizedBox(height: 16),
@@ -155,7 +222,7 @@ class _EditProfileFormState extends State<EditProfileForm> {
                 AppPrimaryButton(
                   label: l.editUpdate,
                   tall: true,
-                  onPressed: null, // off until the profile API can save (R-74)
+                  onPressed: _canSave ? _save : null,
                 ),
               ],
             ),
@@ -237,22 +304,29 @@ class _EditProfileFormState extends State<EditProfileForm> {
     ],
   );
 
-  // shortcut: the language box only shows the profile's language; the picker
-  // comes with the profile API.
   Widget _dropdown(String label, String value) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       _label(label),
       const SizedBox(height: 4),
-      Container(
-        height: 48,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: _box,
-        child: Row(
-          children: [
-            Expanded(child: Text(value, style: AppText.body())),
-            const Icon(Icons.keyboard_arrow_down_rounded, size: 24),
-          ],
+      PopupMenuButton<String>(
+        key: const ValueKey('edit-language'),
+        enabled: !_saving,
+        onSelected: (code) => setState(() => _language = code),
+        itemBuilder: (_) => [
+          for (final l in AppConstants.supportedLanguages)
+            PopupMenuItem(value: l.code, child: Text(l.nativeLabel)),
+        ],
+        child: Container(
+          height: 48,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: _box,
+          child: Row(
+            children: [
+              Expanded(child: Text(value, style: AppText.body())),
+              const Icon(Icons.keyboard_arrow_down_rounded, size: 24),
+            ],
+          ),
         ),
       ),
     ],

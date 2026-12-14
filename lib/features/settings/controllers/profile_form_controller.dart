@@ -29,7 +29,8 @@ class ProfileFormController {
 
     firstName.text = parts.isNotEmpty ? parts.first : '';
     lastName.text = parts.length > 1 ? parts.sublist(1).join(' ') : '';
-    language.text = learnerState?.profile?.language ?? '';
+    language.text =
+        learnerState?.profile?.language ?? activeProfile?.language ?? '';
     grade.text = activeProfile?.grade ?? '';
   }
 
