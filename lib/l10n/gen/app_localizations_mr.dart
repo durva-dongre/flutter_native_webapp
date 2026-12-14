@@ -556,6 +556,20 @@ class AppLocalizationsMr extends AppLocalizations {
   }
 
   @override
+  String get classPanelPieces0 =>
+      'Finish each step to collect all the puzzle pieces!';
+
+  @override
+  String get classPanelPieces1 =>
+      '1 piece open! 🎉\nSend your work to open piece 2';
+
+  @override
+  String get classPanelPieces2 => '2 of 4 pieces collected — halfway!';
+
+  @override
+  String get classPanelPieces3 => '3 of 4 pieces uncovered. Almost there!';
+
+  @override
   String classQuizQuestion(int n, String question) {
     return 'Q$n. $question';
   }

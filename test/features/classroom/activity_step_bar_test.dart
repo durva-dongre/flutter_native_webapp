@@ -200,13 +200,15 @@ void main() {
       expect(text, contains('isVideoStartCheckpoint'));
       expect(
         RegExp(
-          r'if \(!isVideoStartCheckpoint\)\s*ActivityStepBar\(',
+          r'if \(!isVideoStartCheckpoint( && !wide)?\)\s*ActivityStepBar\(',
         ).hasMatch(text),
         isTrue,
         reason: 'the step bar shows on the start page',
       );
       expect(
-        RegExp(r'if \(!isVideoStartCheckpoint\)\s*Positioned\(').hasMatch(text),
+        RegExp(
+          r'if \(!isVideoStartCheckpoint( && !wide)?\)\s*Positioned\(',
+        ).hasMatch(text),
         isTrue,
         reason: 'the picture badge shows on the start page',
       );
@@ -220,7 +222,7 @@ void main() {
     ).readAsStringSync();
     expect(
       RegExp(
-        r'color:\s*isVideoStartCheckpoint\s*\?\s*Colors\.white\s*:\s*AppTheme\.appBackground',
+        r'color:\s*isVideoStartCheckpoint( && !wide)?\s*\?\s*Colors\.white\s*:\s*AppTheme\.appBackground',
       ).hasMatch(text),
       isTrue,
     );

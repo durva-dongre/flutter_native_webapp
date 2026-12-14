@@ -282,3 +282,9 @@ Where the app and the Figma differ **on purpose**, or where we need an answer fr
 | F2-01 Home (desktop) | The "done" screen keeps its own two-picture layout. | There is no desktop frame for it. | Design team. |
 | F2-01 Home (desktop) | The card button label is 18/24 medium. On the sign-in screens it is 20/30 regular. | Each frame was followed as drawn. | Design team: one style? |
 | Desktop sign-in and Home | Names and points in the frames ("Aarav", "3 Points", "+40") are samples. The app shows the student's name and the points from `/app/config`. | A sample is not a rule. | None. |
+| F4 Class shell (desktop) | The panel line under the puzzle has one text for each number of pieces (TXT-0298, 0299, 0309, 0311; 4 pieces uses the "You finished all 4 steps" line). TXT-0305, 0306, 0308 and 0310 are from the old prototype and are not in Figma, so they are not used. | Product team, 14 Dec: ignore texts that are not in Figma. | None. |
+| F4 Class shell (desktop) | The panel title says "Today's puzzle" (copy sheet). Figma says "picture". | The copy sheet wins over Figma text. | None. |
+| F4 Class shell (desktop) | "Make later" (skipped step) has no desktop frame. It keeps the amber dashed dot of the phone, at 28. | Not invented. | Design team: send a frame. |
+| F4 Class shell (desktop) | No timer in the top bar, no "Hear again" button, no speaker icons. | R-72 (no deadline) and v1 has no audio. | Product team: v1.1 audio. |
+| F4 Class shell (desktop) | The white chat column fills the free height. In Figma it grows with the content. | A column that ends in the middle of the page looks broken in a real browser. | Design team: confirm. |
+| F4 Class (desktop) | No frame for: loading, no enrolment, waiting for feedback inside the chat, wrong quiz answer. They use the phone layout inside the 920 column. | Not invented. | Design team: send frames. |

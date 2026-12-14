@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../../l10n/l10n.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/theme/app_breakpoints.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
 
@@ -39,6 +40,10 @@ class ClassSectionCheckpoint extends StatelessWidget {
     final orbSize = fillAvailableHeight
         ? math.min(256.0, MediaQuery.sizeOf(context).width - 64)
         : 160.0;
+
+    if (fillAvailableHeight && AppBreakpoints.isWide(context)) {
+      return _wideStart();
+    }
 
     final content = Container(
       width: double.infinity,
@@ -112,6 +117,54 @@ class ClassSectionCheckpoint extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Desktop start page (Figma C01, 2189:11667): white, from the top with 24 above.
+/// Orb 320, 44 to the text (28 / 36, 800 wide), 20 to a 360 x 80 button.
+extension on ClassSectionCheckpoint {
+  Widget _wideStart() => Container(
+    color: Colors.white,
+    width: double.infinity,
+    padding: const EdgeInsets.fromLTRB(32, 24, 32, 16),
+    child: SingleChildScrollView(
+      child: Column(
+        children: [
+          const ClassTapBuddyOrb(size: 320),
+          const SizedBox(height: 44),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 800),
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.inter(
+                fontSize: 28,
+                height: 36 / 28,
+                letterSpacing: -0.14,
+                color: AppTheme.textColor,
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
+            width: 360,
+            child: AppPrimaryButton(
+              label: buttonLabel,
+              onPressed: onPressed,
+              desktop: true,
+              labelStyle: GoogleFonts.inter(
+                fontSize: 18,
+                height: 24 / 18,
+                fontWeight: FontWeight.w500,
+                color: Colors.white,
+              ),
+            ),
+          ),
+          if (secondaryLabel != null)
+            TextButton(onPressed: onSecondary, child: Text(secondaryLabel!)),
+        ],
+      ),
+    ),
+  );
 }
 
 /// TAP Buddy's circle (design M-C01): soft purple blobs around a dark circle

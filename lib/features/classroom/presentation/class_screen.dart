@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_breakpoints.dart';
+import 'widgets/class_header_desktop.dart';
+import 'widgets/picture_panel_desktop.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -256,6 +259,26 @@ class _ClassChatViewState extends ConsumerState<ClassChatView> {
     );
   }
 
+  /// The chat rows in a scroll view with every row built (the thread is short),
+  /// so the step bar can always find where a step starts.
+  Widget _chatScroll(bool showChoiceReveal, EdgeInsets padding) =>
+      SingleChildScrollView(
+        controller: _scrollController,
+        padding: padding,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final message in widget.controller.messages)
+              if (!isToastOnlyFeedback(message)) _row(message),
+            if (showChoiceReveal)
+              ClassNextActivityInlineCard(
+                controller: widget.controller,
+                onStartNextActivity: widget.onStartNextActivity,
+              ),
+          ],
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -279,27 +302,42 @@ class _ClassChatViewState extends ConsumerState<ClassChatView> {
             ? null
             : widget.controller.activityPointsEarned(rules);
 
+        final wide = AppBreakpoints.isWide(context);
         // The badge floats at the bottom right (design M-C03, M-C05).
         return Stack(
           children: [
             Column(
               children: [
-                AppHeader(
-                  title: isVideoStartCheckpoint
-                      ? widget.controller.unitName
-                      : '',
-                  // The pill shows what THIS activity has earned so far (design
-                  // M-C03, product team 7 Dec). Without the rules, the total.
-                  pointsAreActivity: activityPoints != null,
-                  points:
-                      activityPoints ?? widget.controller.displayedTotalPoints,
-                  showBack: true,
-                  showDivider: isVideoStartCheckpoint, // else the step bar's
-                  showPoints: !isVideoStartCheckpoint,
-                  onBack: () => context.go(AppRoutes.home),
-                  onAskTap: () => openAskTapFor(context, widget.controller),
-                ),
-                if (!isVideoStartCheckpoint)
+                if (wide)
+                  ClassHeaderDesktop(
+                    title: widget.controller.unitName,
+                    points:
+                        activityPoints ??
+                        widget.controller.displayedTotalPoints,
+                    stepState: widget.controller.stepBar,
+                    showSteps: !isVideoStartCheckpoint,
+                    onBack: () => context.go(AppRoutes.home),
+                    onAskTap: () => openAskTapFor(context, widget.controller),
+                    onStepTap: _goToStep,
+                  )
+                else
+                  AppHeader(
+                    title: isVideoStartCheckpoint
+                        ? widget.controller.unitName
+                        : '',
+                    // The pill shows what THIS activity has earned so far (design
+                    // M-C03, product team 7 Dec). Without the rules, the total.
+                    pointsAreActivity: activityPoints != null,
+                    points:
+                        activityPoints ??
+                        widget.controller.displayedTotalPoints,
+                    showBack: true,
+                    showDivider: isVideoStartCheckpoint, // else the step bar's
+                    showPoints: !isVideoStartCheckpoint,
+                    onBack: () => context.go(AppRoutes.home),
+                    onAskTap: () => openAskTapFor(context, widget.controller),
+                  ),
+                if (!isVideoStartCheckpoint && !wide)
                   ActivityStepBar(
                     state: widget.controller.stepBar,
                     onStepTap: _goToStep,
@@ -311,12 +349,89 @@ class _ClassChatViewState extends ConsumerState<ClassChatView> {
                     messages: () => widget.controller.messages,
                     child: Container(
                       // Figma M-C01: the start page is white all over.
-                      color: isVideoStartCheckpoint
+                      color: isVideoStartCheckpoint && !wide
                           ? Colors.white
                           : AppTheme.appBackground,
                       child: LayoutBuilder(
                         builder: (context, constraints) {
                           final showRail = constraints.maxWidth >= 640;
+
+                          if (isVideoStartCheckpoint && wide) {
+                            return Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 1200,
+                                ),
+                                child: ClassCheckpointCard(
+                                  message: widget.controller.messages.first,
+                                  controller: widget.controller,
+                                  fillAvailableHeight: true,
+                                ),
+                              ),
+                            );
+                          }
+
+                          if (wide) {
+                            // Figma C03 (2189:11658): a white 920 chat column and
+                            // the 240 puzzle panel, 12 under the header, in 1200.
+                            return Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 1200,
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.only(top: 12),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          children: [
+                                            Expanded(
+                                              child: Container(
+                                                key: const ValueKey(
+                                                  'class-chat-column',
+                                                ),
+                                                color: Colors.white,
+                                                child: _chatScroll(
+                                                  showChoiceReveal,
+                                                  const EdgeInsets.fromLTRB(
+                                                    32,
+                                                    24,
+                                                    32,
+                                                    16,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                            if (widget
+                                                    .controller
+                                                    .isAwaitingContinue &&
+                                                !showChoiceReveal)
+                                              ClassContinueBar(
+                                                onContinue: widget
+                                                    .controller
+                                                    .continueAfterReview,
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      PicturePanelDesktop(
+                                        unitIndex: widget.controller.unitIndex,
+                                        pieces: showChoiceReveal
+                                            ? 4
+                                            : widget
+                                                  .controller
+                                                  .unlockedPictureCount,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          }
 
                           if (isVideoStartCheckpoint) {
                             return Center(
@@ -335,28 +450,13 @@ class _ClassChatViewState extends ConsumerState<ClassChatView> {
 
                           // A scroll view with every row built (the thread is short),
                           // so the step bar can always find where a step starts.
-                          final chatColumn = SingleChildScrollView(
-                            controller: _scrollController,
-                            padding: const EdgeInsets.fromLTRB(
+                          final chatColumn = _chatScroll(
+                            showChoiceReveal,
+                            const EdgeInsets.fromLTRB(
                               16,
                               20,
                               16,
                               PictureBadge.clearance,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                for (final message
-                                    in widget.controller.messages)
-                                  if (!isToastOnlyFeedback(message))
-                                    _row(message),
-                                if (showChoiceReveal)
-                                  ClassNextActivityInlineCard(
-                                    controller: widget.controller,
-                                    onStartNextActivity:
-                                        widget.onStartNextActivity,
-                                  ),
-                              ],
                             ),
                           );
 
@@ -432,13 +532,15 @@ class _ClassChatViewState extends ConsumerState<ClassChatView> {
                     ),
                   ),
                 ),
-                if (widget.controller.isAwaitingContinue && !showChoiceReveal)
+                if (!wide &&
+                    widget.controller.isAwaitingContinue &&
+                    !showChoiceReveal)
                   ClassContinueBar(
                     onContinue: widget.controller.continueAfterReview,
                   ),
               ],
             ),
-            if (!isVideoStartCheckpoint)
+            if (!isVideoStartCheckpoint && !wide)
               Positioned(
                 right: PictureBadge.margin,
                 bottom: PictureBadge.margin,

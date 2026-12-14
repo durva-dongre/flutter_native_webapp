@@ -555,6 +555,21 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get classPanelPieces0 =>
+      'हर स्टेप पूरा करो और पज़ल के सारे टुकड़े पाओ!';
+
+  @override
+  String get classPanelPieces1 =>
+      'पज़ल का 1 टुकड़ा मिल गया! 🎉\nदूसरा टुकड़ा पाने के लिए अपना काम भेजो';
+
+  @override
+  String get classPanelPieces2 => '4 में से 2 टुकड़े मिल गए — आधा पज़ल बन गया!';
+
+  @override
+  String get classPanelPieces3 =>
+      '4 में से 3 टुकड़े मिल गए। पज़ल बस पूरा होने वाला है!';
+
+  @override
   String classQuizQuestion(int n, String question) {
     return 'Q$n. $question';
   }

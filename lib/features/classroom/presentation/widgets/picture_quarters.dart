@@ -13,6 +13,7 @@ class PictureQuarters extends StatelessWidget {
     required this.pieces,
     this.circle = false,
     this.radius = 12,
+    this.desktop = false,
     super.key,
   });
 
@@ -23,6 +24,10 @@ class PictureQuarters extends StatelessWidget {
   /// Round, for the badge. Otherwise a rounded square.
   final bool circle;
   final double radius;
+
+  /// Figma "Picture Reveal Panel/desktop" (1984:29680): each closed tile has a 2 px
+  /// white border, a 40 bold "?" and the light tile is #E8E8FB ("?" in #3E3EA8).
+  final bool desktop;
 
   static const _corners = [
     Alignment.topLeft,
@@ -91,19 +96,46 @@ class PictureQuarters extends StatelessWidget {
       key: ValueKey('quarter-$i-closed'),
       width: half,
       height: half,
-      child: ColoredBox(
-        color: dark ? _purple : _lavender,
+      child: _Tile(
+        color: dark ? _purple : (desktop ? const Color(0xFFE8E8FB) : _lavender),
+        bordered: desktop,
         child: Center(
           child: Text(
             '?',
             style: GoogleFonts.inter(
-              fontSize: (half * 0.4).clamp(8, 32).toDouble(),
-              fontWeight: FontWeight.w600,
-              color: dark ? Colors.white : _purple,
+              fontSize: desktop ? 40 : (half * 0.4).clamp(8, 32).toDouble(),
+              fontWeight: desktop ? FontWeight.w700 : FontWeight.w600,
+              color: dark
+                  ? Colors.white
+                  : (desktop ? const Color(0xFF3E3EA8) : _purple),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// A plain coloured tile; on desktop it also has the 2 px white border.
+class _Tile extends StatelessWidget {
+  const _Tile({
+    required this.color,
+    required this.bordered,
+    required this.child,
+  });
+
+  final Color color;
+  final bool bordered;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => bordered
+      ? DecoratedBox(
+          decoration: BoxDecoration(
+            color: color,
+            border: Border.all(color: Colors.white, width: 2),
+          ),
+          child: child,
+        )
+      : ColoredBox(color: color, child: child);
 }

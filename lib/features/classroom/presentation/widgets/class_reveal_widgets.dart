@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/app_breakpoints.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../domain/learning_progress/activity_models.dart';
 import '../../providers/class_chat_controller.dart';
@@ -22,6 +23,28 @@ class ClassContinueBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Desktop (Figma C05, 2189:11800): no bar; a 440 x 80 button under the chat.
+    if (AppBreakpoints.isWide(context)) {
+      return Container(
+        color: Colors.white,
+        padding: const EdgeInsets.fromLTRB(32, 0, 32, 16),
+        alignment: Alignment.centerLeft,
+        child: SizedBox(
+          width: 440,
+          child: AppPrimaryButton(
+            label: context.l10n.buttonContinue,
+            onPressed: onContinue,
+            desktop: true,
+            labelStyle: GoogleFonts.inter(
+              fontSize: 18,
+              height: 24 / 18,
+              fontWeight: FontWeight.w500,
+              color: Colors.white,
+            ),
+          ),
+        ),
+      );
+    }
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),

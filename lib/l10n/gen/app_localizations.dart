@@ -1082,6 +1082,30 @@ abstract class AppLocalizations {
   /// **'Today\'s picture, {n} of 4 pieces'**
   String classPictureSemantics(int n);
 
+  /// No description provided for @classPanelPieces0.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish each step to collect all the puzzle pieces!'**
+  String get classPanelPieces0;
+
+  /// No description provided for @classPanelPieces1.
+  ///
+  /// In en, this message translates to:
+  /// **'1 piece open! 🎉\nSend your work to open piece 2'**
+  String get classPanelPieces1;
+
+  /// No description provided for @classPanelPieces2.
+  ///
+  /// In en, this message translates to:
+  /// **'2 of 4 pieces collected — halfway!'**
+  String get classPanelPieces2;
+
+  /// No description provided for @classPanelPieces3.
+  ///
+  /// In en, this message translates to:
+  /// **'3 of 4 pieces uncovered. Almost there!'**
+  String get classPanelPieces3;
+
   /// No description provided for @classQuizQuestion.
   ///
   /// In en, this message translates to:
