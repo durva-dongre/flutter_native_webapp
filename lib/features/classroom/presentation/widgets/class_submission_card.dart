@@ -301,7 +301,9 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
     }
     // Design M-S-03: look at the new file before it is sent.
     if (mounted && _pickedMedia != null && !identical(_pickedMedia, before)) {
-      await showDialog<void>(
+      // Send and Change return true. A close (X, the scrim, Back) drops the file:
+      // it was never sent, so "Add my work" must ask for a file again.
+      final keep = await showDialog<bool>(
         context: context,
         builder: (dialog) => _confirmFrame(
           SubmissionConfirmDialog(
@@ -311,16 +313,23 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
             bytes: _pickedMediaBytes,
             isVideo: _isVideoPick,
             onSend: () {
-              Navigator.pop(dialog);
+              Navigator.pop(dialog, true);
               _submitMedia(isVideo: _isVideoPick);
             },
             onChange: () {
-              Navigator.pop(dialog);
+              Navigator.pop(dialog, true);
               _chooseFile(allowVideo: allowVideo, forceVideo: forceVideo);
             },
           ),
         ),
       );
+      if (keep != true && mounted) {
+        setState(() {
+          _pickedMedia = null;
+          _pickedMediaBytes = null;
+          _isVideoPick = false;
+        });
+      }
     }
   }
 
