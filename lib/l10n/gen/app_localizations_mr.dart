@@ -567,7 +567,8 @@ class AppLocalizationsMr extends AppLocalizations {
   String get classPanelPieces2 => '2 of 4 pieces collected — halfway!';
 
   @override
-  String get classPanelPieces3 => '3 of 4 pieces uncovered. Almost there!';
+  String get classPanelPieces3 =>
+      'Just 1 piece left!\nSee your results to unlock it.';
 
   @override
   String classQuizQuestion(int n, String question) {

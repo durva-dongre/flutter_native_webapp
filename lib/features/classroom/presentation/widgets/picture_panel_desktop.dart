@@ -20,8 +20,8 @@ class PicturePanelDesktop extends StatelessWidget {
   final int unitIndex;
   final int pieces;
 
-  // The line follows the pieces (copy sheet TXT-0298, 0299, 0309, 0311: the ones in
-  // Figma). TXT-0305, 0306, 0308 and 0310 are old prototype text, not used.
+  // The line follows the pieces: only the sheet texts that are in Figma (C05, C21,
+  // C22). The other variants are old prototype text and are not used.
   String _caption(BuildContext context) {
     final l = context.l10n;
     return switch (pieces) {
@@ -31,6 +31,30 @@ class PicturePanelDesktop extends StatelessWidget {
       3 => l.classPanelPieces3,
       _ => l.classPictureFullBody,
     };
+  }
+
+  // Figma v2 (2065:1528): with two lines, line 1 is the progress (medium) and
+  // line 2 the next action.
+  Widget _captionText(BuildContext context) {
+    final style = GoogleFonts.inter(
+      fontSize: 14,
+      height: 20 / 14,
+      color: AppTheme.subheadingColor,
+    );
+    final lines = _caption(context).split('\n');
+    if (lines.length == 1) return Text(lines.first, style: style);
+    return Text.rich(
+      TextSpan(
+        style: style,
+        children: [
+          TextSpan(
+            text: '${lines.first}\n',
+            style: const TextStyle(fontWeight: FontWeight.w500),
+          ),
+          TextSpan(text: lines.skip(1).join('\n')),
+        ],
+      ),
+    );
   }
 
   @override
@@ -92,14 +116,7 @@ class PicturePanelDesktop extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Text(
-            _caption(context),
-            style: GoogleFonts.inter(
-              fontSize: 14,
-              height: 20 / 14,
-              color: AppTheme.subheadingColor,
-            ),
-          ),
+          _captionText(context),
         ],
       ),
     );

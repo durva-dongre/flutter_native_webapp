@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:google_fonts/google_fonts.dart';
+
+import '../../../../core/theme/app_breakpoints.dart';
 import '../../../../core/theme/app_text.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -21,6 +24,61 @@ class ClassOfflineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Desktop (Figma C23, 2189:11804): art circle 400, title 22 / 32 semibold,
+    // hint 18 / 27, Retry 508 x 80 (20 / 30 regular), all centred.
+    if (AppBreakpoints.isWide(context)) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            key: const ValueKey('offline-art'),
+            width: 400,
+            height: 400,
+            padding: const EdgeInsets.symmetric(vertical: 20),
+            decoration: const BoxDecoration(
+              color: Color(0xFFE8E8FB),
+              shape: BoxShape.circle,
+            ),
+            child: Image.asset(
+              'assets/class-screen/offline-buddy.png',
+              fit: BoxFit.contain,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            context.l10n.classOfflineTitle(name),
+            textAlign: TextAlign.center,
+            style: GoogleFonts.inter(
+              fontSize: 22,
+              height: 32 / 22,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.textColor,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            context.l10n.classOfflineHint,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.inter(
+              fontSize: 18,
+              height: 27 / 18,
+              color: AppTheme.subheadingColor,
+            ),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: 508,
+            child: AppPrimaryButton(
+              label: context.l10n.buttonRetry,
+              onPressed: onRetry,
+              desktop: true,
+            ),
+          ),
+        ],
+      );
+    }
+
     // Figma M-C23: art circle 280, title Heading, hint Body, Retry 56.
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),

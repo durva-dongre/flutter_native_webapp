@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_breakpoints.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../../../l10n/l10n.dart';
 import '../../models/class_chat_message_model.dart';
@@ -124,29 +125,35 @@ class _QuizToastLayerState extends State<QuizToastLayer> {
   }
 
   @override
-  Widget build(BuildContext context) => Stack(
-    children: [
-      Positioned.fill(child: widget.child),
-      Positioned(
-        top: 8,
-        left: 0,
-        right: 0,
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 200),
-          child: _showing == null
-              ? const SizedBox.shrink()
-              : Center(
-                  key: ValueKey(_showing),
-                  child: Semantics(
-                    liveRegion: true,
-                    child: GestureDetector(
-                      onTap: _close,
-                      child: const QuizToast(),
+  Widget build(BuildContext context) {
+    // Desktop (Figma C21, 2189:11815): 156 from the top of the page, so 70 under
+    // the header, at the right, 12 from the edge.
+    final wide = AppBreakpoints.isWide(context);
+    return Stack(
+      children: [
+        Positioned.fill(child: widget.child),
+        Positioned(
+          top: wide ? 70 : 8,
+          left: 0,
+          right: wide ? 12 : 0,
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 200),
+            child: _showing == null
+                ? const SizedBox.shrink()
+                : Align(
+                    alignment: wide ? Alignment.topRight : Alignment.topCenter,
+                    key: ValueKey(_showing),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: GestureDetector(
+                        onTap: _close,
+                        child: const QuizToast(),
+                      ),
                     ),
                   ),
-                ),
+          ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }

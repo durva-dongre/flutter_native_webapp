@@ -27,7 +27,9 @@ import 'widgets/chat_scroll.dart';
 import 'widgets/class_chat_row.dart';
 import 'widgets/class_message_content.dart';
 import 'widgets/class_loading_skeleton.dart';
+import '../../../shared/text/first_name.dart';
 import 'widgets/class_reveal_widgets.dart';
+import 'widgets/class_results_cards.dart' show ClassOfflineCard;
 import 'widgets/confetti_burst.dart';
 import '../../../domain/learning_progress/picture_pieces.dart';
 import '../../../domain/progress/app_config_provider.dart';
@@ -366,6 +368,41 @@ class _ClassChatViewState extends ConsumerState<ClassChatView> {
                                   message: widget.controller.messages.first,
                                   controller: widget.controller,
                                   fillAvailableHeight: true,
+                                ),
+                              ),
+                            );
+                          }
+
+                          if (wide &&
+                              widget.controller.messages.isNotEmpty &&
+                              widget.controller.messages.last.contentType ==
+                                  ClassChatContentType.errorRetry) {
+                            // Figma C23 (2189:11804): the error fills the white
+                            // 1200 box under the header; no puzzle panel.
+                            return Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 1200,
+                                ),
+                                child: Container(
+                                  key: const ValueKey('class-error-box'),
+                                  margin: const EdgeInsets.only(top: 12),
+                                  width: double.infinity,
+                                  color: Colors.white,
+                                  alignment: Alignment.center,
+                                  child: SingleChildScrollView(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 32,
+                                      vertical: 24,
+                                    ),
+                                    child: ClassOfflineCard(
+                                      name: firstName(
+                                        widget.controller.studentName,
+                                      ),
+                                      onRetry:
+                                          widget.controller.retryAfterError,
+                                    ),
+                                  ),
                                 ),
                               ),
                             );

@@ -1103,7 +1103,7 @@ abstract class AppLocalizations {
   /// No description provided for @classPanelPieces3.
   ///
   /// In en, this message translates to:
-  /// **'3 of 4 pieces uncovered. Almost there!'**
+  /// **'Just 1 piece left!\nSee your results to unlock it.'**
   String get classPanelPieces3;
 
   /// No description provided for @classQuizQuestion.

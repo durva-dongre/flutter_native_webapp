@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tapapp/features/classroom/models/activity_step.dart';
+import 'package:tapapp/shared/text/emoji_text.dart';
+import 'package:tapapp/features/classroom/models/class_chat_message_model.dart';
+import 'package:tapapp/features/classroom/presentation/widgets/class_message_content.dart';
+import 'package:tapapp/features/classroom/presentation/widgets/class_quiz_cards.dart';
+import 'package:tapapp/features/classroom/presentation/widgets/class_results_cards.dart';
+import 'package:tapapp/features/classroom/presentation/widgets/quiz_toast.dart';
 import 'package:tapapp/features/classroom/presentation/widgets/class_header_desktop.dart';
 import 'package:tapapp/features/classroom/presentation/widgets/class_section_checkpoint.dart';
 import 'package:tapapp/features/classroom/presentation/widgets/picture_panel_desktop.dart';
@@ -126,6 +132,137 @@ void main() {
       t.getTopLeft(find.text('Hello')).dy -
           t.getBottomLeft(find.byType(ClassTapBuddyOrb)).dy,
       closeTo(44, 1),
+    );
+  });
+
+  testWidgets('bubbles: 440 wide, text 18 / 27 (Figma 225:4492)', (t) async {
+    await _pump(
+      t,
+      const Column(
+        children: [
+          ClassTextBubble(text: 'Hi champ', isUser: false),
+          ClassTextBubble(text: 'A game', isUser: true),
+        ],
+      ),
+    );
+    final bubbles = find.byType(ClassTextBubble);
+    final buddy = find.descendant(
+      of: bubbles.at(0),
+      matching: find.byType(Container),
+    );
+    expect(t.getSize(buddy.first).width, 440);
+    expect(t.getSize(bubbles.at(1)).width, 440);
+    expect(
+      t.widget<EmojiText>(find.byType(EmojiText).first).style.fontSize,
+      18,
+    );
+  });
+
+  testWidgets('quiz: question and answers 800 wide, labels 18 medium', (
+    t,
+  ) async {
+    await _pump(
+      t,
+      SizedBox(
+        width: 856,
+        child: ClassQuizQuestionCard(
+          message: const ClassChatMessage(
+            id: 'q',
+            stepId: 'quiz',
+            sender: ClassChatSender.bot,
+            contentType: ClassChatContentType.quizQuestion,
+            data: {
+              'questionIndex': 0,
+              'question': 'Which?',
+              'options': {'a': 'A story', 'b': 'A game'},
+            },
+          ),
+          awaiting: true,
+          onAnswer: (_) {},
+        ),
+      ),
+    );
+    expect(t.getSize(find.byKey(const ValueKey('quiz-question'))).width, 800);
+    expect(
+      t.getSize(find.byKey(const ValueKey('quiz-option-a'))),
+      const Size(800, 52),
+    );
+    final label = t.widget<Text>(find.text('A story'));
+    expect(label.style!.fontSize, 18);
+    expect(label.style!.fontWeight, FontWeight.w500);
+  });
+
+  testWidgets('toast: 300 x 80, 12 from the right, 70 under the top', (
+    t,
+  ) async {
+    final messages = <ClassChatMessage>[];
+    final notifier = ChangeNotifier();
+    await _pump(
+      t,
+      SizedBox(
+        width: 1440,
+        height: 600,
+        child: QuizToastLayer(
+          listenable: notifier,
+          messages: () => messages,
+          child: const SizedBox.expand(),
+        ),
+      ),
+    );
+    messages.add(
+      const ClassChatMessage(
+        id: 'f',
+        stepId: 'quiz',
+        sender: ClassChatSender.bot,
+        contentType: ClassChatContentType.quizFeedback,
+        data: {'isCorrect': true},
+      ),
+    );
+    // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+    notifier.notifyListeners();
+    await t.pump(const Duration(milliseconds: 300));
+    final box = find.byKey(const ValueKey('quiz-toast'));
+    expect(t.getSize(box), const Size(300, 80));
+    expect(t.getTopRight(box), const Offset(1440 - 12, 70));
+    await t.pump(const Duration(seconds: 4));
+    await t.pump(const Duration(milliseconds: 300));
+  });
+
+  testWidgets('connection error: art 400, Retry 508 x 80', (t) async {
+    await _pump(
+      t,
+      SizedBox(
+        width: 1200,
+        child: ClassOfflineCard(name: 'Aarav', onRetry: () {}),
+      ),
+    );
+    expect(
+      t.getSize(find.byKey(const ValueKey('offline-art'))),
+      const Size(400, 400),
+    );
+    expect(
+      t
+          .getSize(
+            find
+                .ancestor(
+                  of: find.text('Try again'),
+                  matching: find.byType(SizedBox),
+                )
+                .first,
+          )
+          .width,
+      508,
+    );
+  });
+
+  testWidgets('panel, 3 pieces: "Just 1 piece left!" with the next action', (
+    t,
+  ) async {
+    await _pump(t, const PicturePanelDesktop(unitIndex: 0, pieces: 3));
+    expect(find.textContaining('Just 1 piece left!'), findsOneWidget);
+    expect(
+      find.textContaining('See your results to unlock it.'),
+      findsOneWidget,
     );
   });
 }

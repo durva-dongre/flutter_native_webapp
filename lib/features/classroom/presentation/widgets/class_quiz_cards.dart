@@ -4,6 +4,7 @@ import '../../../../core/theme/app_text.dart';
 import '../../../../l10n/l10n.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/theme/app_breakpoints.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../models/class_chat_message_model.dart';
 import 'class_card_shell.dart';
@@ -48,7 +49,11 @@ class _ClassQuizQuestionCardState extends State<ClassQuizQuestionCard> {
         const {};
     final answerKey = widget.message.data['answerKey'] as String?;
 
-    return Column(
+    // Desktop (Figma C21, 2189:11815): the question and the answers are 800 wide,
+    // labels 18 / 24 medium. shortcut: Figma has no Confirm button or image for
+    // the question; the phone's stay (56 high) until the product team sends them.
+    final wide = AppBreakpoints.isWide(context);
+    final column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
@@ -65,14 +70,14 @@ class _ClassQuizQuestionCardState extends State<ClassQuizQuestionCard> {
             style: GoogleFonts.inter(
               fontSize: 18,
               height: 24 / 18,
-              fontWeight: FontWeight.w600,
+              fontWeight: wide ? FontWeight.w500 : FontWeight.w600,
               color: AppTheme.textColor,
             ),
           ),
         ),
         for (final option in options.entries) ...[
           const SizedBox(height: 16),
-          _option(option.key, option.value, answerKey),
+          _option(option.key, option.value, answerKey, wide),
         ],
         // Only while the student can answer: an answered question keeps no
         // greyed-out button in the chat.
@@ -91,9 +96,18 @@ class _ClassQuizQuestionCardState extends State<ClassQuizQuestionCard> {
         ],
       ],
     );
+    return wide
+        ? Align(
+            alignment: Alignment.centerLeft,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 800),
+              child: column,
+            ),
+          )
+        : column;
   }
 
-  Widget _option(String key, String text, String? answerKey) {
+  Widget _option(String key, String text, String? answerKey, bool wide) {
     final selected = _selectedKey == key;
     var fill = Colors.white;
     var border = _border;
@@ -127,7 +141,17 @@ class _ClassQuizQuestionCardState extends State<ClassQuizQuestionCard> {
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: border, width: width),
         ),
-        child: Text(text, style: AppText.bodyLarge(color: color)),
+        child: Text(
+          text,
+          style: wide
+              ? GoogleFonts.inter(
+                  fontSize: 18,
+                  height: 24 / 18,
+                  fontWeight: FontWeight.w500,
+                  color: color,
+                )
+              : AppText.bodyLarge(color: color),
+        ),
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/theme/app_breakpoints.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../models/class_chat_message_model.dart';
 import '../../providers/class_chat_controller.dart';
@@ -289,13 +290,30 @@ class ClassTextBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     // Figma "Message Bubble/mobile": radius 20, padding 12 and 16, 300 wide for
     // every message (it shrinks only when the phone is narrower).
-    final style = AppText.bodyLarge();
+    // Desktop (Figma "Message Bubble/desktop", 225:4492): 440 wide, text 18 / 27,
+    // the sent bubble has a sharp bottom right corner and a 24 double tick.
+    final wide = AppBreakpoints.isWide(context);
+    final style = wide
+        ? GoogleFonts.inter(
+            fontSize: 18,
+            height: 27 / 18,
+            color: AppTheme.textColor,
+          )
+        : AppText.bodyLarge();
     if (isUser) {
       return Container(
+        width: wide ? 440 : null,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           color: const Color(0xFFE4F5EA), // Figma bubble-user
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: wide
+              ? const BorderRadius.only(
+                  topLeft: Radius.circular(20),
+                  topRight: Radius.circular(20),
+                  bottomLeft: Radius.circular(20),
+                  bottomRight: Radius.circular(1),
+                )
+              : BorderRadius.circular(20),
         ),
         // The double tick of a sent message sits at the bottom right (M-C19).
         child: Row(
@@ -304,9 +322,9 @@ class ClassTextBubble extends StatelessWidget {
           children: [
             Flexible(child: EmojiText(text, style: style)),
             const SizedBox(width: 8),
-            const AppIcon(
+            AppIcon(
               AppIcons.checkDouble,
-              size: 16,
+              size: wide ? 24 : 16,
               color: Color(0xFFC3C3CC), // Figma border-strong
             ),
           ],
@@ -317,9 +335,10 @@ class ClassTextBubble extends StatelessWidget {
     return Align(
       alignment: Alignment.centerLeft,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 300),
+        constraints: BoxConstraints(maxWidth: wide ? 440 : 300),
         child: Container(
-          width: double.infinity, // fills the 300, so every bubble is as wide
+          width: double
+              .infinity, // fills the 300 (440), so every bubble is as wide
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
             color: isWarning
