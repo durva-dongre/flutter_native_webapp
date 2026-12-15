@@ -731,7 +731,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorPageDesktopTitle.
   ///
   /// In en, this message translates to:
-  /// **'Hey Champ\nI am not able to talk to you'**
+  /// **'Hi Champ!\nThe app is not working right now.'**
   String get errorPageDesktopTitle;
 
   /// No description provided for @errorPageDesktopMessage.
@@ -743,7 +743,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorPageDesktopButton.
   ///
   /// In en, this message translates to:
-  /// **'Retry'**
+  /// **'Try again'**
   String get errorPageDesktopButton;
 
   /// No description provided for @headerHi.

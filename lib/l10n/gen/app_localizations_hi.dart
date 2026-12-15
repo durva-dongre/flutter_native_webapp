@@ -353,14 +353,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get errorPageButton => 'फिर से कोशिश करो';
 
   @override
-  String get errorPageDesktopTitle => 'Hey Champ\nI am not able to talk to you';
+  String get errorPageDesktopTitle => 'हेलो चैंप!\nअभी ऐप नहीं चल रहा है।';
 
   @override
   String get errorPageDesktopMessage =>
       'Looks like you\'re offline. Click below to try again.';
 
   @override
-  String get errorPageDesktopButton => 'Retry';
+  String get errorPageDesktopButton => 'फिर से कोशिश करो';
 
   @override
   String headerHi(String name) {

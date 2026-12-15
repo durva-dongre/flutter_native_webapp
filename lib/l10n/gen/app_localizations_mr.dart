@@ -354,14 +354,15 @@ class AppLocalizationsMr extends AppLocalizations {
   String get errorPageButton => 'Try Again';
 
   @override
-  String get errorPageDesktopTitle => 'Hey Champ\nI am not able to talk to you';
+  String get errorPageDesktopTitle =>
+      'Hi Champ!\nThe app is not working right now.';
 
   @override
   String get errorPageDesktopMessage =>
       'Looks like you\'re offline. Click below to try again.';
 
   @override
-  String get errorPageDesktopButton => 'Retry';
+  String get errorPageDesktopButton => 'Try again';
 
   @override
   String headerHi(String name) {

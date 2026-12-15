@@ -159,9 +159,9 @@
   "errorPageTitle": "Something went wrong",
   "errorPageMessage": "We had trouble loading this page. Please check your internet connection and try again.",
   "errorPageButton": "Try Again",
-  "errorPageDesktopTitle": "Hey Champ\nI am not able to talk to you",
+  "errorPageDesktopTitle": "Hi Champ!\nThe app is not working right now.",
   "errorPageDesktopMessage": "Looks like you're offline. Click below to try again.",
-  "errorPageDesktopButton": "Retry",
+  "errorPageDesktopButton": "Try again",
   "headerHi": "Hi {name} 👋",
   "@headerHi": {
     "placeholders": {
