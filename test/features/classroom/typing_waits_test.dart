@@ -201,7 +201,10 @@ void main() {
         reason: 'a marker again before the last part',
       );
 
-      await tester.pump(pause);
+      // Product team, 15 Dec: 3 seconds after "Need help?".
+      await tester.pump(const Duration(milliseconds: 2900));
+      expect(find.textContaining("I'll do it later"), findsNothing);
+      await tester.pump(const Duration(milliseconds: 200));
       expect(find.textContaining("I'll do it later"), findsOneWidget);
       expect(
         find.byType(ClassTypingIndicator),

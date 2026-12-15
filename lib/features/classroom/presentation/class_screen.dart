@@ -305,6 +305,7 @@ class _ClassChatViewState extends ConsumerState<ClassChatView> {
             : widget.controller.activityPointsEarned(rules);
 
         final wide = AppBreakpoints.isWide(context);
+        final phoneBadge = MediaQuery.sizeOf(context).width < 640;
         // The badge floats at the bottom right (design M-C03, M-C05).
         return Stack(
           children: [
@@ -581,7 +582,9 @@ class _ClassChatViewState extends ConsumerState<ClassChatView> {
                   ),
               ],
             ),
-            if (!isVideoStartCheckpoint && !wide)
+            // 640 to 1023 px: the side panel shows the picture, so no badge (it was
+            // a second puzzle, tracker S2 #14).
+            if (!isVideoStartCheckpoint && phoneBadge)
               Positioned(
                 right: PictureBadge.margin,
                 bottom: PictureBadge.margin,

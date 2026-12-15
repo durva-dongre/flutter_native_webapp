@@ -306,6 +306,7 @@ Where the app and the Figma differ **on purpose**, or where we need an answer fr
 - #22 (wrong format after the backend feedback): this is a pop-up from the journey widget on the Me page, not the red drop zone in S-05. The red drop zone is the instant check when a file is dropped or picked. #22 belongs to the Me task (F6).
 - #19 (left or right aligned photo): raised with the product team. Desktop follows Figma C19 (right) until they answer.
 - #13 (bottom nav on the class screen): removed at every size. Only Home, Gallery and Me have the bar; the header back arrow goes to Home (product, 15 Dec).
+- Send work (desktop): "I'll do it later" is under "Need help?" and comes 3 seconds after it (product, 15 Dec). Figma S-05 draws them side by side. The 3 seconds apply on the phone too.
 - #21 (Need help options): waiting for the product team. No change.
 
 ## To do: Me, project details (feedback) on desktop

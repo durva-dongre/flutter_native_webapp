@@ -207,7 +207,7 @@ void main() {
       );
       expect(
         RegExp(
-          r'if \(!isVideoStartCheckpoint( && !wide)?\)\s*Positioned\(',
+          r'if \(!isVideoStartCheckpoint( && \w+)?\)\s*Positioned\(',
         ).hasMatch(text),
         isTrue,
         reason: 'the picture badge shows on the start page',
