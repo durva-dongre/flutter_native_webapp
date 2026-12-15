@@ -488,8 +488,8 @@ class ClassRevealRail extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             revealed
-                ? context.l10n.classPictureUnlocked
-                : context.l10n.classPictureLocked,
+                ? context.l10n.classPanelComplete
+                : context.l10n.classPanelPieces0,
             style: GoogleFonts.inter(
               fontSize: 12,
               height: 1.4,
