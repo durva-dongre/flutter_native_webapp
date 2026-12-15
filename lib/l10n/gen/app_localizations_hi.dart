@@ -776,7 +776,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get classStepWatch => 'Watch';
+  String get classStepWatch => 'देखो';
 
   @override
   String get classStepMake => 'बनाओ';
@@ -869,12 +869,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String chatResultsHi(String name) {
-    return 'Hi $name 👋🤩,\nI looked at the work you sent me!\nHere is what I think 👀';
+    return 'हेलो $name 👋🤩,\nमैंने तुम्हारा भेजा हुआ काम देख लिया!\nदेखो, मैंने क्या सोचा 👀';
   }
 
   @override
   String chatResultsAsk(String name) {
-    return 'Great job $name!\nDo you want to know the total points you collected so far?';
+    return 'शाबाश $name!\nअब तक तुम्हारे कितने पॉइंट्स हो गए, देखना है?';
   }
 
   @override

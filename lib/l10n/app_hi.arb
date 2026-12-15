@@ -83,6 +83,7 @@
   "classPictureFullTitle": "तुमने पूरा पज़ल बना लिया! 🥳",
   "classPictureFullBody": "तुमने चारों स्टेप पूरे कर लिए। शाबाश, चैंप!",
   "profileWelcome": "नमस्ते चैंप! मैं हूँ TAP Buddy 😊",
+  "classStepWatch": "देखो",
   "classStepMake": "बनाओ",
   "classStepMakeLater": "बनाओ (बाद में)",
   "classStepQuiz": "क्विज़",
@@ -170,5 +171,7 @@
   "homeSendProject": "अपना काम भेजो",
   "meShareSubmission": "अपना काम भेजो",
   "welcomeHeading": "{name}, तुम्हें फिर से देखकर अच्छा लगा!\nअब तुम क्लास {grade} में हो! चलो, देखते हैं क्या नया है।",
-  "welcomeHeadingNoClass": "{name}, तुम्हें फिर से देखकर अच्छा लगा!\nचलो, देखते हैं क्या नया है।"
+  "welcomeHeadingNoClass": "{name}, तुम्हें फिर से देखकर अच्छा लगा!\nचलो, देखते हैं क्या नया है।",
+  "chatResultsHi": "हेलो {name} 👋🤩,\nमैंने तुम्हारा भेजा हुआ काम देख लिया!\nदेखो, मैंने क्या सोचा 👀",
+  "chatResultsAsk": "शाबाश {name}!\nअब तक तुम्हारे कितने पॉइंट्स हो गए, देखना है?"
 }
