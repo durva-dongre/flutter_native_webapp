@@ -105,13 +105,16 @@ void main() {
     testWidgets('a right answer shows the toast, 8 under the top', (
       tester,
     ) async {
+      tester.view.physicalSize = const Size(375, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
       await pump(tester);
       expect(find.byKey(const ValueKey('quiz-toast')), findsNothing);
       add(_feedback('1', correct: true));
       await tester.pump(const Duration(milliseconds: 300));
       final card = tester.getRect(find.byKey(const ValueKey('quiz-toast')));
       expect(card.top, 8);
-      expect(card.center.dx, 400); // centred (the test window is 800 wide)
+      expect(card.center.dx, 187.5); // centred on a phone (375 wide)
     });
 
     testWidgets('it goes away by itself after a few seconds', (tester) async {

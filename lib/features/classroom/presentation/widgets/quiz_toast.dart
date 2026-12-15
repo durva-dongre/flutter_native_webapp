@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -141,22 +142,31 @@ class _QuizToastLayerState extends State<QuizToastLayer> {
 
   @override
   Widget build(BuildContext context) {
-    // Desktop (Figma C21, 2189:11815): 156 from the top of the page, so 70 under
-    // the header, at the right, 12 from the edge.
+    // Figma C21 (2189:11815): the toast lies over the top of the puzzle panel, 156
+    // from the top of the page, so 70 under the header, 12 from the right edge.
+    // On a narrower window (640 to 1023) the puzzle rail is centred in 1060, so
+    // the toast follows the rail's right edge. Under 640 it stays at the top centre.
+    final width = MediaQuery.sizeOf(context).width;
     final wide = AppBreakpoints.isWide(context);
+    final rail = !wide && width >= 640;
+    final right = wide
+        ? 12.0
+        : (rail ? math.max(12.0, (width - 1060) / 2 + 16) : 0.0);
     return Stack(
       children: [
         Positioned.fill(child: widget.child),
         Positioned(
-          top: wide ? 70 : 8,
+          top: wide || rail ? 70 : 8,
           left: 0,
-          right: wide ? 12 : 0,
+          right: right,
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 200),
             child: _showing == null
                 ? const SizedBox.shrink()
                 : Align(
-                    alignment: wide ? Alignment.topRight : Alignment.topCenter,
+                    alignment: wide || rail
+                        ? Alignment.topRight
+                        : Alignment.topCenter,
                     key: ValueKey(_showing),
                     child: Semantics(
                       liveRegion: true,

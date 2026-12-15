@@ -310,4 +310,43 @@ void main() {
     expect(t.getTopLeft(box).dx, 0);
     expect(t.widget<AppTonalButton>(box).background, const Color(0xFFD2D2F7));
   });
+
+  testWidgets('toast at 900 wide: over the puzzle rail, at the right', (
+    t,
+  ) async {
+    t.view.physicalSize = const Size(900, 700);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    final messages = <ClassChatMessage>[];
+    final notifier = ChangeNotifier();
+    await t.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: QuizToastLayer(
+            listenable: notifier,
+            messages: () => messages,
+            child: const SizedBox.expand(),
+          ),
+        ),
+      ),
+    );
+    messages.add(
+      const ClassChatMessage(
+        id: 'f',
+        stepId: 'quiz',
+        sender: ClassChatSender.bot,
+        contentType: ClassChatContentType.quizFeedback,
+        data: {'isCorrect': true},
+      ),
+    );
+    // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+    notifier.notifyListeners();
+    await t.pump(const Duration(milliseconds: 300));
+    final box = find.byKey(const ValueKey('quiz-toast'));
+    expect(t.getTopRight(box), const Offset(900 - 12, 70));
+    await t.pump(const Duration(seconds: 4));
+    await t.pump(const Duration(milliseconds: 300));
+  });
 }
