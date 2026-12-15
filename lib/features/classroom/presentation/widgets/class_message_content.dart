@@ -178,9 +178,29 @@ class ClassCheckpointCard extends StatelessWidget {
         action == 'not_today' ||
         action == 'send_again' ||
         action == 'quiz') {
-      // Desktop (Figma S-08): a chat bubble, then the buttons at the left. The
-      // orb page stays for the start screen only. Figma shows the drop zone here;
-      // the 360×80 button does the same job (figma-ui-gaps.md).
+      // Desktop (Figma S-08 v2.1, 2189:11455): a chat bubble, the drop zone, and a
+      // "Not today" button, all in the chat (not a pop-up). The orb page stays for
+      // the start screen only.
+      if (AppBreakpoints.isWide(context) &&
+          !fillAvailableHeight &&
+          action != 'video' &&
+          action != 'quiz') {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClassTextBubble(text: message.text ?? '', isUser: false),
+            const SizedBox(height: 16),
+            ClassResendCard(
+              addLabel: buttonLabel,
+              laterLabel: message.data['secondaryLabel'] as String?,
+              onAdd: () => controller.continueCheckpoint(action),
+              onLater: () => controller.continueCheckpoint(
+                message.data['secondaryAction'] as String? ?? '',
+              ),
+            ),
+          ],
+        );
+      }
       if (AppBreakpoints.isWide(context) && !fillAvailableHeight) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -190,10 +210,6 @@ class ClassCheckpointCard extends StatelessWidget {
             ClassChoiceButtons(
               primaryLabel: buttonLabel,
               onPrimary: () => controller.continueCheckpoint(action),
-              secondaryLabel: message.data['secondaryLabel'] as String?,
-              onSecondary: () => controller.continueCheckpoint(
-                message.data['secondaryAction'] as String? ?? '',
-              ),
             ),
           ],
         );
