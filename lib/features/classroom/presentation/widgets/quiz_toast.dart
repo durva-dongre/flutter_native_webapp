@@ -4,15 +4,18 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_breakpoints.dart';
 import '../../../../core/theme/app_text.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/l10n.dart';
 import '../../models/class_chat_message_model.dart';
 
 /// The Figma "Quiz Toast" (M-C21): a floating 300 x 80 card for a right answer.
-// shortcut: the Figma also has "+15 points". The Worker gives the points of the
-// quiz once, at the end (R-41), so no number is shown here. Add it when the
-// Worker answers for each question.
+/// [points] is the value of one right answer from `/app/config`
+/// (`quiz.points_per_correct_answer`). The Worker still gives the real points once,
+/// at the end (R-41, R-91), so this is the rule's value, not a receipt.
 class QuizToast extends StatelessWidget {
-  const QuizToast({super.key});
+  const QuizToast({this.points, super.key});
+
+  final int? points;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -35,7 +38,7 @@ class QuizToast extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        Expanded(
+        Flexible(
           child: Text(
             context.l10n.classCorrect,
             style: AppText.heading(),
@@ -43,6 +46,14 @@ class QuizToast extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
         ),
+        if (points != null && points! > 0) ...[
+          const SizedBox(width: 8),
+          Text(
+            context.l10n.classToastPoints(points!),
+            key: const ValueKey('quiz-toast-points'),
+            style: AppText.body(color: AppTheme.subheadingColor),
+          ),
+        ],
       ],
     ),
   );
@@ -68,6 +79,7 @@ class QuizToastLayer extends StatefulWidget {
     required this.messages,
     required this.child,
     this.visibleFor = const Duration(seconds: 3),
+    this.points,
   });
 
   /// Tells that the messages may have changed (the chat controller).
@@ -75,6 +87,9 @@ class QuizToastLayer extends StatefulWidget {
   final List<ClassChatMessage> Function() messages;
   final Widget child;
   final Duration visibleFor;
+
+  /// What one right answer gives (`/app/config`). Null when not known.
+  final int? points;
 
   @override
   State<QuizToastLayer> createState() => _QuizToastLayerState();
@@ -147,7 +162,7 @@ class _QuizToastLayerState extends State<QuizToastLayer> {
                       liveRegion: true,
                       child: GestureDetector(
                         onTap: _close,
-                        child: const QuizToast(),
+                        child: QuizToast(points: widget.points),
                       ),
                     ),
                   ),

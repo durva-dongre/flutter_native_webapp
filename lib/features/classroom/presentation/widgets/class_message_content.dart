@@ -135,6 +135,24 @@ class ClassCheckpointCard extends StatelessWidget {
     }
     // Figma "Secondary Button/mobile-56": "Quiz" (M-C20), "Yes Yes Yes" (M-C26).
     if (action == 'results_points' || action == 'quiz_start') {
+      // Desktop (Figma C20, 2189:11834): 360 x 80 at the left, radius 20, label
+      // 18 / 24 medium, and it is #D2D2F7 at rest (the drawn state is "hover").
+      if (AppBreakpoints.isWide(context)) {
+        return Align(
+          alignment: Alignment.centerLeft,
+          child: SizedBox(
+            width: 360,
+            child: AppTonalButton(
+              label: buttonLabel,
+              height: 80,
+              radius: 20,
+              desktop: true,
+              background: const Color(0xFFD2D2F7),
+              onPressed: () => controller.continueCheckpoint(action),
+            ),
+          ),
+        );
+      }
       return SizedBox(
         width: double.infinity,
         child: AppTonalButton(

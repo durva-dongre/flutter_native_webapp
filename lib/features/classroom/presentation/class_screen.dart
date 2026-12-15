@@ -348,6 +348,7 @@ class _ClassChatViewState extends ConsumerState<ClassChatView> {
                   // A right quiz answer is a toast over the chat (PM, Dec 2026).
                   child: QuizToastLayer(
                     listenable: widget.controller,
+                    points: rules?.quizPerCorrect,
                     messages: () => widget.controller.messages,
                     child: Container(
                       // Figma M-C01: the start page is white all over.

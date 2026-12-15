@@ -587,6 +587,11 @@ class AppLocalizationsMr extends AppLocalizations {
   String get classCorrect => 'Correct Answer!';
 
   @override
+  String classToastPoints(int points) {
+    return '+$points points';
+  }
+
+  @override
   String get classNotQuite => 'Oh no champ 😭';
 
   @override

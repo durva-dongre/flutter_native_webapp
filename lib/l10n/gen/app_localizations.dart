@@ -1130,6 +1130,12 @@ abstract class AppLocalizations {
   /// **'Correct Answer!'**
   String get classCorrect;
 
+  /// No description provided for @classToastPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'+{points} points'**
+  String classToastPoints(int points);
+
   /// No description provided for @classNotQuite.
   ///
   /// In en, this message translates to:

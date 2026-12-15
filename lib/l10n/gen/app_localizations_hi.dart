@@ -586,6 +586,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get classCorrect => 'सही जवाब!';
 
   @override
+  String classToastPoints(int points) {
+    return '+$points पॉइंट्स';
+  }
+
+  @override
   String get classNotQuite => 'अरे नहीं चैंप 😭';
 
   @override

@@ -61,6 +61,7 @@
   "classPanelPieces2": "4 में से 2 टुकड़े मिल गए — आधा पज़ल बन गया!",
   "classPanelPieces3": "पज़ल का बस 1 टुकड़ा बाकी है!\nउसे पाने के लिए अपना रिज़ल्ट देखो।",
   "classCorrect": "सही जवाब!",
+  "classToastPoints": "+{points} पॉइंट्स",
   "classWatchVideo": "*10 पॉइंट्स* 🪙 जीतने के लिए नीचे दिया गया वीडियो 📹 देखो👇👇👇",
   "classWatchTitle": "देखो: {title}",
   "classTapBuddy": "TAP Buddy",

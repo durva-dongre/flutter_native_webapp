@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tapapp/features/classroom/models/activity_step.dart';
+import 'package:tapapp/features/classroom/providers/class_chat_controller.dart';
 import 'package:tapapp/shared/text/emoji_text.dart';
 import 'package:tapapp/features/classroom/models/class_chat_message_model.dart';
 import 'package:tapapp/features/classroom/presentation/widgets/class_message_content.dart';
@@ -42,6 +43,8 @@ ClassHeaderDesktop _header({required bool steps}) => ClassHeaderDesktop(
   onBack: () {},
   onAskTap: () {},
 );
+
+class _FakeController extends Fake implements ClassChatController {}
 
 void main() {
   testWidgets('header: 86 high, 120 at the sides, 28 step dots', (t) async {
@@ -205,6 +208,7 @@ void main() {
         height: 600,
         child: QuizToastLayer(
           listenable: notifier,
+          points: 1,
           messages: () => messages,
           child: const SizedBox.expand(),
         ),
@@ -224,6 +228,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 300));
     final box = find.byKey(const ValueKey('quiz-toast'));
     expect(t.getSize(box), const Size(300, 80));
+    expect(find.text('+1 points'), findsOneWidget);
     expect(t.getTopRight(box), const Offset(1440 - 12, 70));
     await t.pump(const Duration(seconds: 4));
     await t.pump(const Duration(milliseconds: 300));
@@ -280,4 +285,29 @@ void main() {
       expect(t.getSize(box).width, lessThan(300));
     },
   );
+
+  testWidgets('quiz start button: 360 x 80, #D2D2F7 at rest, at the left', (
+    t,
+  ) async {
+    await _pump(
+      t,
+      SizedBox(
+        width: 856,
+        child: ClassCheckpointCard(
+          message: const ClassChatMessage(
+            id: 'c',
+            stepId: 'quiz',
+            sender: ClassChatSender.bot,
+            contentType: ClassChatContentType.checkpoint,
+            data: {'action': 'quiz_start', 'buttonLabel': 'Quiz'},
+          ),
+          controller: _FakeController(),
+        ),
+      ),
+    );
+    final box = find.byType(AppTonalButton);
+    expect(t.getSize(box), const Size(360, 80));
+    expect(t.getTopLeft(box).dx, 0);
+    expect(t.widget<AppTonalButton>(box).background, const Color(0xFFD2D2F7));
+  });
 }

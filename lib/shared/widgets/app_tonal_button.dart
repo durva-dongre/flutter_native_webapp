@@ -16,6 +16,7 @@ class AppTonalButton extends StatelessWidget {
     this.minWidth = 0,
     this.radius = 12,
     this.desktop = false,
+    this.background = const Color(0xFFE8E8FB),
   });
 
   final String label;
@@ -32,12 +33,15 @@ class AppTonalButton extends StatelessWidget {
   /// Figma "Secondary Button/desktop-48": 24 side padding, label 18 / 24 medium.
   final bool desktop;
 
+  /// Light purple by default. Figma C20 draws the "Quiz" button in #D2D2F7.
+  final Color background;
+
   @override
   Widget build(BuildContext context) {
     return FilledButton(
       onPressed: onPressed,
       style: FilledButton.styleFrom(
-        backgroundColor: const Color(0xFFE8E8FB),
+        backgroundColor: background,
         foregroundColor: const Color(0xFF3E3EA8),
         minimumSize: Size(minWidth, height),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,

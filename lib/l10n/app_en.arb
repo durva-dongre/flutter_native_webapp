@@ -302,6 +302,12 @@
     }
   },
   "classCorrect": "Correct Answer!",
+  "classToastPoints": "+{points} points",
+  "@classToastPoints": {
+    "placeholders": {
+      "points": { "type": "int" }
+    }
+  },
   "classNotQuite": "Oh no champ 😭",
   "classCorrectAnswerIs": "Correct answer: {answer}",
   "@classCorrectAnswerIs": {
