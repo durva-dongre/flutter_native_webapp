@@ -66,7 +66,13 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
   Timer? _revealTimer;
 
   void _revealNext() {
-    _revealTimer = Timer(widget.controller.stepPause, () {
+    // "I'll do it later" comes 3 seconds after "Need help?" (product team,
+    // 15 Dec). A zero pause (tests) stays zero.
+    final pause = widget.controller.stepPause;
+    final delay = _revealed == 2 && pause > Duration.zero
+        ? const Duration(seconds: 3)
+        : pause;
+    _revealTimer = Timer(delay, () {
       if (!mounted) return;
       setState(() => _revealed++);
       if (_revealed < 3) _revealNext();
@@ -663,115 +669,122 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
             ),
           ],
           const SizedBox(height: 12),
-          DashedUploadBox(
-            error: _wrongFile,
-            wide: wide,
-            child: Column(
-              children: [
-                if (_wrongFile)
-                  wide
-                      ? Container(
-                          width: 56,
-                          height: 56,
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.warning_amber_rounded,
-                            size: 28,
-                            color: Color(0xFFD64B4B),
-                          ),
-                        )
-                      : const Icon(
-                          Icons.warning_amber_rounded,
-                          size: 40,
-                          color: AppTheme.dangerText,
-                        )
-                else
-                  const UploadBadge(),
-                const SizedBox(height: 12),
-                if (_wrongFile) ...[
-                  Text(
-                    forceVideo
-                        ? context.l10n.classNotAVideo
-                        : context.l10n.classNotAPhoto,
-                    textAlign: TextAlign.center,
-                    style: wide
-                        ? AppText.body(color: const Color(0xFFA33636))
-                        : GoogleFonts.inter(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: AppTheme.dangerText,
-                          ),
-                  ),
-                  const SizedBox(height: 10),
-                ],
-                // shortcut: no "Drag your work here" and "or" (Figma S-01) until
-                // drag and drop exists; add them with it.
-                // Figma S-01: the button fits its label (about 200 wide).
-                wide
-                    ? UnconstrainedBox(
-                        child: AppPrimaryButton(
-                          label: _submitted
-                              ? context.l10n.classSent
-                              : hasMedia
-                              ? context.l10n.classShareSubmission
-                              : context.l10n.classAddMyWork,
-                          loading: _isPicking,
-                          desktop: wide,
-                          labelStyle: wide
-                              ? GoogleFonts.inter(
-                                  fontSize: 18,
-                                  height: 24 / 18,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.white,
-                                )
-                              : null,
-                          onPressed: !canInteract || _isPicking
-                              ? null
-                              : (hasMedia ? onSubmit : openPicker),
-                        ),
-                      )
-                    : AppPrimaryButton(
-                        label: _submitted
-                            ? context.l10n.classSent
-                            : hasMedia
-                            ? context.l10n.classShareSubmission
-                            : context.l10n.classAddMyWork,
-                        loading: _isPicking,
-                        desktop: wide,
-                        labelStyle: wide
-                            ? GoogleFonts.inter(
-                                fontSize: 18,
-                                height: 24 / 18,
-                                fontWeight: FontWeight.w500,
+          // Desktop: the box fills the column up to 800 (Figma S-01).
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: wide ? 800 : double.infinity),
+            child: SizedBox(
+              width: double.infinity,
+              child: DashedUploadBox(
+                error: _wrongFile,
+                wide: wide,
+                child: Column(
+                  children: [
+                    if (_wrongFile)
+                      wide
+                          ? Container(
+                              width: 56,
+                              height: 56,
+                              decoration: const BoxDecoration(
                                 color: Colors.white,
-                              )
-                            : null,
-                        onPressed: !canInteract || _isPicking
-                            ? null
-                            : (hasMedia ? onSubmit : openPicker),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.warning_amber_rounded,
+                                size: 28,
+                                color: Color(0xFFD64B4B),
+                              ),
+                            )
+                          : const Icon(
+                              Icons.warning_amber_rounded,
+                              size: 40,
+                              color: AppTheme.dangerText,
+                            )
+                    else
+                      const UploadBadge(),
+                    const SizedBox(height: 12),
+                    if (_wrongFile) ...[
+                      Text(
+                        forceVideo
+                            ? context.l10n.classNotAVideo
+                            : context.l10n.classNotAPhoto,
+                        textAlign: TextAlign.center,
+                        style: wide
+                            ? AppText.body(color: const Color(0xFFA33636))
+                            : GoogleFonts.inter(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: AppTheme.dangerText,
+                              ),
                       ),
-                const SizedBox(height: 8),
-                Text(
-                  forceVideo
-                      ? context.l10n.classVideoNeeded
-                      : allowVideo
-                      ? context.l10n.classPhotoOrVideoNeeded
-                      : context.l10n.classPhotoNeeded,
-                  style: AppText.body(color: AppTheme.subheadingColor),
+                      const SizedBox(height: 10),
+                    ],
+                    // shortcut: no "Drag your work here" and "or" (Figma S-01) until
+                    // drag and drop exists; add them with it.
+                    // Figma S-01: the button fits its label (about 200 wide).
+                    wide
+                        ? UnconstrainedBox(
+                            child: AppPrimaryButton(
+                              label: _submitted
+                                  ? context.l10n.classSent
+                                  : hasMedia
+                                  ? context.l10n.classShareSubmission
+                                  : context.l10n.classAddMyWork,
+                              loading: _isPicking,
+                              desktop: wide,
+                              labelStyle: wide
+                                  ? GoogleFonts.inter(
+                                      fontSize: 18,
+                                      height: 24 / 18,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.white,
+                                    )
+                                  : null,
+                              onPressed: !canInteract || _isPicking
+                                  ? null
+                                  : (hasMedia ? onSubmit : openPicker),
+                            ),
+                          )
+                        : AppPrimaryButton(
+                            label: _submitted
+                                ? context.l10n.classSent
+                                : hasMedia
+                                ? context.l10n.classShareSubmission
+                                : context.l10n.classAddMyWork,
+                            loading: _isPicking,
+                            desktop: wide,
+                            labelStyle: wide
+                                ? GoogleFonts.inter(
+                                    fontSize: 18,
+                                    height: 24 / 18,
+                                    fontWeight: FontWeight.w500,
+                                    color: Colors.white,
+                                  )
+                                : null,
+                            onPressed: !canInteract || _isPicking
+                                ? null
+                                : (hasMedia ? onSubmit : openPicker),
+                          ),
+                    const SizedBox(height: 8),
+                    Text(
+                      forceVideo
+                          ? context.l10n.classVideoNeeded
+                          : allowVideo
+                          ? context.l10n.classPhotoOrVideoNeeded
+                          : context.l10n.classPhotoNeeded,
+                      style: AppText.body(color: AppTheme.subheadingColor),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
           // Design M-S-05: "Need help?" is outside the box, like "I'll do it later".
-          // Desktop (Figma S-05): the two buttons sit side by side, 12 apart.
           const SizedBox(height: 12),
           if (wide)
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
+            // The "do it later" button comes under "Need help?" after the typing
+            // pause (product team, 15 Dec), not beside it.
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AppTonalButton(
                   label: context.l10n.classNeedHelp,
@@ -779,7 +792,8 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
                   height: 48,
                   desktop: true,
                 ),
-                if (_revealed >= 3 && canInteract && !_isPicking)
+                if (_revealed >= 3 && canInteract && !_isPicking) ...[
+                  const SizedBox(height: 12),
                   AppTonalButton(
                     label: context.l10n.classDoLater,
                     trailing: Icons.arrow_forward_rounded,
@@ -789,6 +803,7 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
                       _markSubmitted();
                     },
                   ),
+                ],
               ],
             )
           else
