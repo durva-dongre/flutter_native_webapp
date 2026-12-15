@@ -122,7 +122,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeLetsGo => 'Let\'s go 🎉';
 
   @override
-  String get homePendingQuiz => 'Pending: Quiz';
+  String get homePendingQuiz => 'क्विज़ बाकी है';
 
   @override
   String get homeStartQuiz => 'Start Quiz';
@@ -134,7 +134,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeFeedbackReady => 'Feedback ready';
 
   @override
-  String get homePendingFeedback => 'Pending: Feedback';
+  String get homePendingFeedback => 'फ़ीडबैक बाकी है';
 
   @override
   String get homeFeedbackReadyText =>
@@ -151,7 +151,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeCheckAgain => 'Check again';
 
   @override
-  String get homeToDoSend => 'Pending: Submission';
+  String get homeToDoSend => 'काम भेजना बाकी है';
 
   @override
   String get homeSendProject => 'अपना काम भेजो';
