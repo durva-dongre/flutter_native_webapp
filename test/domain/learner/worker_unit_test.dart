@@ -562,12 +562,37 @@ void main() {
       );
     }
 
+    // Seen on the dev Worker: a valid work, `/sync` already names the next unit
+    // (`completed_activities: []`), and the student has not opened the feedback.
     test(
-      'a valid work for the earlier unit: the Worker\'s unit stands',
+      'a valid work, feedback not seen: the student stays on its unit',
+      () async {
+        syncUnit = 'Unit -3-Course-A-3';
+        syncActivity = 'quiz';
+        syncCompleted = [];
+        syncResult = 'Success - Original';
+        syncSubmissionFor = 'AS-Unit -2-Course-A-2';
+        await repo.refreshPoints('S1');
+        final state = await repo.alignToWorkerUnit('S1', _units);
+        expect(
+          ClassroomProgressResolver.resolveUnitIndexForCourse(
+            state.enrollment!,
+            _units,
+          ),
+          1,
+        );
+        expect(state.enrollment!.quizzesCompleted, 2);
+      },
+    );
+
+    test(
+      'a valid work whose feedback was seen: the Worker\'s unit stands',
       () async {
         syncCompleted = [];
         syncResult = 'Success - Original';
         syncSubmissionFor = 'AS-Unit -2-Course-A-2';
+        // The Results chat ended: the phone moved the unit's index past it.
+        await repo.applyValidFeedback('S1', unitIndex: 1);
         await repo.refreshPoints('S1');
         expect(await indexAfterAlign(), 2);
       },

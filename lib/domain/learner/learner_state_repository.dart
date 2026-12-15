@@ -224,14 +224,19 @@ class LearnerStateRepository {
     // The next unit opens only after VALID feedback (R-83), but the Worker names
     // the next unit as soon as the work is graded, even a flagged one. Stay on
     // the unit of that work: its video and quiz are done, the work is not.
-    final held = last == null || !last.isGraded || last.isValid
+    // A valid work stays too until the student has seen its feedback: the phone
+    // marks that (`submissionIndex` above the unit) when the Results chat ends.
+    final lastUnit = last == null || !last.isGraded
         ? -1
         : units.indexWhere(
             (u) =>
                 u.assignments.any((a) => a.assignmentId == last.assignmentId),
           );
-    if (held >= 0 && held < index) {
-      index = held;
+    final unseen =
+        lastUnit >= 0 &&
+        (!last!.isValid || enrollment.submissionIndex <= lastUnit);
+    if (unseen && lastUnit < index) {
+      index = lastUnit;
       completed = const {'video', 'quiz', 'submission'};
     }
 
