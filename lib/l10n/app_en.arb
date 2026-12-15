@@ -127,6 +127,7 @@
   },
   "gallerySwipe": "Swipe to see more",
   "galleryWantToShare": "Want to share your work too?",
+  "galleryWantToTry": "Want to try making this yourself?",
   "galleryOpenVideo": "Open video",
   "profileNotYou": "Not {name}? Switch to your profile",
   "@profileNotYou": {

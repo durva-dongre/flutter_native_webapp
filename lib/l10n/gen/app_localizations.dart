@@ -578,6 +578,12 @@ abstract class AppLocalizations {
   /// **'Want to share your work too?'**
   String get galleryWantToShare;
 
+  /// No description provided for @galleryWantToTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Want to try making this yourself?'**
+  String get galleryWantToTry;
+
   /// No description provided for @galleryOpenVideo.
   ///
   /// In en, this message translates to:

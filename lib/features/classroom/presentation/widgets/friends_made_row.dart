@@ -136,17 +136,14 @@ class ClassFriendsMade extends ConsumerWidget {
           context.go(AppRoutes.gallery);
           return;
         }
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => GalleryViewer(
-              items: items,
-              initialIndex: i,
-              // The student is on the page where the work is sent.
-              canShare: false,
-              onShare: () {},
-              onOpenVideo: openInNewTab,
-            ),
-          ),
+        openGalleryViewer(
+          context,
+          items: items,
+          initialIndex: i,
+          // The student is on the page where the work is sent.
+          canShare: false,
+          onShare: () {},
+          onOpenVideo: openInNewTab,
         );
       },
     );

@@ -275,6 +275,9 @@ class AppLocalizationsMr extends AppLocalizations {
   String get galleryWantToShare => 'Want to share your work too?';
 
   @override
+  String get galleryWantToTry => 'Want to try making this yourself?';
+
+  @override
   String get galleryOpenVideo => 'Open video';
 
   @override

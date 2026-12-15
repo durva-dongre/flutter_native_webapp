@@ -67,20 +67,17 @@ class GalleryScreen extends ConsumerWidget {
                   onShare: share,
                   onLoadMore: notifier.loadMore,
                   onRetry: notifier.load,
-                  onOpen: (i) => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => GalleryViewer(
-                        items: gallery.items,
-                        initialIndex: i,
-                        canShare: !shared,
-                        shareBonus: shareBonus,
-                        onShare: () {
-                          Navigator.of(context).pop();
-                          share();
-                        },
-                        onOpenVideo: openInNewTab,
-                      ),
-                    ),
+                  onOpen: (i) => openGalleryViewer(
+                    context,
+                    items: gallery.items,
+                    initialIndex: i,
+                    canShare: !shared,
+                    shareBonus: shareBonus,
+                    onShare: () {
+                      Navigator.of(context).pop();
+                      share();
+                    },
+                    onOpenVideo: openInNewTab,
                   ),
                 ),
               ),

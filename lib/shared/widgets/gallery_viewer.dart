@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_breakpoints.dart';
 import '../../l10n/l10n.dart';
 
 import '../../core/theme/app_text.dart';
@@ -10,6 +11,44 @@ import 'app_primary_button.dart';
 /// Figma text-secondary and text-accent.
 const _secondary = Color(0xFF6E6E7A);
 const _accent = Color(0xFF3E3EA8);
+
+/// Opens the viewer. Phone: a full page. Desktop (Figma GA-03, 2189:13136): a
+/// card over a scrim, with the arrows beside it.
+Future<void> openGalleryViewer(
+  BuildContext context, {
+  required List<GalleryItem> items,
+  required int initialIndex,
+  required bool canShare,
+  required VoidCallback onShare,
+  required void Function(String url) onOpenVideo,
+  int shareBonus = 0,
+}) {
+  if (AppBreakpoints.isWide(context)) {
+    return showDialog<void>(
+      context: context,
+      barrierColor: const Color(0x80000000),
+      builder: (dialog) => _WideViewer(
+        items: items,
+        initialIndex: initialIndex,
+        canShare: canShare,
+        onShare: onShare,
+        onOpenVideo: onOpenVideo,
+      ),
+    );
+  }
+  return Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => GalleryViewer(
+        items: items,
+        initialIndex: initialIndex,
+        canShare: canShare,
+        shareBonus: shareBonus,
+        onShare: onShare,
+        onOpenVideo: onOpenVideo,
+      ),
+    ),
+  );
+}
 
 /// The full-screen viewer (R-6): "1 of 9", previous and next, swipe, close. A
 /// student who has not shared is invited to ("Want to share your work too?").
@@ -273,6 +312,185 @@ class _Page extends StatelessWidget {
             Icons.broken_image_outlined,
             size: 60,
             color: AppTheme.imagePlaceholder,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Desktop viewer (Figma "Submission overlay", 2189:13181): a 864 wide white card
+/// (radius 24, padding 24 / 24 / 32, gap 20) with a 48 round arrow on each side,
+/// 24 away. "1 of 9" and a 44 close on top, a 460 high picture, the student
+/// (48 avatar, 22 / 32 semibold), a line, and "Want to try making this
+/// yourself?" with an 80 high button (only for a student who has not shared).
+class _WideViewer extends StatefulWidget {
+  const _WideViewer({
+    required this.items,
+    required this.initialIndex,
+    required this.canShare,
+    required this.onShare,
+    required this.onOpenVideo,
+  });
+
+  final List<GalleryItem> items;
+  final int initialIndex;
+  final bool canShare;
+  final VoidCallback onShare;
+  final void Function(String url) onOpenVideo;
+
+  @override
+  State<_WideViewer> createState() => _WideViewerState();
+}
+
+class _WideViewerState extends State<_WideViewer> {
+  late int _index = widget.initialIndex.clamp(0, widget.items.length - 1);
+
+  @override
+  Widget build(BuildContext context) {
+    final item = widget.items[_index];
+    final last = widget.items.length - 1;
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.all(24),
+      child: Center(
+        child: SingleChildScrollView(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _Arrow(
+                tooltip: context.l10n.galleryPrevious,
+                icon: AppIcons.arrowLeft,
+                onPressed: _index > 0 ? () => setState(() => _index--) : null,
+              ),
+              const SizedBox(width: 24),
+              Container(
+                key: const ValueKey('viewer-card'),
+                width: 864,
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x33000000),
+                      blurRadius: 48,
+                      offset: Offset(0, 16),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            context.l10n.galleryPosition(
+                              _index + 1,
+                              widget.items.length,
+                            ),
+                            style: AppText.caption(color: _secondary),
+                          ),
+                        ),
+                        IconButton(
+                          key: const ValueKey('viewer-close'),
+                          tooltip: context.l10n.galleryClose,
+                          icon: const AppIcon(AppIcons.close),
+                          style: IconButton.styleFrom(
+                            backgroundColor: const Color(0xFFEEEEF1),
+                            fixedSize: const Size(44, 44),
+                            minimumSize: const Size(44, 44),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          onPressed: () => Navigator.of(context).pop(),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    Container(
+                      key: const ValueKey('viewer-image-box'),
+                      height: 460,
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEEEEF1),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: _Page(item: item, onOpenVideo: widget.onOpenVideo),
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      children: [
+                        Container(
+                          key: const ValueKey('viewer-avatar'),
+                          width: 48,
+                          height: 48,
+                          alignment: Alignment.center,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFE8E8FB),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Text(
+                            item.initials,
+                            style: AppText.bodyLarge(color: _accent),
+                          ),
+                        ),
+                        if (item.name.isNotEmpty) ...[
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              item.name,
+                              style: AppText.heading().copyWith(
+                                fontSize: 22,
+                                height: 32 / 22,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    if (widget.canShare) ...[
+                      const SizedBox(height: 20),
+                      const Divider(height: 1, color: AppTheme.borderColor),
+                      const SizedBox(height: 20),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              context.l10n.galleryWantToTry,
+                              style: AppText.label().copyWith(
+                                fontSize: 18,
+                                height: 24 / 18,
+                              ),
+                            ),
+                          ),
+                          UnconstrainedBox(
+                            child: AppPrimaryButton(
+                              label: context.l10n.galleryShareWork,
+                              onPressed: widget.onShare,
+                              desktop: true,
+                              labelStyle: AppText.label(
+                                color: Colors.white,
+                              ).copyWith(fontSize: 18, height: 24 / 18),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 24),
+              _Arrow(
+                tooltip: context.l10n.galleryNext,
+                icon: AppIcons.arrowRight,
+                onPressed: _index < last
+                    ? () => setState(() => _index++)
+                    : null,
+              ),
+            ],
           ),
         ),
       ),

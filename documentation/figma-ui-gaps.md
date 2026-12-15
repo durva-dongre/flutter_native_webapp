@@ -300,6 +300,14 @@ Where the app and the Figma differ **on purpose**, or where we need an answer fr
 | F4 Send work (desktop) | S-08 (ask again after the quiz) follows Figma: a bubble, the drop zone and a "Not today" button, all in the chat. Tracker #23 asks for a pop-up; Figma S-08 and S-05 show no pop-up. | Figma is the source. | Product team: is a pop-up wanted? Then send a frame. |
 | F4 Results (desktop) | C27 ("YOU WON") has no Continue button in Figma. The app keeps a 440×80 one so the child can go on. | A child must be able to continue. | Design team: how does the child go on? |
 | F4 Video (desktop) | The video box is 768×630, not 16:9, so YouTube can show black bars. The "2:00" length badge is left out (no length data). | Figma C03 size; no data. | Backend developer: video length. |
+| F5 Gallery (desktop) | No countdown ("Ends in 2 days 15 hrs") in the header. | v1 has no deadline (R-72). | Product team: v1.1. |
+| F5 Gallery (desktop) | The section title says "Your work" (copy sheet TXT-0139). Figma says "Your submission". | The copy sheet wins over Figma text. | None. |
+| F5 Gallery (desktop) | The share button says "Share your work" (TXT-0153), in the header, the prompt and the overlay. Figma says "Send Submission" on the prompt and the overlay. | The copy sheet wins. | Product team: confirm. |
+| F5 Gallery (desktop) | The overlay position is "1/9". Figma says "1 of 9". The sheet cell for it is a date by mistake (TXT-0154). | Kept from the phone. | Product team: fix the sheet cell. |
+| F5 Gallery (desktop) | The overlay question is "Want to try making this yourself?" (revised text TXT-0317). Figma shows the older "similar work". | The revised copy wins. | None. |
+| F5 Gallery (desktop) | "(You)" is the same colour as the name. Figma colours it purple. | The text comes from one translated string. | Split the string if needed. |
+| F5 Gallery (desktop) | The overlay shows one work and moves with the arrows. No swipe. A video shows the play icon and "Open video". | Desktop has a mouse. | None. |
+| F5 Gallery (desktop) | Tracker S1 #8 (cards too big, name missing): the cards are 362 x 332 as in Figma; the name shows when the Worker sends it. | Figma GA-01. | Backend developer: the short name for each work. |
 
 ## Tracker notes, 15 Dec
 
