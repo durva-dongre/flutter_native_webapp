@@ -128,10 +128,16 @@ class ClassResendCard extends StatelessWidget {
     super.key,
     required this.onAdd,
     required this.onLater,
+    this.addLabel,
+    this.laterLabel,
   });
 
   final VoidCallback onAdd;
   final VoidCallback onLater;
+
+  /// Figma S-08: the labels of the ask after the quiz ("Not today" has no arrow).
+  final String? addLabel;
+  final String? laterLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -149,7 +155,7 @@ class ClassResendCard extends StatelessWidget {
               wide
                   ? UnconstrainedBox(
                       child: AppPrimaryButton(
-                        label: context.l10n.classAddMyWork,
+                        label: addLabel ?? context.l10n.classAddMyWork,
                         onPressed: onAdd,
                         desktop: true,
                         labelStyle: AppText.label(
@@ -170,7 +176,18 @@ class ClassResendCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        ClassDoLaterButton(onPressed: onLater),
+        if (laterLabel != null && wide)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: AppTonalButton(
+              label: laterLabel!,
+              onPressed: onLater,
+              desktop: true,
+              height: 48,
+            ),
+          )
+        else
+          ClassDoLaterButton(onPressed: onLater),
       ],
     );
     if (!wide) return column;
