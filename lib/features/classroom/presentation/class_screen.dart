@@ -107,9 +107,12 @@ class _ClassScreenState extends ConsumerState<ClassScreen> {
     );
   }
 
-  Widget _scaffold(Widget body) => AppNav(
-    child: Scaffold(backgroundColor: AppTheme.appBackground, body: body),
-  );
+  // Desktop (Figma C03 and the other class frames): no bottom bar. The back
+  // arrow in the header goes to Home, where the bar is. The phone keeps it.
+  Widget _scaffold(Widget body) {
+    final page = Scaffold(backgroundColor: AppTheme.appBackground, body: body);
+    return AppBreakpoints.isWide(context) ? page : AppNav(child: page);
+  }
 }
 
 @visibleForTesting
