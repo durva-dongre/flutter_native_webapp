@@ -674,7 +674,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String chatStartQuiz(String unit) {
-    return 'Let’s start the $unit Quiz🚀🚀🚀';
+    return 'चलो, $unit का क्विज़ शुरू करते हैं🚀🚀🚀';
   }
 
   @override
@@ -800,7 +800,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String chatLaterReply(String name) {
-    return 'No problem, $name! Let\'s do the quiz first 🧠 You can send your work after.';
+    return 'कोई बात नहीं, $name! चलो, पहले क्विज़ करते हैं 🧠 काम बाद में भेज देना।';
   }
 
   @override

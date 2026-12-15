@@ -70,6 +70,8 @@
   "chatQuizButton": "क्विज़",
   "chatWatchButton": "वीडियो देखो",
   "chatLaterEcho": "अभी नहीं, बाद में 🕒",
+  "chatLaterReply": "कोई बात नहीं, {name}! चलो, पहले क्विज़ करते हैं 🧠 काम बाद में भेज देना।",
+  "chatStartQuiz": "चलो, {unit} का क्विज़ शुरू करते हैं🚀🚀🚀",
   "classPictureFullTitle": "तुमने पूरा पज़ल बना लिया! 🥳",
   "classPictureFullBody": "तुमने चारों स्टेप पूरे कर लिए। शाबाश, चैंप!",
   "profileWelcome": "नमस्ते चैंप! मैं हूँ TAP Buddy 😊",
