@@ -19,6 +19,7 @@ import '../core/cache/local_cache_provider.dart';
 import '../domain/profile/profile_provider.dart';
 import '../domain/welcome/welcome_seen.dart';
 import '../core/router/app_routes.dart';
+import '../core/theme/app_breakpoints.dart';
 import '../core/router/link_entry.dart';
 
 class _AuthRefreshListenable extends ChangeNotifier {
@@ -191,8 +192,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.profile,
-        pageBuilder: (context, state) =>
-            AppRoutes.page(state, const EditProfileScreen()),
+        pageBuilder: (context, state) => AppRoutes.page(
+          state,
+          // Desktop (Figma ME-03): the form is the profile card on Me.
+          AppBreakpoints.isWide(context)
+              ? const MeScreen(editor: EditProfileScreen(wide: true))
+              : const EditProfileScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.error,

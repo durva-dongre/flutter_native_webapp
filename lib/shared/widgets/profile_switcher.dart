@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_text.dart';
+import '../../core/theme/app_breakpoints.dart';
 import '../../core/theme/app_theme.dart';
 import '../../domain/auth/auth_provider.dart';
 import '../../domain/auth/redeemed_student.dart';
@@ -115,19 +116,41 @@ Future<void> showSwitchProfileSheet(
   BuildContext context, {
   required String? activeLearnerId,
   required Future<void> Function(RedeemedStudent) onProfileSelected,
-}) => showModalBottomSheet<void>(
-  context: context,
-  backgroundColor: Colors.white,
-  barrierColor: const Color(0x801C1C21), // Figma scrim: #1C1C21 at 50%
-  showDragHandle: false,
-  shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-  ),
-  builder: (_) => SwitchProfileSheet(
-    activeLearnerId: activeLearnerId,
-    onProfileSelected: onProfileSelected,
-  ),
-);
+}) {
+  if (AppBreakpoints.isWide(context)) {
+    // Desktop (Figma ME-05): a centred 680 card on a dark scrim.
+    return showDialog<void>(
+      context: context,
+      barrierColor: const Color(0x7312121A),
+      builder: (_) => Dialog(
+        backgroundColor: Colors.white,
+        insetPadding: const EdgeInsets.all(24),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: SwitchProfileSheet(
+            wide: true,
+            activeLearnerId: activeLearnerId,
+            onProfileSelected: onProfileSelected,
+          ),
+        ),
+      ),
+    );
+  }
+  return showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: Colors.white,
+    barrierColor: const Color(0x801C1C21), // Figma scrim: #1C1C21 at 50%
+    showDragHandle: false,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (_) => SwitchProfileSheet(
+      activeLearnerId: activeLearnerId,
+      onProfileSelected: onProfileSelected,
+    ),
+  );
+}
 
 /// Lists the students saved at login (R-34). It needs no phone number and makes
 /// no request: switching only changes the saved token.
@@ -135,9 +158,12 @@ class SwitchProfileSheet extends ConsumerStatefulWidget {
   const SwitchProfileSheet({
     required this.activeLearnerId,
     required this.onProfileSelected,
+    this.wide = false,
     super.key,
   });
 
+  /// Desktop (Figma ME-05): the content of the 680 wide dialog.
+  final bool wide;
   final String? activeLearnerId;
   final Future<void> Function(RedeemedStudent) onProfileSelected;
 
@@ -168,6 +194,7 @@ class _SwitchProfileSheetState extends ConsumerState<SwitchProfileSheet> {
   Widget build(BuildContext context) {
     final profilesAsync = ref.watch(linkRosterProvider);
     final verticals = ref.watch(courseVerticalByIdProvider).valueOrNull ?? {};
+    if (widget.wide) return _wideBody(profilesAsync, verticals);
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -286,6 +313,103 @@ class _SwitchProfileSheetState extends ConsumerState<SwitchProfileSheet> {
       ),
     );
   }
+
+  /// Figma ME-05 "Switch Profile modal": padding 48, gap 24, the title 22 / 32
+  /// and the line 18 / 27, rows 24 apart, a 44 close button and an 80 high
+  /// Continue.
+  Widget _wideBody(
+    AsyncValue<List<RedeemedStudent>> profilesAsync,
+    Map<String, String?> verticals,
+  ) {
+    final l = context.l10n;
+    return Stack(
+      children: [
+        SingleChildScrollView(
+          padding: const EdgeInsets.all(48),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l.profileSwitch,
+                style: AppText.heading().copyWith(
+                  fontSize: 22,
+                  height: 32 / 22,
+                ),
+              ),
+              const SizedBox(height: 1),
+              Text(
+                l.profilePickPrompt,
+                style: AppText.bodyLarge().copyWith(
+                  fontSize: 18,
+                  height: 27 / 18,
+                ),
+              ),
+              const SizedBox(height: 24),
+              profilesAsync.when(
+                data: (profiles) {
+                  if (profiles.isEmpty) {
+                    return Text(l.profilesNone, style: AppText.body());
+                  }
+                  return Column(
+                    children: [
+                      for (final p in profiles) ...[
+                        _ProfileRow(
+                          wide: true,
+                          profile: p,
+                          subject: subjectLabel(l, verticals[p.courseId]),
+                          selected:
+                              p.studentId ==
+                              (_pickedId ?? widget.activeLearnerId),
+                          onTap: _switching
+                              ? null
+                              : () => setState(() => _pickedId = p.studentId),
+                        ),
+                        const SizedBox(height: 24),
+                      ],
+                      AppPrimaryButton(
+                        desktop: true,
+                        label: l.buttonContinue,
+                        loading: _switching,
+                        onPressed: () => _continue(profiles),
+                      ),
+                    ],
+                  );
+                },
+                loading: () => const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 24),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+                error: (err, stack) => Text(
+                  l.profilesLoadFailed,
+                  style: AppText.body(color: AppTheme.dangerText),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Positioned(
+          top: 20,
+          right: 20,
+          child: InkWell(
+            key: const ValueKey('sheet-close'),
+            onTap: () => Navigator.of(context).pop(),
+            customBorder: const CircleBorder(),
+            child: Container(
+              width: 44,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                color: Color(0xFFEEEEF1),
+                shape: BoxShape.circle,
+              ),
+              child: const AppIcon(AppIcons.close),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// Figma "Sibling Switch Row/mobile v2": radius 12, padding 12, gap 12, a 40
@@ -297,8 +421,12 @@ class _ProfileRow extends StatelessWidget {
     required this.subject,
     required this.selected,
     required this.onTap,
+    this.wide = false,
   });
 
+  /// Desktop (Figma ME-05): a 48 avatar, name 18 / 27, class 14 / 20, padding
+  /// 16 x 12.
+  final bool wide;
   final RedeemedStudent profile;
 
   /// The category of the student's course ("Science"), or null.
@@ -310,8 +438,9 @@ class _ProfileRow extends StatelessWidget {
   static const _purple = Color(0xFF5B5BD6);
   static const _secondary = Color(0xFF6E6E7A);
 
-  TextStyle get _metaStyle =>
-      AppText.body(color: selected ? _accent : _secondary);
+  TextStyle get _metaStyle => AppText.body(
+    color: selected ? (wide ? _secondary : _accent) : _secondary,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -324,21 +453,26 @@ class _ProfileRow extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       child: Container(
         key: const ValueKey('profile-row'),
-        padding: const EdgeInsets.all(12),
+        padding: wide
+            ? const EdgeInsets.symmetric(horizontal: 16, vertical: 12)
+            : const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: selected ? const Color(0xFFE8E8FB) : Colors.white,
           borderRadius: BorderRadius.circular(12),
-          // Figma: 2 px purple outline when selected, 1 px grey otherwise.
-          border: selected
+          // Figma: 2 px purple outline when selected, 1 px grey otherwise
+          // (desktop: the selected row has no outline).
+          border: selected && !wide
               ? Border.all(color: _purple, width: 2)
-              : Border.all(color: AppTheme.borderColor),
+              : Border.all(
+                  color: selected ? Colors.transparent : AppTheme.borderColor,
+                ),
         ),
         child: Row(
           children: [
             Container(
               key: const ValueKey('profile-avatar'),
-              width: 40,
-              height: 40,
+              width: wide ? 48 : 40,
+              height: wide ? 48 : 40,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: selected ? Colors.white : const Color(0xFFE8E8FB),
@@ -346,7 +480,11 @@ class _ProfileRow extends StatelessWidget {
               ),
               child: Text(
                 _initials(profile.name),
-                style: AppText.body(color: _accent),
+                style: wide
+                    ? AppText.bodyLarge(
+                        color: _accent,
+                      ).copyWith(fontSize: 18, height: 27 / 18)
+                    : AppText.body(color: _accent),
               ),
             ),
             const SizedBox(width: 12),
@@ -358,7 +496,12 @@ class _ProfileRow extends StatelessWidget {
                     profile.name.isEmpty
                         ? context.l10n.profileStudent
                         : profile.name,
-                    style: AppText.labelLarge(),
+                    style: wide
+                        ? AppText.bodyLarge().copyWith(
+                            fontSize: 18,
+                            height: 27 / 18,
+                          )
+                        : AppText.labelLarge(),
                   ),
                   // Figma: "Class 4 • Science". A long subject wraps to a new line.
                   if (meta.isNotEmpty || subject != null)

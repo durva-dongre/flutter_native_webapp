@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../../../l10n/l10n.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -40,8 +42,12 @@ class MeView extends StatelessWidget {
     this.canStartNext = true,
     this.subject,
     this.canSwitchProfile = true,
+    this.profilePanel,
     super.key,
   });
+
+  /// Desktop: shown instead of the profile card (the edit form, Figma ME-03).
+  final Widget? profilePanel;
 
   final String studentName;
   final String grade;
@@ -61,7 +67,7 @@ class MeView extends StatelessWidget {
   /// The "Not Aarav? Switch to your profile" bar only helps when another profile
   /// is on the phone (product bug #10).
   final bool canSwitchProfile;
-  final void Function(MyProject) onOpenProject;
+  final FutureOr<void> Function(MyProject) onOpenProject;
   final VoidCallback onStartActivity;
 
   /// The words of the start buttons. They follow the milestone (product team, 7
@@ -207,16 +213,18 @@ class MeView extends StatelessWidget {
                           const SizedBox(width: 32),
                           SizedBox(
                             width: 350,
-                            child: _ProfileCard(
-                              wide: true,
-                              name: studentName,
-                              grade: grade,
-                              subject: subject,
-                              school: school,
-                              level: level,
-                              isNew: isNew,
-                              onEdit: onEditProfile,
-                            ),
+                            child:
+                                profilePanel ??
+                                _ProfileCard(
+                                  wide: true,
+                                  name: studentName,
+                                  grade: grade,
+                                  subject: subject,
+                                  school: school,
+                                  level: level,
+                                  isNew: isNew,
+                                  onEdit: onEditProfile,
+                                ),
                           ),
                         ],
                       ),

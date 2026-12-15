@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -52,7 +53,7 @@ class ProjectJourney extends StatelessWidget {
 
   final List<MyProject> projects;
   final String studentName;
-  final void Function(MyProject) onOpen;
+  final FutureOr<void> Function(MyProject) onOpen;
 
   /// The start bubble: the student goes to the activity.
   final VoidCallback onStart;
@@ -189,7 +190,7 @@ class _JourneyMap extends StatefulWidget {
   final List<PathNode> nodes;
   final String studentName;
   final String? subject;
-  final void Function(MyProject) onOpen;
+  final FutureOr<void> Function(MyProject) onOpen;
   final VoidCallback onStart;
   final String? startLabel;
   final bool canStart;
@@ -201,6 +202,18 @@ class _JourneyMap extends StatefulWidget {
 class _JourneyMapState extends State<_JourneyMap> {
   final _scroll = ScrollController();
   final _currentKey = GlobalKey();
+
+  /// The project whose pop-up is open (Figma "project tapped": a dashed ring).
+  String? _selected;
+
+  Future<void> _open(MyProject p) async {
+    if (widget.wide) setState(() => _selected = p.assignmentId);
+    try {
+      await widget.onOpen(p);
+    } finally {
+      if (mounted && _selected != null) setState(() => _selected = null);
+    }
+  }
 
   /// How far each node is from the middle of the map, top to bottom, from the
   /// Figma path. It repeats for a longer year.
@@ -309,7 +322,9 @@ class _JourneyMapState extends State<_JourneyMap> {
                             node: ordered[i],
                             studentName: widget.studentName,
                             subject: widget.subject,
-                            onOpen: widget.onOpen,
+                            onOpen: _open,
+                            selected:
+                                ordered[i].project.assignmentId == _selected,
                             onStart: widget.onStart,
                             startLabel: widget.startLabel,
                             canStart: widget.canStart,
@@ -380,6 +395,7 @@ class _Node extends StatelessWidget {
   const _Node({
     super.key,
     required this.wide,
+    this.selected = false,
     required this.node,
     required this.studentName,
     required this.subject,
@@ -391,10 +407,13 @@ class _Node extends StatelessWidget {
   });
 
   final bool wide;
+
+  /// Its pop-up is open: a dashed 96 ring around the circle (Figma ME-01).
+  final bool selected;
   final PathNode node;
   final String studentName;
   final String? subject;
-  final void Function(MyProject) onOpen;
+  final FutureOr<void> Function(MyProject) onOpen;
   final VoidCallback onStart;
   final String? startLabel;
   final bool canStart;
@@ -421,6 +440,17 @@ class _Node extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: locked ? const Color(0xFFEEEEF1) : AppTheme.buttonColor,
+        // Figma desktop: a flat 6 px shadow under each circle.
+        boxShadow: wide
+            ? [
+                BoxShadow(
+                  color: locked
+                      ? const Color(0xFFC3C3CC)
+                      : const Color(0xFF3E3EA8),
+                  offset: const Offset(0, 6),
+                ),
+              ]
+            : null,
       ),
       child: AppIcon(
         locked ? AppIcons.lock : AppIcons.forSubject(subject),
@@ -568,6 +598,30 @@ class _Node extends StatelessWidget {
                     top: 17,
                     child: _YouAreHere(studentName: studentName, wide: wide),
                   ),
+                ],
+              ),
+            )
+          else if (selected)
+            SizedBox(
+              width: 80,
+              height: 80,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: [
+                  Positioned(
+                    left: -8,
+                    top: -8,
+                    child: const DashedCircle(
+                      key: ValueKey('node-selected-ring'),
+                      size: 96,
+                      color: Color(0xFF5B5BD6),
+                      strokeWidth: 3,
+                      dash: 6,
+                      gap: 4,
+                    ),
+                  ),
+                  circle,
                 ],
               ),
             )

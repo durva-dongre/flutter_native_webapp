@@ -27,8 +27,12 @@ class ProjectSheet extends StatelessWidget {
     required this.onSendAgain,
     required this.onClose,
     this.rules = const PointRules(),
+    this.wide = false,
     super.key,
   });
+
+  /// Desktop (Figma ME-01 overlays): the content of a centred 720 dialog.
+  final bool wide;
 
   final MyProject project;
   final VoidCallback onSendAgain;
@@ -60,6 +64,9 @@ class ProjectSheet extends StatelessWidget {
       FeedbackStage.waiting => l.projectThinksWaiting,
       _ => project.detailOf(l),
     };
+    if (wide) {
+      return _wideBody(context, sent, finished, thinks, pending, notRight);
+    }
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
@@ -204,6 +211,210 @@ class ProjectSheet extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+
+  /// Figma ME-01 "Submission detail overlay": 720 wide, radius 24, padding
+  /// 40 / 24 / 32, gap 20; title 28 / 36 with the chip on one line, the byline
+  /// 14 / 20, the picture 360 high, "TAP Buddy thinks" 22 / 32 and text 18 / 27.
+  Widget _wideBody(
+    BuildContext context,
+    String? sent,
+    String? finished,
+    String thinks,
+    bool pending,
+    bool notRight,
+  ) {
+    final l = context.l10n;
+    final url = project.viewUrl;
+    TextStyle byline() => AppText.body(color: _secondary);
+    return Container(
+      key: const ValueKey('project-dialog'),
+      width: 720,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x29000000),
+            blurRadius: 24,
+            offset: Offset(0, 16),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(40, 24, 40, 32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                project.unitName,
+                                style: AppText.title().copyWith(
+                                  fontSize: 28,
+                                  height: 36 / 28,
+                                  letterSpacing: -0.14,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            ProjectChip(project, wide: true),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        // The date, and "· coin +N points" or "Points after feedback".
+                        Row(
+                          children: [
+                            if (sent != null) ...[
+                              const AppIcon(
+                                AppIcons.clock,
+                                size: 18,
+                                color: _secondary,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(l.projectShared(sent), style: byline()),
+                            ],
+                            if (finished != null || pending) ...[
+                              if (sent != null) ...[
+                                const SizedBox(width: 8),
+                                Text('·', style: byline()),
+                                const SizedBox(width: 8),
+                              ],
+                              const PointsCoin(size: 18),
+                              const SizedBox(width: 8),
+                              Text(
+                                finished ?? l.mePointsAfterFeedback,
+                                style: byline(),
+                              ),
+                            ],
+                          ],
+                        ),
+                        const SizedBox(height: 20),
+                        Container(
+                          key: const ValueKey('project-photo'),
+                          height: 360,
+                          clipBehavior: Clip.antiAlias,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFEEEEF1),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: url == null
+                              ? const Icon(Icons.image_outlined, size: 48)
+                              : Image.network(
+                                  url,
+                                  webHtmlElementStrategy:
+                                      WebHtmlElementStrategy.fallback,
+                                  fit: BoxFit.contain,
+                                  width: double.infinity,
+                                  errorBuilder: (_, _, _) => const Icon(
+                                    Icons.image_outlined,
+                                    size: 48,
+                                  ),
+                                ),
+                        ),
+                        const SizedBox(height: 20),
+                        const Divider(height: 1, color: AppTheme.borderColor),
+                        const SizedBox(height: 20),
+                        Text(
+                          l.projectThinks,
+                          style: AppText.heading().copyWith(
+                            fontSize: 22,
+                            height: 32 / 22,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          thinks,
+                          style: AppText.bodyLarge().copyWith(
+                            fontSize: 18,
+                            height: 27 / 18,
+                          ),
+                        ),
+                        if (notRight) ...[
+                          const SizedBox(height: 20),
+                          Container(
+                            key: const ValueKey('caution-box'),
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFCEFD6),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: const Color(0xFF9A5B00),
+                              ),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const AppIcon(
+                                  AppIcons.warning,
+                                  size: 24,
+                                  color: Color(0xFF9A5B00),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    rules.reviewValid > 0
+                                        ? l.projectWarningPoints(
+                                            rules.reviewValid,
+                                          )
+                                        : l.projectWarning,
+                                    style: AppText.bodyLarge(
+                                      color: const Color(0xFF9A5B00),
+                                    ).copyWith(fontSize: 18, height: 27 / 18),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                if (notRight) ...[
+                  const SizedBox(height: 20),
+                  AppPrimaryButton(
+                    desktop: true,
+                    labelStyle: AppText.label(color: Colors.white).copyWith(
+                      fontSize: 18,
+                      height: 24 / 18,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    label: l.projectSendAgain,
+                    onPressed: onSendAgain,
+                  ),
+                ],
+              ],
+            ),
+          ),
+          // Figma "Close": 44, top right.
+          Positioned(
+            top: 16,
+            right: 8,
+            child: IconButton(
+              key: const ValueKey('project-dialog-close'),
+              tooltip: l.galleryClose,
+              onPressed: onClose,
+              icon: const Icon(Icons.close_rounded),
+              style: IconButton.styleFrom(
+                minimumSize: const Size(44, 44),
+                fixedSize: const Size(44, 44),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

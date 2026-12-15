@@ -316,7 +316,16 @@ Where the app and the Figma differ **on purpose**, or where we need an answer fr
 | F6 Me (desktop) | The level picture is the whole Bronze picture (220×275). Figma crops it, zoomed. | One picture for every level until the art for the other levels comes. | Design team: the cropped art. |
 | F6 Me (desktop) | The journey path uses the Figma ME-02 offsets (80, 110, 60, -50, -110, -40) in a 706 wide map. ME-01 draws other offsets for the same points; the frames are samples. | One list, repeated for a longer year. | None. |
 | F6 Me (desktop) | The bottom nav stays on Me (nav only on Home, Gallery, Me). | Product team, 15 Dec. | None. |
-| F6 Me (desktop) | Not done yet: ME-01 pop-ups from the journey (feedback pending, given, wrong format, wrong submission, tapped), ME-03 edit profile, ME-04 settings and ME-05 switch profile. They are 6b and 6c. | Task order. | None. |
+| F6 Me pop-up (desktop) | The project details are a centred 720 card on a dark scrim, as in ME-01. Padding follows the "feedback given" frame (40 / 24 / 32); the "pending" frame draws 32 / 24. | One padding for all states. | Design team: confirm. |
+| F6 Me pop-up (desktop) | Figma has two red pills, "Wrong format" and "Wrong submission". The app has one state for work that was not right, so both show the same text (the sheet text "Wrong submission"). | The Worker sends one "not valid" state. | Backend developer: a reason code. |
+| F6 Me pop-up (desktop) | The "Wrong format" frame shows a voice note (mic icon, "Voice note · 0:18") in the picture box. The app does not know the file type, so it shows the picture box. | No media type on the project list. | Backend developer: media type and length. |
+| F6 Me pop-up (desktop) | The points on the byline are the rule value (`/app/config`), not the sample "+40". Pending shows "Points after feedback". | A sample is not a rule. | None. |
+| F6 Me (desktop) | The tapped project gets a dashed 96 ring while its pop-up is open (ME-01 "project tapped"). | Figma frame 2189:12993. | None. |
+| F6 Me (desktop) | Each journey circle has the flat 6 px shadow (grey for locked, dark purple for the others). | Figma ME-01. The phone is unchanged. | Design team: same on the phone? |
+| F6 Settings (desktop) | The drawer is 480 wide from the right edge (ME-04). The cards stay grey and disabled (nothing works yet in v1). The account text follows the sheet ("Hi Champ! Want to take a break…"); Figma says "Hi Champ, If you need to take a break…". Both account buttons use the red text of the Figma desktop frame (the phone keeps amber for Deactivate). | The copy sheet wins. | Design team: one colour? |
+| F6 Edit profile (desktop) | The form is the profile card on Me (ME-03): `/profile` on a wide window shows Me with the form in the right column. There is no Back button; the nav "Me" goes back. Field values are dark; Figma draws them grey. The button says "Save and continue" (sheet), Figma "Update & continue"; the title "Your details" (sheet), Figma "Personal Details". | The copy sheet wins; grey text looks like a placeholder. | Design team: value colour. |
+| F6 Edit profile | The language field shows its own script in Hindi ("हिंदी"), so no English word stays. Grade and the sibling question are still not saved (no API). | Copy sheet TXT-0228. | Backend developer: fields. |
+| F6 Switch profile (desktop) | A 680 card on a dark scrim (ME-05). The selected row has no outline on desktop (Figma). The line under the title is "Who is learning with me today?" (sheet, sign-in). Figma ME-05 says "Hi Champ, please select who I will talk to"; this text is not in the copy sheet. | Text missing from the sheet stays as the app has it. | Product team: add the text to the sheet. |
 
 ## Tracker notes, 15 Dec
 
@@ -326,11 +335,6 @@ Where the app and the Figma differ **on purpose**, or where we need an answer fr
 - Send work (desktop): "I'll do it later" is under "Need help?" and comes 3 seconds after it (product, 15 Dec). Figma S-05 draws them side by side. The 3 seconds apply on the phone too.
 - #21 (Need help options): waiting for the product team. No change.
 
-## To do: Me, project details (feedback) on desktop
+## Done: Me, project details (feedback) on desktop
 
-Found by the product owner on 15 Dec, not done yet. It belongs to the Me task (F6, "Me and submission details"). The project details open as a phone bottom sheet on a wide window. Figma (desktop) shows a centred card (about 320 wide), with:
-- the title and the "Feedback given ✓" chip on one line (the app puts the chip under the title);
-- the "Shared" date and the points on one line;
-- the work picture, then "TAP Buddy thinks" with the feedback text.
-
-Also, in Hindi the app still shows English in this sheet: "Shared" and "Your project is valid. Well done!". Check the Hindi texts for the Me page when we do F6.
+Built in the F6 task (15 Dec): the details open as a centred 720 card with the title and chip on one line, the date and points on one line, the picture, then the feedback. See the F6 Me pop-up rows above. Hindi leftovers are listed in `documentation/hindi-missing-texts.md`.

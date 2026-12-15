@@ -26,7 +26,10 @@ import 'project_sheet.dart';
 
 /// The Me tab (R-7). It replaces the old Passport and Profile screens.
 class MeScreen extends ConsumerWidget {
-  const MeScreen({super.key});
+  const MeScreen({this.editor, super.key});
+
+  /// Desktop (Figma ME-03): replaces the profile card with the edit form.
+  final Widget? editor;
 
   Future<void> _switchTo(
     BuildContext context,
@@ -63,8 +66,34 @@ class MeScreen extends ConsumerWidget {
 
   /// One sheet with everything about a project (design M-ME-01, product team
   /// 8 Dec): no second page. "Send again" starts from the activity card on Home.
-  void _showProject(BuildContext context, MyProject project, PointRules rules) {
-    showModalBottomSheet<void>(
+  Future<void> _showProject(
+    BuildContext context,
+    MyProject project,
+    PointRules rules,
+  ) {
+    if (AppBreakpoints.isWide(context)) {
+      // Desktop (Figma ME-01 overlays): a centred 720 card on a dark scrim.
+      return showDialog<void>(
+        context: context,
+        barrierColor: const Color(0x801C1C21),
+        builder: (dialog) => Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: const EdgeInsets.all(24),
+          child: ProjectSheet(
+            wide: true,
+            project: project,
+            rules: rules,
+            onClose: () => Navigator.of(dialog).pop(),
+            onSendAgain: () {
+              Navigator.of(dialog).pop();
+              context.go(AppRoutes.home);
+            },
+          ),
+        ),
+      );
+    }
+    return showModalBottomSheet<void>(
       context: context,
       isScrollControlled:
           true, // as high as the window needs; the content scrolls
@@ -144,6 +173,7 @@ class MeScreen extends ConsumerWidget {
                     onSettings: () =>
                         showSettingsSheet(context, name: data.studentName),
                     onEditProfile: () => context.go(AppRoutes.profile),
+                    profilePanel: editor,
                     canSwitchProfile: profileCount >= 2,
                     startLabel: startLabel,
                     canStartNext: canStartNext,

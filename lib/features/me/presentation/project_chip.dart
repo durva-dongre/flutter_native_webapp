@@ -12,9 +12,13 @@ import '../project_text.dart';
 /// feedback is pending, green when given, red when the work was not right.
 /// Figma: 32 high, 18 medium text, a 16 icon, padding 12 x 4.
 class ProjectChip extends StatelessWidget {
-  const ProjectChip(this.project, {super.key});
+  const ProjectChip(this.project, {this.wide = false, super.key});
 
   final MyProject project;
+
+  /// Desktop (Figma ME-01 overlay): "Feedback given" has its check after the
+  /// text; the warning icon is 18.
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +44,11 @@ class ProjectChip extends StatelessWidget {
         null,
       ),
     };
+    final size = wide && project.stage == FeedbackStage.notValid ? 18.0 : 16.0;
+    final icon = asset == null
+        ? Icon(Icons.circle_outlined, size: size, color: fg)
+        : AppIcon(asset, size: size, color: fg);
+    const gap = SizedBox(width: 4);
     return Container(
       key: const ValueKey('project-chip'),
       height: 32,
@@ -51,16 +60,14 @@ class ProjectChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          asset == null
-              ? Icon(Icons.circle_outlined, size: 16, color: fg)
-              : AppIcon(asset, size: 16, color: fg),
-          const SizedBox(width: 4),
+          if (!(wide && project.stage == FeedbackStage.valid)) ...[icon, gap],
           Text(
             project.labelOf(context.l10n),
             style: AppText.heading(
               color: fg,
             ).copyWith(fontWeight: FontWeight.w500),
           ),
+          if (wide && project.stage == FeedbackStage.valid) ...[gap, icon],
         ],
       ),
     );
