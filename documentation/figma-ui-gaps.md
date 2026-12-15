@@ -297,9 +297,15 @@ Where the app and the Figma differ **on purpose**, or where we need an answer fr
 | F4 Send work (desktop) | "Drag your work here" and "or" above the button are left out. | Drag and drop does not exist yet. | Add both when drag and drop is built. |
 | F4 Send work (desktop) | The task card has no speaker icon. The "TODAY'S ACTIVITY" chip shows the app text (🏎️🏎️); Figma draws 📣📣📣. | No audio. The chip text is the app's text. | Product team: which emoji? |
 | F4 Send work (desktop) | The "Upload preview" is a centred 720 dialog (S-03). The phone keeps its full screen. | Figma S-03. | None. |
-| F4 Send work (desktop) | S-08 shows the drop zone after the quiz. The app shows a bubble with the 360×80 button (and "Not today"), the same flow as the phone. | The same actions, less new code. | Design team: confirm. |
+| F4 Send work (desktop) | S-08 (ask again after the quiz) follows Figma: a bubble, the drop zone and a "Not today" button, all in the chat. Tracker #23 asks for a pop-up; Figma S-08 and S-05 show no pop-up. | Figma is the source. | Product team: is a pop-up wanted? Then send a frame. |
 | F4 Results (desktop) | C27 ("YOU WON") has no Continue button in Figma. The app keeps a 440×80 one so the child can go on. | A child must be able to continue. | Design team: how does the child go on? |
 | F4 Video (desktop) | The video box is 768×630, not 16:9, so YouTube can show black bars. The "2:00" length badge is left out (no length data). | Figma C03 size; no data. | Backend developer: video length. |
+
+## Tracker notes, 15 Dec
+
+- #22 (wrong format after the backend feedback): this is a pop-up from the journey widget on the Me page, not the red drop zone in S-05. The red drop zone is the instant check when a file is dropped or picked. #22 belongs to the Me task (F6).
+- #19 (left or right aligned photo): raised with the product team. Desktop follows Figma C19 (right) until they answer.
+- #21 (Need help options): waiting for the product team. No change.
 
 ## To do: Me, project details (feedback) on desktop
 
