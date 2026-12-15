@@ -47,6 +47,19 @@ GalleryView _view({required bool shared, int n = 9}) => GalleryView(
   onOpen: (_) {},
 );
 
+void _font(
+  WidgetTester t,
+  Finder f,
+  double size,
+  double line,
+  FontWeight weight,
+) {
+  final style = t.widget<Text>(f).style!;
+  expect(style.fontSize, size);
+  expect(style.height! * style.fontSize!, closeTo(line, 0.01));
+  expect(style.fontWeight, weight);
+}
+
 void main() {
   testWidgets('the cards are 3 across, 332 high, 24 apart (GA-01)', (t) async {
     await _size(t);
@@ -158,5 +171,72 @@ void main() {
     await t.tap(find.byTooltip('Next'));
     await t.pump();
     expect(find.text('Priya 1.'), findsOneWidget);
+  });
+
+  testWidgets('desktop fonts: header, titles, cards (GA-01)', (t) async {
+    await _size(t);
+    await t.pumpWidget(_app(_view(shared: true)));
+    await t.pump();
+    // Eyebrow 14/20 medium, activity name 28/36 bold.
+    _font(t, find.text("THIS WEEK'S ACTIVITY"), 14, 20, FontWeight.w500);
+    _font(t, find.text('Get Ready For ScratchJr'), 28, 36, FontWeight.w700);
+    // Section titles 22/32 semibold, the line under one 14/20.
+    _font(t, find.text('From TAP students like you'), 22, 32, FontWeight.w600);
+    _font(
+      t,
+      find.text('Class 4 · Shared from schools across TAP'),
+      14,
+      20,
+      FontWeight.w400,
+    );
+    // A card: the name 18/24 medium, the initials 14/20.
+    _font(t, find.text('Priya 0.'), 18, 24, FontWeight.w500);
+    _font(t, find.text('P0'), 14, 20, FontWeight.w400);
+  });
+
+  testWidgets('desktop fonts: share prompt (GA-02)', (t) async {
+    await _size(t);
+    await t.pumpWidget(_app(_view(shared: false)));
+    await t.pump();
+    _font(t, find.text("Your work isn't here yet"), 18, 24, FontWeight.w500);
+    _font(
+      t,
+      find.text('Share it to earn +25 points and show it to TAP students.'),
+      14,
+      20,
+      FontWeight.w400,
+    );
+  });
+
+  testWidgets('desktop fonts: the overlay (GA-03)', (t) async {
+    await _size(t);
+    await t.pumpWidget(
+      _app(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => openGalleryViewer(
+              context,
+              items: [for (var i = 0; i < 9; i++) _item(i)],
+              initialIndex: 0,
+              canShare: true,
+              onShare: () {},
+              onOpenVideo: (_) {},
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await t.tap(find.text('open'));
+    await t.pumpAndSettle();
+    _font(t, find.text('1/9'), 14, 20, FontWeight.w400);
+    _font(t, find.text('Priya 0.'), 22, 32, FontWeight.w600);
+    _font(
+      t,
+      find.text('Want to try making this yourself?'),
+      18,
+      24,
+      FontWeight.w500,
+    );
   });
 }

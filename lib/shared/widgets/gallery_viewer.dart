@@ -392,7 +392,7 @@ class _WideViewerState extends State<_WideViewer> {
                               _index + 1,
                               widget.items.length,
                             ),
-                            style: AppText.caption(color: _secondary),
+                            style: AppText.body(color: _secondary),
                           ),
                         ),
                         IconButton(

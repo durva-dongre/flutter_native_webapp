@@ -1024,7 +1024,7 @@ class _SubmissionChip extends StatelessWidget {
       child: Text(
         wide ? label.toUpperCase() : label,
         style: wide
-            ? AppText.caption(
+            ? AppText.body(
                 color: foregroundColor,
               ).copyWith(fontWeight: FontWeight.w500)
             : AppText.label(color: foregroundColor),

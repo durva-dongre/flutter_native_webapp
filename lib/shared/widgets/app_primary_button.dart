@@ -86,7 +86,9 @@ class AppPrimaryButton extends StatelessWidget {
                     labelStyle ??
                     GoogleFonts.inter(
                       fontSize: desktop ? 20 : 18,
-                      height: desktop ? 30 / 20 : null,
+                      height: desktop
+                          ? 30 / 20
+                          : 24 / 18, // Figma Mobile/Heading 18 / 24
                       fontWeight: desktop ? FontWeight.w400 : FontWeight.w600,
                     ),
               ),

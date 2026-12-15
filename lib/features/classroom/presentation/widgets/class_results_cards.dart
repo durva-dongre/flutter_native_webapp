@@ -370,7 +370,7 @@ extension on ClassYouWonCard {
                             children: [
                               Text(
                                 '$points',
-                                style: AppText.caption(
+                                style: AppText.body(
                                   color: AppTheme.textColor,
                                 ).copyWith(fontWeight: FontWeight.w500),
                               ),

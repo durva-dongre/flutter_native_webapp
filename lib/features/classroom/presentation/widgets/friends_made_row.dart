@@ -79,7 +79,9 @@ class FriendsMadeRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Text(
               context.l10n.classSeeFriends,
-              style: AppText.caption(color: AppTheme.subheadingColor),
+              style: wide
+                  ? AppText.body(color: AppTheme.subheadingColor)
+                  : AppText.caption(color: AppTheme.subheadingColor),
             ),
           ),
         ),

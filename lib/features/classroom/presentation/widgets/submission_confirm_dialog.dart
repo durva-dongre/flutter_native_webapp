@@ -44,7 +44,7 @@ class SubmissionConfirmDialog extends StatelessWidget {
     if (wide) return _wideBody(context, bytes);
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -113,35 +113,7 @@ class SubmissionConfirmDialog extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             // The tag fits its text (Figma "Format check").
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Container(
-                key: const ValueKey('format-tag'),
-                height: 32,
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE4F5EA),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const AppIcon(
-                      AppIcons.successSolid,
-                      size: 18,
-                      color: AppTheme.successGreen,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      isVideo
-                          ? context.l10n.classRightVideo
-                          : context.l10n.classRightPhoto,
-                      style: AppText.label(color: const Color(0xFF1F7A49)),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            Align(alignment: Alignment.centerLeft, child: _tag(context)),
             const SizedBox(height: 16),
             AppPrimaryButton(
               label: context.l10n.classSendToBuddy,
@@ -178,7 +150,7 @@ class SubmissionConfirmDialog extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           isVideo ? context.l10n.classRightVideo : context.l10n.classRightPhoto,
-          style: AppText.caption(
+          style: AppText.body(
             color: const Color(0xFF1F7A49),
           ).copyWith(fontWeight: FontWeight.w500),
         ),
@@ -207,7 +179,7 @@ class SubmissionConfirmDialog extends StatelessWidget {
                         title.toUpperCase(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppText.caption(
+                        style: AppText.body(
                           color: accent,
                         ).copyWith(fontWeight: FontWeight.w500),
                       ),

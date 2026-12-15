@@ -175,7 +175,7 @@ class GalleryView extends StatelessWidget {
                             const SizedBox(height: 4),
                             Text(
                               context.l10n.galleryFromStudentsSub(grade),
-                              style: AppText.caption(color: _secondary),
+                              style: AppText.body(color: _secondary),
                             ),
                           ],
                           const SizedBox(height: 16),
@@ -711,7 +711,7 @@ class _TopWide extends StatelessWidget {
                           children: [
                             Text(
                               context.l10n.galleryThisActivity.toUpperCase(),
-                              style: AppText.caption(
+                              style: AppText.body(
                                 color: _accent,
                               ).copyWith(fontWeight: FontWeight.w500),
                             ),
@@ -720,7 +720,12 @@ class _TopWide extends StatelessWidget {
                               activityTitle!,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppText.title(),
+                              // Figma Desktop/Title: 28 / 36 bold.
+                              style: AppText.title().copyWith(
+                                fontSize: 28,
+                                height: 36 / 28,
+                                letterSpacing: -0.14,
+                              ),
                             ),
                           ],
                         ),
@@ -817,7 +822,7 @@ class _WideCard extends StatelessWidget {
                     color: you ? Colors.white : const Color(0xFFE8E8FB),
                     shape: BoxShape.circle,
                   ),
-                  child: Text(initials, style: AppText.caption(color: _accent)),
+                  child: Text(initials, style: AppText.body(color: _accent)),
                 ),
                 if (name.isNotEmpty) ...[
                   const SizedBox(width: 10),
@@ -875,7 +880,7 @@ class _SharePromptWide extends StatelessWidget {
             Text(
               body,
               textAlign: TextAlign.center,
-              style: AppText.caption(color: _secondary),
+              style: AppText.body(color: _secondary),
             ),
             const SizedBox(height: 12),
             AppTonalButton(

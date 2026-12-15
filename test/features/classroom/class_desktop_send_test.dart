@@ -32,6 +32,24 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
   await tester.pump();
 }
 
+/// The text style of the one [Text] that shows [text]: size, line height, weight.
+void _font(
+  WidgetTester t,
+  String text,
+  double size,
+  double line,
+  FontWeight weight,
+) {
+  final style = t.widget<Text>(find.text(text)).style!;
+  expect(style.fontSize, size, reason: '$text size');
+  expect(
+    style.height! * style.fontSize!,
+    closeTo(line, 0.01),
+    reason: '$text line',
+  );
+  expect(style.fontWeight, weight, reason: '$text weight');
+}
+
 void main() {
   testWidgets('friends tiles are 120 x 96 with 12 between (S-01)', (t) async {
     await _pump(t, FriendsMadeRow(wide: true, onOpen: (_) {}));
@@ -130,5 +148,79 @@ void main() {
     );
     expect(t.getSize(find.byType(ElevatedButton)).height, 80);
     expect(t.getSize(find.byType(FilledButton)).height, 80);
+  });
+
+  testWidgets('desktop fonts: friends label 14/20, preview dialog (S-03)', (
+    t,
+  ) async {
+    await _pump(t, FriendsMadeRow(wide: true, onOpen: (_) {}));
+    _font(t, 'See what your friends made 👀', 14, 20, FontWeight.w400);
+    await _pump(
+      t,
+      SizedBox(
+        width: 720,
+        child: SubmissionConfirmDialog(
+          wide: true,
+          title: 'Get ready for ScratchJr',
+          bytes: null,
+          isVideo: false,
+          onSend: () {},
+          onChange: () {},
+          onClose: () {},
+        ),
+      ),
+    );
+    _font(t, 'GET READY FOR SCRATCHJR', 14, 20, FontWeight.w500);
+    _font(t, 'Check your work before sending', 22, 32, FontWeight.w600);
+    _font(t, 'Photo · right kind for this activity', 14, 20, FontWeight.w500);
+    _font(t, 'Send to TAP Buddy', 18, 24, FontWeight.w500);
+    _font(t, 'Change file', 18, 24, FontWeight.w500);
+  });
+
+  testWidgets('phone fonts: the preview screen (M-S-03, 2189:13411)', (
+    t,
+  ) async {
+    t.view.physicalSize = const Size(375, 812);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    await t.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SubmissionConfirmDialog(
+            title: 'Get ready for ScratchJr',
+            bytes: null,
+            isVideo: false,
+            onSend: () {},
+            onChange: () {},
+            onClose: () {},
+          ),
+        ),
+      ),
+    );
+    await t.pump();
+    _font(t, 'GET READY FOR SCRATCHJR', 12, 16, FontWeight.w500);
+    _font(t, 'Check your work before sending', 18, 24, FontWeight.w600);
+    _font(t, 'Photo · right kind for this activity', 14, 20, FontWeight.w500);
+    _font(t, 'Send to TAP Buddy', 18, 24, FontWeight.w600);
+    _font(t, 'Change file', 16, 24, FontWeight.w500);
+    // Figma: the tag has 10 on the left and 14 on the right.
+    expect(t.getSize(find.byKey(const ValueKey('format-tag'))).height, 32);
+  });
+
+  testWidgets('desktop fonts: YOU WON row (C27)', (t) async {
+    await _pump(
+      t,
+      ClassYouWonCard(
+        image: 'none.png',
+        label: 'Activity Points',
+        points: 50,
+        buttonLabel: 'Continue',
+        onContinue: () {},
+      ),
+    );
+    _font(t, 'Activity Points', 18, 24, FontWeight.w500);
+    _font(t, '50', 14, 20, FontWeight.w500);
   });
 }
