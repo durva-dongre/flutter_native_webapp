@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
+import '../../../core/theme/app_breakpoints.dart';
 import '../../../domain/auth/auth_provider.dart';
 import '../../../domain/auth/redeemed_student.dart';
 import '../../../domain/learner/learner_state_provider.dart';
@@ -115,7 +116,10 @@ class MeScreen extends ConsumerWidget {
 
     return AppNav(
       child: Scaffold(
-        backgroundColor: Colors.white, // Figma M-ME-01 (product bug #3)
+        // Figma M-ME-01 (product bug #3): white. Desktop F6: the card is white on grey.
+        backgroundColor: AppBreakpoints.isWide(context)
+            ? const Color(0xFFF7F7F8)
+            : Colors.white,
         body: async.when(
           loading: () => const LoadingView(),
           error: (err, _) => LoadErrorView(

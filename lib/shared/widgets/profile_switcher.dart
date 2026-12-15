@@ -17,14 +17,61 @@ class SwitchProfileBar extends StatelessWidget {
   const SwitchProfileBar({
     required this.studentName,
     required this.onSwitchDialog,
+    this.wide = false,
     super.key,
   });
 
   final String studentName;
   final VoidCallback onSwitchDialog;
 
+  /// Desktop (Figma ME-01): 64 at the sides, text 20 / 30 and the 64 high button
+  /// side by side in the middle.
+  final bool wide;
+
   @override
   Widget build(BuildContext context) {
+    if (wide) {
+      return ColoredBox(
+        color: AppTheme.profileBar,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 64),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  context.l10n.profileNotYou(studentName),
+                  textAlign: TextAlign.center,
+                  style: AppText.bodyLarge().copyWith(
+                    fontSize: 20,
+                    height: 30 / 20,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 32),
+              FilledButton(
+                onPressed: onSwitchDialog,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppTheme.buttonColor,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size(0, 64),
+                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                ),
+                child: Text(
+                  context.l10n.profileSwitchButton,
+                  style: AppText.labelLarge(
+                    color: Colors.white,
+                  ).copyWith(fontSize: 18, height: 24 / 18),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return ColoredBox(
       color: AppTheme.profileBar,
       child: Padding(

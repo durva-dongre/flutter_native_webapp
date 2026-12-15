@@ -176,5 +176,13 @@
   "chatResultsHi": "हेलो {name} 👋🤩,\nमैंने तुम्हारा भेजा हुआ काम देख लिया!\nदेखो, मैंने क्या सोचा 👀",
   "chatResultsAsk": "शाबाश {name}!\nअब तक तुम्हारे कितने पॉइंट्स हो गए, देखना है?",
   "errorPageDesktopTitle": "हेलो चैंप!\nअभी ऐप नहीं चल रहा है।",
-  "errorPageDesktopButton": "फिर से कोशिश करो"
+  "errorPageDesktopButton": "फिर से कोशिश करो",
+  "meClass": "क्लास {grade}",
+  "profileClass": "क्लास {grade}",
+  "meProjectN": "प्रोजेक्ट {n}",
+  "meMorePoints": "{name} बनने के लिए {n} पॉइंट्स और चाहिए",
+  "meLevelPoints": "{label} पॉइंट्स",
+  "meProjectPoints": "+{n} पॉइंट्स",
+  "meVoiceNote": "वॉइस नोट · {time}",
+  "settingsAccountBody": "हेलो {name}! कुछ समय के लिए ब्रेक लेना है या अपना अकाउंट हमेशा के लिए हटाना है? वह यहाँ से होगा।"
 }

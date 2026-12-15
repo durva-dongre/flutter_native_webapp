@@ -34,6 +34,7 @@ class AppIcons {
   static const school = 'assets/icons/school.svg';
   static const science = 'assets/icons/science.svg';
   static const coding = 'assets/icons/coding.svg';
+  static const edit = 'assets/icons/edit.svg';
 
   /// The golden points coin (Figma Style=Color). It has its own colours: show it
   /// with `SvgPicture.asset`, not [AppIcon].
@@ -70,6 +71,7 @@ class AppIcons {
     warning,
     clock,
     settings,
+    edit,
     successSolid,
     book,
     school,

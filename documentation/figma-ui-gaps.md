@@ -308,6 +308,15 @@ Where the app and the Figma differ **on purpose**, or where we need an answer fr
 | F5 Gallery (desktop) | "(You)" is the same colour as the name. Figma colours it purple. | The text comes from one translated string. | Split the string if needed. |
 | F5 Gallery (desktop) | The overlay shows one work and moves with the arrows. No swipe. A video shows the play icon and "Open video". | Desktop has a mouse. | None. |
 | F5 Gallery (desktop) | Tracker S1 #8 (cards too big, name missing): the cards are 362 x 332 as in Figma; the name shows when the Worker sends it. | Figma GA-01. | Backend developer: the short name for each work. |
+| F6 Me (desktop) | The title says "Projects this year" and the greeting "Welcome, Aarav 👋" (copy sheet). Figma ME-01 says "My projects this year" and "Welcome Aarav 👋". | The copy sheet wins over Figma text. | None. |
+| F6 Me (desktop) | ME-01 text "Here is how you are doing this year", "My level" and "I'm getting better at" are older. The app uses the sheet: "Here's how you're doing this year", "Level", "You're getting better at". | The copy sheet wins. | None. |
+| F6 Me (desktop) | The button says "Switch profile" (sheet). Figma says "Switch Profile". | The copy sheet wins. | None. |
+| F6 Me (desktop) | The profile card shows the subject word ("Science"). Figma and the sheet (TXT-0164) show "Science Lab", which is a sample course name. | We only know the subject, not the course name, on Me. | Backend developer: course name on Me? |
+| F6 Me (desktop) | The trophy has no "2026–27 complete" line and the flag says "Start" only (no "Start of 2026–27"). | The school year is not known (same as the phone). | Product team / backend developer: the school year. |
+| F6 Me (desktop) | The level picture is the whole Bronze picture (220×275). Figma crops it, zoomed. | One picture for every level until the art for the other levels comes. | Design team: the cropped art. |
+| F6 Me (desktop) | The journey path uses the Figma ME-02 offsets (80, 110, 60, -50, -110, -40) in a 706 wide map. ME-01 draws other offsets for the same points; the frames are samples. | One list, repeated for a longer year. | None. |
+| F6 Me (desktop) | The bottom nav stays on Me (nav only on Home, Gallery, Me). | Product team, 15 Dec. | None. |
+| F6 Me (desktop) | Not done yet: ME-01 pop-ups from the journey (feedback pending, given, wrong format, wrong submission, tapped), ME-03 edit profile, ME-04 settings and ME-05 switch profile. They are 6b and 6c. | Task order. | None. |
 
 ## Tracker notes, 15 Dec
 

@@ -39,8 +39,13 @@ class ProjectJourney extends StatelessWidget {
     this.startLabel,
     this.canStart = true,
     this.subject,
+    this.wide = false,
     super.key,
   });
+
+  /// Desktop (Figma ME-01): card padding 24 and radius 20, a 22 / 32 title, a
+  /// 560 high map, labels 18 / 24 and captions 14 / 20.
+  final bool wide;
 
   /// The category of the course (`science-lab`): it picks the icon of the circles.
   final String? subject;
@@ -75,11 +80,14 @@ class ProjectJourney extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nodes = projectPath(projects);
+    // Figma desktop Caption is 14 / 20; AppText.caption is the phone 12 / 16.
+    final small = wide ? AppText.body : AppText.caption;
     return Container(
-      padding: const EdgeInsets.all(16),
+      key: wide ? const ValueKey('me-journey-card') : null,
+      padding: EdgeInsets.all(wide ? 24 : 16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(wide ? 20 : 16),
         border: Border.all(color: AppTheme.borderColor),
       ),
       child: Column(
@@ -90,14 +98,19 @@ class ProjectJourney extends StatelessWidget {
               Expanded(
                 child: Text(
                   context.l10n.meProjectsTitle,
-                  style: AppText.heading(),
+                  style: wide
+                      ? AppText.heading().copyWith(
+                          fontSize: 22,
+                          height: 32 / 22,
+                        )
+                      : AppText.heading(),
                 ),
               ),
               // Figma "Count": a big number and "/ 6 done", in a 36 high pill.
               if (projects.isNotEmpty)
                 Container(
                   key: const ValueKey('projects-counter'),
-                  height: 36,
+                  height: wide ? 44 : 36,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
                     color: const Color(0xFFE8E8FB),
@@ -109,35 +122,34 @@ class ProjectJourney extends StatelessWidget {
                     children: [
                       Text(
                         '${doneCount(projects)}',
-                        style: AppText.heading(color: _accent),
+                        style: wide
+                            ? AppText.heading(
+                                color: _accent,
+                              ).copyWith(fontSize: 22, height: 32 / 22)
+                            : AppText.heading(color: _accent),
                       ),
                       const SizedBox(width: 4),
                       Text(
                         context.l10n.meProjectsOfTotal(projects.length),
-                        style: AppText.caption(color: _accent),
+                        style: small(color: _accent),
                       ),
                     ],
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: wide ? 4 : 6),
           if (projects.isEmpty)
-            Text(
-              context.l10n.meNoProjects,
-              style: AppText.caption(color: _secondary),
-            )
+            Text(context.l10n.meNoProjects, style: small(color: _secondary))
           else ...[
             if (_line(context) case final line?) ...[
-              Text(line, style: AppText.caption(color: _secondary)),
+              Text(line, style: small(color: _secondary)),
               const SizedBox(height: 4),
             ],
-            Text(
-              context.l10n.meProjectsHint,
-              style: AppText.caption(color: _secondary),
-            ),
-            const SizedBox(height: 16),
+            Text(context.l10n.meProjectsHint, style: small(color: _secondary)),
+            SizedBox(height: wide ? 20 : 16),
             _JourneyMap(
+              wide: wide,
               nodes: nodes,
               studentName: studentName,
               subject: subject,
@@ -163,6 +175,7 @@ class ProjectJourney extends StatelessWidget {
 /// have, so the trophy has no caption and the flag says only "Start".
 class _JourneyMap extends StatefulWidget {
   const _JourneyMap({
+    required this.wide,
     required this.nodes,
     required this.studentName,
     required this.subject,
@@ -172,6 +185,7 @@ class _JourneyMap extends StatefulWidget {
     required this.canStart,
   });
 
+  final bool wide;
   final List<PathNode> nodes;
   final String studentName;
   final String? subject;
@@ -191,6 +205,9 @@ class _JourneyMapState extends State<_JourneyMap> {
   /// How far each node is from the middle of the map, top to bottom, from the
   /// Figma path. It repeats for a longer year.
   static const _offsets = [85.0, 103.0, 38.0, -19.0, -42.0, -2.0];
+
+  /// The same, from the Figma desktop map (ME-02, 706 wide).
+  static const _wideOffsets = [80.0, 110.0, 60.0, -50.0, -110.0, -40.0];
 
   @override
   void initState() {
@@ -219,7 +236,7 @@ class _JourneyMapState extends State<_JourneyMap> {
     final ordered = widget.nodes.reversed.toList();
     return Container(
       key: const ValueKey('journey-map'),
-      height: 400,
+      height: widget.wide ? 560 : 400,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: const Color(0xFFF7F7F8),
@@ -241,7 +258,8 @@ class _JourneyMapState extends State<_JourneyMap> {
                 // 28 to the left of the ring) must fit inside the map, so the current
                 // node stays far enough to the right (Figma M-ME-01: 38).
                 double nodeDx(int i) {
-                  final offset = _offsets[i % _offsets.length];
+                  final offsets = widget.wide ? _wideOffsets : _offsets;
+                  final offset = offsets[i % offsets.length];
                   return at(
                     ordered[i].state == PathState.current
                         ? math.max(offset, 190 - box.maxWidth / 2)
@@ -278,6 +296,7 @@ class _JourneyMapState extends State<_JourneyMap> {
                         child: _Row(
                           dx: nodeDx(i),
                           child: _Node(
+                            wide: widget.wide,
                             // The name is centred under the circle: it may be as wide
                             // as the room on the nearer side allows, then it wraps.
                             labelWidth: math.max(
@@ -299,7 +318,9 @@ class _JourneyMapState extends State<_JourneyMap> {
                       ),
                     Text(
                       context.l10n.meJourneyStart,
-                      style: AppText.caption(color: _secondary),
+                      style: widget.wide
+                          ? AppText.body(color: _secondary)
+                          : AppText.caption(color: _secondary),
                     ),
                     const SizedBox(height: 16),
                   ],
@@ -314,7 +335,7 @@ class _JourneyMapState extends State<_JourneyMap> {
               bottom: top ? null : 0,
               left: 0,
               right: 0,
-              height: 32,
+              height: widget.wide ? 48 : 32,
               child: IgnorePointer(
                 child: DecoratedBox(
                   key: ValueKey(
@@ -358,6 +379,7 @@ class _Row extends StatelessWidget {
 class _Node extends StatelessWidget {
   const _Node({
     super.key,
+    required this.wide,
     required this.node,
     required this.studentName,
     required this.subject,
@@ -368,6 +390,7 @@ class _Node extends StatelessWidget {
     required this.labelWidth,
   });
 
+  final bool wide;
   final PathNode node;
   final String studentName;
   final String? subject;
@@ -471,7 +494,12 @@ class _Node extends StatelessWidget {
         Text(
           locked ? l.meProjectN(node.number) : p.unitName,
           textAlign: TextAlign.center,
-          style: AppText.label(color: locked ? _secondary : AppTheme.textColor),
+          // Figma desktop Label 18 / 24 medium (the phone has 14 / 18).
+          style: wide
+              ? AppText.label(
+                  color: locked ? _secondary : AppTheme.textColor,
+                ).copyWith(fontSize: 18, height: 24 / 18)
+              : AppText.label(color: locked ? _secondary : AppTheme.textColor),
         ),
         if (locked || upNext || current || node.state == PathState.done)
           Text(
@@ -482,7 +510,7 @@ class _Node extends StatelessWidget {
                 : p.labelOf(l),
             // Amber while pending, red for a wrong submission, green when the
             // feedback is given (the same colours as the chip on the project).
-            style: AppText.caption(
+            style: (wide ? AppText.body : AppText.caption)(
               color: switch (p.stage) {
                 FeedbackStage.waiting => const Color(0xFFB26A00),
                 FeedbackStage.notValid => AppTheme.dangerText,
@@ -501,7 +529,7 @@ class _Node extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (upNext && canStart) ...[
-            _StartBubble(label: startLabel),
+            _StartBubble(label: startLabel, wide: wide),
             const SizedBox(height: 4),
           ],
           if (current)
@@ -538,7 +566,7 @@ class _Node extends StatelessWidget {
                   Positioned(
                     right: 124 + 28,
                     top: 17,
-                    child: _YouAreHere(studentName: studentName),
+                    child: _YouAreHere(studentName: studentName, wide: wide),
                   ),
                 ],
               ),
@@ -559,26 +587,37 @@ class _Node extends StatelessWidget {
 /// The "Start Activity" bubble above the current project: a white box with a
 /// purple border and a pointer down to the node (Figma "Start bubble").
 class _StartBubble extends StatelessWidget {
-  const _StartBubble({this.label});
+  const _StartBubble({this.label, this.wide = false});
 
   final String? label;
+  final bool wide;
 
   @override
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
       Container(
-        width: 140,
+        // Figma desktop "Start bubble": 48 high, 24 at the sides, radius 14,
+        // border 2, label 18 / 24 medium.
+        width: wide ? null : 140,
         height: 48,
+        padding: wide ? const EdgeInsets.symmetric(horizontal: 24) : null,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppTheme.buttonColor, width: 1.5),
+          borderRadius: BorderRadius.circular(wide ? 14 : 12),
+          border: Border.all(
+            color: AppTheme.buttonColor,
+            width: wide ? 2 : 1.5,
+          ),
         ),
         child: Text(
           label ?? context.l10n.meStartActivity,
-          style: AppText.label(color: _accent),
+          style: wide
+              ? AppText.label(
+                  color: _accent,
+                ).copyWith(fontSize: 18, height: 24 / 18)
+              : AppText.label(color: _accent),
         ),
       ),
       CustomPaint(size: const Size(18, 8), painter: _PointerPainter()),
@@ -606,17 +645,20 @@ class _PointerPainter extends CustomPainter {
 /// "You are here" with the student's initials, left of the current project (Figma
 /// "You are here": a 92 x 24 tag and a 56 avatar).
 class _YouAreHere extends StatelessWidget {
-  const _YouAreHere({required this.studentName});
+  const _YouAreHere({required this.studentName, this.wide = false});
 
   final String studentName;
+  final bool wide;
 
   @override
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
       Container(
-        width: 92,
-        height: 24,
+        // Figma desktop tag: 14 / 20 with 10 / 4 padding (the phone: 12 / 16).
+        width: wide ? null : 92,
+        height: wide ? 28 : 24,
+        padding: wide ? const EdgeInsets.symmetric(horizontal: 10) : null,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: AppTheme.buttonColor,
@@ -624,7 +666,7 @@ class _YouAreHere extends StatelessWidget {
         ),
         child: Text(
           context.l10n.meYouAreHere,
-          style: AppText.caption(color: Colors.white),
+          style: (wide ? AppText.body : AppText.caption)(color: Colors.white),
         ),
       ),
       const SizedBox(height: 6),
@@ -639,7 +681,11 @@ class _YouAreHere extends StatelessWidget {
         ),
         child: Text(
           initialsOf(studentName),
-          style: AppText.heading(color: _accent),
+          style: wide
+              ? AppText.label(
+                  color: _accent,
+                ).copyWith(fontSize: 18, height: 24 / 18)
+              : AppText.heading(color: _accent),
         ),
       ),
     ],

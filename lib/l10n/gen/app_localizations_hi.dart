@@ -161,7 +161,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String meClass(String grade) {
-    return 'Class $grade';
+    return 'क्लास $grade';
   }
 
   @override
@@ -775,7 +775,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String profileClass(String grade) {
-    return 'Class $grade';
+    return 'क्लास $grade';
   }
 
   @override
@@ -1012,12 +1012,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String meLevelPoints(String label) {
-    return '$label points';
+    return '$label पॉइंट्स';
   }
 
   @override
   String meMorePoints(int n, String name) {
-    return 'You need $n more points for $name';
+    return '$name बनने के लिए $n पॉइंट्स और चाहिए';
   }
 
   @override
@@ -1060,7 +1060,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String meProjectN(int n) {
-    return 'Project $n';
+    return 'प्रोजेक्ट $n';
   }
 
   @override
@@ -1117,7 +1117,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String settingsAccountBody(String name) {
-    return 'Hi $name! Want to take a break or delete your account forever? You can do that here.';
+    return 'हेलो $name! कुछ समय के लिए ब्रेक लेना है या अपना अकाउंट हमेशा के लिए हटाना है? वह यहाँ से होगा।';
   }
 
   @override
@@ -1153,12 +1153,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String meProjectPoints(int n) {
-    return '+$n points';
+    return '+$n पॉइंट्स';
   }
 
   @override
   String meVoiceNote(String time) {
-    return 'Voice note · $time';
+    return 'वॉइस नोट · $time';
   }
 
   @override
