@@ -6,6 +6,7 @@ import 'package:tapapp/features/classroom/models/class_chat_message_model.dart';
 import 'package:tapapp/features/classroom/presentation/widgets/class_message_content.dart';
 import 'package:tapapp/features/classroom/presentation/widgets/class_quiz_cards.dart';
 import 'package:tapapp/features/classroom/presentation/widgets/class_results_cards.dart';
+import 'package:tapapp/shared/widgets/app_tonal_button.dart';
 import 'package:tapapp/features/classroom/presentation/widgets/quiz_toast.dart';
 import 'package:tapapp/features/classroom/presentation/widgets/class_header_desktop.dart';
 import 'package:tapapp/features/classroom/presentation/widgets/class_section_checkpoint.dart';
@@ -265,4 +266,18 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    '"I\'ll do it later": at the left, as wide as its text, 48 high',
+    (t) async {
+      await _pump(
+        t,
+        SizedBox(width: 856, child: ClassDoLaterButton(onPressed: () {})),
+      );
+      final box = find.byType(AppTonalButton);
+      expect(t.getTopLeft(box).dx, 0);
+      expect(t.getSize(box).height, 48);
+      expect(t.getSize(box).width, lessThan(300));
+    },
+  );
 }

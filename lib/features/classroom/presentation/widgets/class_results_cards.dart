@@ -155,13 +155,40 @@ class ClassResendCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        AppTonalButton(
-          label: context.l10n.classDoLater,
-          height: 56,
-          trailing: Icons.arrow_forward_rounded,
-          onPressed: onLater,
-        ),
+        ClassDoLaterButton(onPressed: onLater),
       ],
+    );
+  }
+}
+
+/// "I'll do it later" under the upload box. Phone: full width, 56 high. Desktop
+/// (Figma S-01, 2189:11380): as wide as its text, 48 high, at the left.
+class ClassDoLaterButton extends StatelessWidget {
+  const ClassDoLaterButton({required this.onPressed, super.key});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    if (AppBreakpoints.isWide(context)) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: AppTonalButton(
+          label: context.l10n.classDoLater,
+          trailing: Icons.arrow_forward_rounded,
+          desktop: true,
+          onPressed: onPressed,
+        ),
+      );
+    }
+    return SizedBox(
+      width: double.infinity,
+      child: AppTonalButton(
+        label: context.l10n.classDoLater,
+        height: 56,
+        trailing: Icons.arrow_forward_rounded,
+        onPressed: onPressed,
+      ),
     );
   }
 }

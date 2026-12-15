@@ -24,6 +24,7 @@ import '../../models/submission_answer_model.dart';
 import '../../providers/class_chat_controller.dart';
 import 'activity_poster.dart';
 import 'class_card_shell.dart';
+import 'class_results_cards.dart' show ClassDoLaterButton;
 import 'class_typing_indicator.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
 import '../../../../shared/widgets/app_tonal_button.dart';
@@ -685,17 +686,11 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
         if (_revealed >= 3) ...[
           const SizedBox(height: 8),
           if (canInteract && !_isPicking)
-            SizedBox(
-              width: double.infinity,
-              child: AppTonalButton(
-                label: context.l10n.classDoLater,
-                height: 56,
-                trailing: Icons.arrow_forward_rounded,
-                onPressed: () {
-                  widget.controller.postponeSubmission();
-                  _markSubmitted();
-                },
-              ),
+            ClassDoLaterButton(
+              onPressed: () {
+                widget.controller.postponeSubmission();
+                _markSubmitted();
+              },
             ),
         ],
         // TAP Buddy "writes" until the last part comes up.
