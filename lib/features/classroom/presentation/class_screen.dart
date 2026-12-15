@@ -19,7 +19,6 @@ import '../../../domain/learning_progress/home_dashboard_provider.dart';
 import '../../../domain/learner/learner_state_provider.dart';
 import '../../../domain/profile/profile_provider.dart';
 import '../../../shared/widgets/app_header.dart';
-import '../../../shared/widgets/app_nav.dart';
 import '../../../shared/widgets/load_error_view.dart';
 import 'widgets/activity_step_bar.dart';
 import 'widgets/quiz_toast.dart';
@@ -107,12 +106,10 @@ class _ClassScreenState extends ConsumerState<ClassScreen> {
     );
   }
 
-  // Desktop (Figma C03 and the other class frames): no bottom bar. The back
-  // arrow in the header goes to Home, where the bar is. The phone keeps it.
-  Widget _scaffold(Widget body) {
-    final page = Scaffold(backgroundColor: AppTheme.appBackground, body: body);
-    return AppBreakpoints.isWide(context) ? page : AppNav(child: page);
-  }
+  // No bottom bar on the class screens (product, 15 Dec): only Home, Gallery
+  // and Me have it. The back arrow in the header goes to Home.
+  Widget _scaffold(Widget body) =>
+      Scaffold(backgroundColor: AppTheme.appBackground, body: body);
 }
 
 @visibleForTesting
