@@ -178,6 +178,26 @@ class ClassCheckpointCard extends StatelessWidget {
         action == 'not_today' ||
         action == 'send_again' ||
         action == 'quiz') {
+      // Desktop (Figma S-08): a chat bubble, then the buttons at the left. The
+      // orb page stays for the start screen only. Figma shows the drop zone here;
+      // the 360×80 button does the same job (figma-ui-gaps.md).
+      if (AppBreakpoints.isWide(context) && !fillAvailableHeight) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClassTextBubble(text: message.text ?? '', isUser: false),
+            const SizedBox(height: 12),
+            ClassChoiceButtons(
+              primaryLabel: buttonLabel,
+              onPrimary: () => controller.continueCheckpoint(action),
+              secondaryLabel: message.data['secondaryLabel'] as String?,
+              onSecondary: () => controller.continueCheckpoint(
+                message.data['secondaryAction'] as String? ?? '',
+              ),
+            ),
+          ],
+        );
+      }
       return ClassSectionCheckpoint(
         kind: switch (action) {
           'video' => ClassSectionCheckpointKind.video,
@@ -202,22 +222,35 @@ class ClassCheckpointCard extends StatelessWidget {
       // Figma "KEEP Lets begin" and "KEEP Wow champ": a grey bubble, 300 wide,
       // radius 14, the picture 276 square (the Figma 277) with 12 on each side
       // and 8 from the top: the same grey on the left and the right.
+      // Desktop (Figma C25A): 440 wide, a 408 picture, padding 16/12.
+      final wide = AppBreakpoints.isWide(context);
       return Align(
         alignment: Alignment.centerLeft,
         child: Container(
           key: const ValueKey('art-bubble'),
-          width: 300,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          width: wide ? 440 : 300,
+          padding: wide
+              ? const EdgeInsets.symmetric(horizontal: 16, vertical: 12)
+              : const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: AppTheme.classroomMessageSurface,
-            borderRadius: BorderRadius.circular(14),
+            color: wide
+                ? const Color(0xFFEEEEF1)
+                : AppTheme.classroomMessageSurface,
+            borderRadius: wide
+                ? const BorderRadius.only(
+                    topLeft: Radius.circular(20),
+                    topRight: Radius.circular(20),
+                    bottomLeft: Radius.circular(20),
+                    bottomRight: Radius.circular(1),
+                  )
+                : BorderRadius.circular(14),
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(3),
             child: Image.asset(
               image,
-              width: 276,
-              height: 276,
+              width: wide ? 408 : 276,
+              height: wide ? 408 : 276,
               fit: BoxFit.contain,
             ),
           ),

@@ -457,6 +457,9 @@ class _ClassChatViewState extends ConsumerState<ClassChatView> {
                                       ),
                                       const SizedBox(width: 12),
                                       PicturePanelDesktop(
+                                        stepState: widget.controller.stepBar,
+                                        feedbackShown:
+                                            widget.controller.feedbackShown,
                                         unitIndex: widget.controller.unitIndex,
                                         pieces: showChoiceReveal
                                             ? 4

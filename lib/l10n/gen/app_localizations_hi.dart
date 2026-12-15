@@ -567,7 +567,23 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get classPanelPieces3 =>
+      '4 में से 3 टुकड़े मिल गए। पज़ल बस पूरा होने वाला है!';
+
+  @override
+  String get classPanelOneQuiz =>
+      'पज़ल का 1 टुकड़ा मिल गया! 🎉\nदूसरा टुकड़ा पाने के लिए क्विज़ पूरा करो';
+
+  @override
+  String get classPanelTwoSend =>
+      'आधा पज़ल बन गया!\nतीसरा टुकड़ा पाने के लिए अपना काम भेजो।';
+
+  @override
+  String get classPanelJustOne =>
       'पज़ल का बस 1 टुकड़ा बाकी है!\nउसे पाने के लिए अपना रिज़ल्ट देखो।';
+
+  @override
+  String get classPanelComplete =>
+      'शाबाश!!! 🥳\nतुमने पूरा पज़ल बना लिया!\nतुमने बहुत बढ़िया काम किया, चैंपियन! मुझे तुम पर बहुत गर्व है 👏';
 
   @override
   String classQuizQuestion(int n, String question) {

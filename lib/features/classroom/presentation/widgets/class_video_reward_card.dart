@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/theme/app_breakpoints.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/text/emoji_text.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
@@ -32,8 +33,73 @@ class ClassVideoRewardCard extends StatelessWidget {
     child: SizedBox(width: 300, child: child),
   );
 
+  /// Desktop (Figma C05, 2189:11647): the picture bubble and the text bubble are
+  /// 440 wide at the left; the picture is 408 square, the text 18 / 27, and the
+  /// button 440 x 80.
+  Widget _wide() => Align(
+    alignment: Alignment.centerLeft,
+    child: SizedBox(
+      width: 440,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (image != null) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: AppTheme.classroomMessageSurface,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: SizedBox(
+                key: const ValueKey('reward-picture'),
+                width: 408,
+                height: 408,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: Image.asset(image!, fit: BoxFit.contain),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: AppTheme.classroomMessageSurface,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: EmojiText(
+              text,
+              style: GoogleFonts.inter(
+                fontSize: 18,
+                height: 27 / 18,
+                color: AppTheme.textColor,
+              ),
+            ),
+          ),
+          if (onContinue != null && buttonLabel != null) ...[
+            const SizedBox(height: 16),
+            AppPrimaryButton(
+              label: buttonLabel!,
+              onPressed: onContinue,
+              desktop: true,
+              labelStyle: GoogleFonts.inter(
+                fontSize: 18,
+                height: 24 / 18,
+                fontWeight: FontWeight.w500,
+                color: Colors.white,
+              ),
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
+    if (AppBreakpoints.isWide(context)) return _wide();
     return Align(
       alignment: Alignment.center,
       child: ConstrainedBox(

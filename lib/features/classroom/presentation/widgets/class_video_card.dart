@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../../../../l10n/l10n.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
 import 'class_video_prompt.dart';
 import 'youtube_progress.dart';
 import '../../../../core/media/youtube_thumbnail.dart';
+import '../../../../core/theme/app_breakpoints.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../models/class_chat_message_model.dart';
@@ -92,17 +94,23 @@ class _ClassVideoCardState extends State<ClassVideoCard> {
   Widget build(BuildContext context) {
     final title = widget.message.data['title'] as String? ?? '';
     final youtubeId = widget.message.data['youtubeId'] as String? ?? '';
+    // Desktop (Figma "Video Card/desktop", 225:4674): 800 wide, padding 16, the
+    // picture 630 high with a 160 play circle, the caption 18 / 27.
+    // shortcut: the box is 768 x 630 and not 16:9 (as drawn). YouTube shows black
+    // bars when the video is not that shape. The product team must confirm it.
+    final wide = AppBreakpoints.isWide(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ClassVideoPrompt(text: context.l10n.classWatchVideo),
-        const SizedBox(height: 12),
+        // Figma C03: the card starts 16 under the bubble.
+        SizedBox(height: wide ? 16 : 12),
         // Figma "Video Card/mobile" (M-C03): a white card with a thin line; only
         // the box behind the video is grey.
         Container(
           key: const ValueKey('video-card'),
-          width: double.infinity,
+          width: wide ? 800 : double.infinity,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: Colors.white,
@@ -114,7 +122,38 @@ class _ClassVideoCardState extends State<ClassVideoCard> {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: youtubeId.isEmpty
+                child: wide
+                    ? SizedBox(
+                        key: const ValueKey('video-thumb-box'),
+                        height: 630,
+                        width: double.infinity,
+                        child: youtubeId.isEmpty
+                            ? const _EmptyVideoPlaceholder(wide: true)
+                            : !_started
+                            ? _VideoCover(
+                                youtubeId: youtubeId,
+                                onTap: _start,
+                                wide: true,
+                              )
+                            : kIsWeb
+                            ? _WebYoutubePlayer(
+                                youtubeId: youtubeId,
+                                onProgress: _onProgress,
+                                wide: true,
+                              )
+                            : (_nativePlayer(youtubeId) == null
+                                  ? Container(
+                                      color: AppTheme.classroomMessageSurface,
+                                    )
+                                  : YoutubePlayer(
+                                      key: ValueKey('yt_$youtubeId'),
+                                      controller: _ytController!,
+                                      showVideoProgressIndicator: true,
+                                      progressIndicatorColor:
+                                          AppTheme.buttonColor,
+                                    )),
+                      )
+                    : youtubeId.isEmpty
                     ? const _EmptyVideoPlaceholder()
                     : !_started
                     ? _VideoCover(youtubeId: youtubeId, onTap: _start)
@@ -138,7 +177,13 @@ class _ClassVideoCardState extends State<ClassVideoCard> {
               const SizedBox(height: 12),
               Text(
                 context.l10n.classWatchTitle(title),
-                style: AppText.bodyLarge(), // Figma: 16 / 24, regular
+                style: wide
+                    ? GoogleFonts.inter(
+                        fontSize: 18,
+                        height: 27 / 18,
+                        color: AppTheme.textColor,
+                      )
+                    : AppText.bodyLarge(), // Figma: 16 / 24, regular
               ),
             ],
           ),
@@ -156,18 +201,23 @@ class _ClassVideoCardState extends State<ClassVideoCard> {
 /// The video before the first tap: YouTube's own picture with a play button. A
 /// tap starts the video. If the picture does not load, a plain box.
 class _VideoCover extends StatelessWidget {
-  const _VideoCover({required this.youtubeId, required this.onTap});
+  const _VideoCover({
+    required this.youtubeId,
+    required this.onTap,
+    this.wide = false,
+  });
 
   final String youtubeId;
   final VoidCallback onTap;
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       key: const Key('video-cover'),
       onTap: onTap,
-      child: AspectRatio(
-        aspectRatio: 16 / 9,
+      child: _Ratio(
+        wide: wide,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -178,16 +228,27 @@ class _VideoCover extends StatelessWidget {
               errorBuilder: (_, _, _) =>
                   const ColoredBox(color: AppTheme.classroomMessageSurface),
             ),
-            const Center(
-              child: CircleAvatar(
-                radius: 28,
-                backgroundColor: Colors.white,
-                child: Icon(
-                  Icons.play_arrow_rounded,
-                  size: 40,
-                  color: AppTheme.buttonColor,
-                ),
-              ),
+            Center(
+              child: wide
+                  // Figma 225:4647: a 160 purple circle with a white triangle.
+                  ? const CircleAvatar(
+                      radius: 80,
+                      backgroundColor: AppTheme.buttonColor,
+                      child: Icon(
+                        Icons.play_arrow_rounded,
+                        size: 96,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const CircleAvatar(
+                      radius: 28,
+                      backgroundColor: Colors.white,
+                      child: Icon(
+                        Icons.play_arrow_rounded,
+                        size: 40,
+                        color: AppTheme.buttonColor,
+                      ),
+                    ),
             ),
           ],
         ),
@@ -197,12 +258,14 @@ class _VideoCover extends StatelessWidget {
 }
 
 class _EmptyVideoPlaceholder extends StatelessWidget {
-  const _EmptyVideoPlaceholder();
+  const _EmptyVideoPlaceholder({this.wide = false});
+
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 16 / 9,
+    return _Ratio(
+      wide: wide,
       child: Container(
         color: AppTheme.classroomMessageSurface,
         child: const Center(
@@ -218,19 +281,37 @@ class _EmptyVideoPlaceholder extends StatelessWidget {
 }
 
 class _WebYoutubePlayer extends StatelessWidget {
-  const _WebYoutubePlayer({required this.youtubeId, required this.onProgress});
+  const _WebYoutubePlayer({
+    required this.youtubeId,
+    required this.onProgress,
+    this.wide = false,
+  });
 
   final String youtubeId;
   final ValueChanged<double> onProgress;
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 16 / 9,
+    return _Ratio(
+      wide: wide,
       child: ColoredBox(
         color: AppTheme.classroomMessageSurface,
         child: buildYoutubeEmbed(youtubeId, onProgress: onProgress),
       ),
     );
   }
+}
+
+/// 16:9 on a phone; on desktop the parent gives the fixed 630 high box (Figma).
+class _Ratio extends StatelessWidget {
+  const _Ratio({required this.wide, required this.child});
+
+  final bool wide;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => wide
+      ? SizedBox.expand(child: child)
+      : AspectRatio(aspectRatio: 16 / 9, child: child);
 }

@@ -282,15 +282,30 @@ Where the app and the Figma differ **on purpose**, or where we need an answer fr
 | F2-01 Home (desktop) | The "done" screen keeps its own two-picture layout. | There is no desktop frame for it. | Design team. |
 | F2-01 Home (desktop) | The card button label is 18/24 medium. On the sign-in screens it is 20/30 regular. | Each frame was followed as drawn. | Design team: one style? |
 | Desktop sign-in and Home | Names and points in the frames ("Aarav", "3 Points", "+40") are samples. The app shows the student's name and the points from `/app/config`. | A sample is not a rule. | None. |
-| F4 Class shell (desktop) | The panel line under the puzzle has one text for each number of pieces (TXT-0298, 0299, 0309, 0311; 4 pieces uses the "You finished all 4 steps" line). TXT-0305, 0306, 0308 and 0310 are from the old prototype and are not in Figma, so they are not used. | Product team, 14 Dec: ignore texts that are not in Figma. | None. |
+| F4 Class shell (desktop) | The panel line follows the state: pieces uncovered, whether Make was skipped, whether the quiz is done, and whether feedback was shown (TXT-0298 to 0311). The four texts TXT-0305, 0306, 0308 and 0310 are in Figma (S-07, S-08, C24), so they are used. | Found in Figma frames S-07, S-08 and C24. | None. |
 | F4 Class shell (desktop) | The panel title says "Today's puzzle" (copy sheet). Figma says "picture". | The copy sheet wins over Figma text. | None. |
-| F4 Class shell (desktop) | "Make later" (skipped step) has no desktop frame. It follows the phone: amber dashed dot (at 28) and the same chat messages. | Product team, 15 Dec: same behaviour as the phone. | None. |
+| F4 Class shell (desktop) | "Make later": amber dashed dot at 28 and the same chat messages as the phone. Figma S-07 draws it; the faded upload box in S-07 is not copied (the box is hidden after the skip, as on the phone). | Product team, 15 Dec: same behaviour as the phone. | None. |
 | F4 Class shell (desktop) | No timer in the top bar, no "Hear again" button, no speaker icons. | R-72 (no deadline) and v1 has no audio. | Product team: v1.1 audio. |
 | F4 Class shell (desktop) | The white chat column fills the free height. In Figma it grows with the content. | A column that ends in the middle of the page looks broken in a real browser. | Design team: confirm. |
 | F4 Class (desktop) | No frame for: loading, no enrolment, waiting for feedback inside the chat, wrong quiz answer. They use the phone layout inside the 920 column. | Not invented. | Design team: send frames. |
-| F4 Class quiz (desktop) | The 3-piece panel line is "Just 1 piece left! / See your results to unlock it." (C22). It is the revised sheet text. "3 of 4 pieces uncovered. Almost there!" is not in Figma and is not used. | Product team, 15 Dec: ignore texts that are not in Figma. | None. |
+| F4 Class quiz (desktop) | At 3 pieces the panel line is "Just 1 piece left! / See your results to unlock it." before the feedback, and "3 of 4 pieces uncovered. Almost there!" after it (C22, C24). | Both are in Figma. | None. |
 | F4 Class quiz (desktop) | No Confirm button and no question picture in C21. The app keeps its Confirm button (phone size, 800 wide) and no picture. | Not invented. | Design team: how does a child send the answer on desktop? |
 | F4 Class quiz (desktop) | The "Correct answer" toast shows "+N points" with N from `/app/config` (`quiz.points_per_correct_answer`; the frame has +15 as a sample). It is the rule value. The Worker still confirms the real points once, at the end (R-41, R-91). | The rule is known on the phone; the server decides the total. | Backend developer: points for each answer, if the toast must show the server's number. |
 | F4 Class quiz (desktop) | No frame for a wrong answer on desktop. The phone card (300 wide) is used. | Not invented. | Design team: send a frame. |
 | F4 Class (desktop) | Speaker (replay) icon on the bubbles is left out. | v1 has no audio. | Product team: v1.1 audio. |
-| F4 Class (desktop) | Figma's quiz start (C20) shows a "Let's begin" sticker picture and a "Quiz" button. The app uses its own start card for these. | Not compared in this task. | Check with the product team in 3c. |
+| F4 Class (desktop) | Figma's quiz start (C20) shows a "Let's begin" sticker picture and a "Quiz" button. The app shows the picture in a 440 grey bubble (C25A size) and the "Quiz" button at 360×80. | Done in 3c. | None. |
+| F4 Send work (desktop) | "Drag your work here" and "or" above the button are left out. | Drag and drop does not exist yet. | Add both when drag and drop is built. |
+| F4 Send work (desktop) | The task card has no speaker icon. The "TODAY'S ACTIVITY" chip shows the app text (🏎️🏎️); Figma draws 📣📣📣. | No audio. The chip text is the app's text. | Product team: which emoji? |
+| F4 Send work (desktop) | The "Upload preview" is a centred 720 dialog (S-03). The phone keeps its full screen. | Figma S-03. | None. |
+| F4 Send work (desktop) | S-08 shows the drop zone after the quiz. The app shows a bubble with the 360×80 button (and "Not today"), the same flow as the phone. | The same actions, less new code. | Design team: confirm. |
+| F4 Results (desktop) | C27 ("YOU WON") has no Continue button in Figma. The app keeps a 440×80 one so the child can go on. | A child must be able to continue. | Design team: how does the child go on? |
+| F4 Video (desktop) | The video box is 768×630, not 16:9, so YouTube can show black bars. The "2:00" length badge is left out (no length data). | Figma C03 size; no data. | Backend developer: video length. |
+
+## To do: Me, project details (feedback) on desktop
+
+Found by the product owner on 15 Dec, not done yet. It belongs to the Me task (F6, "Me and submission details"). The project details open as a phone bottom sheet on a wide window. Figma (desktop) shows a centred card (about 320 wide), with:
+- the title and the "Feedback given ✓" chip on one line (the app puts the chip under the title);
+- the "Shared" date and the points on one line;
+- the work picture, then "TAP Buddy thinks" with the feedback text.
+
+Also, in Hindi the app still shows English in this sheet: "Shared" and "Your project is valid. Well done!". Check the Hindi texts for the Me page when we do F6.

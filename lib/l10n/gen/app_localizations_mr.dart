@@ -567,8 +567,23 @@ class AppLocalizationsMr extends AppLocalizations {
   String get classPanelPieces2 => '2 of 4 pieces collected — halfway!';
 
   @override
-  String get classPanelPieces3 =>
+  String get classPanelPieces3 => '3 of 4 pieces uncovered. Almost there!';
+
+  @override
+  String get classPanelOneQuiz =>
+      '1 piece unlocked! 🎉\nComplete the quiz to unlock piece 2';
+
+  @override
+  String get classPanelTwoSend =>
+      'Halfway there! 2 pieces open\nAdd your work to open piece 3.';
+
+  @override
+  String get classPanelJustOne =>
       'Just 1 piece left!\nSee your results to unlock it.';
+
+  @override
+  String get classPanelComplete =>
+      'Congratulations!!! 🥳\nYou completed the puzzle!\nYou did a great job, champion! I am so proud of you 👏';
 
   @override
   String classQuizQuestion(int n, String question) {

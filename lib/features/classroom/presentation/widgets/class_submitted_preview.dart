@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_breakpoints.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/widgets/app_icon.dart';
@@ -26,11 +27,26 @@ class ClassSubmittedPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bytes = this.bytes;
-    return Container(
-      padding: const EdgeInsets.all(8),
+    final wide = AppBreakpoints.isWide(context);
+    // Figma C19 (desktop): 440 wide, padding 16/12, a 408 square photo, corners
+    // 20/20/20/1, the tick 24. Figma S-04 (sending): 312 wide, padding 8.
+    final sending = progress?.value != null;
+    final bubble = Container(
+      key: const ValueKey('photo-bubble'),
+      width: wide ? (sending ? 312 : 440) : null,
+      padding: wide && !sending
+          ? const EdgeInsets.symmetric(horizontal: 16, vertical: 12)
+          : const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: const Color(0xFFE4F5EA),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: wide
+            ? const BorderRadius.only(
+                topLeft: Radius.circular(20),
+                topRight: Radius.circular(20),
+                bottomLeft: Radius.circular(20),
+                bottomRight: Radius.circular(1),
+              )
+            : BorderRadius.circular(20),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -41,7 +57,9 @@ class ClassSubmittedPreview extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 260),
+                  constraints: BoxConstraints(
+                    maxHeight: wide ? (sending ? 200 : 408) : 260,
+                  ),
                   child: isVideo || bytes == null
                       ? Container(
                           height: 140,
@@ -71,12 +89,12 @@ class ClassSubmittedPreview extends StatelessWidget {
                         ),
                 ),
               ),
-              const Positioned(
-                right: 6,
-                bottom: 6,
+              Positioned(
+                right: wide ? 8 : 6,
+                bottom: wide ? 8 : 6,
                 child: AppIcon(
                   AppIcons.checkDouble,
-                  size: 16,
+                  size: wide ? 24 : 16,
                   color: Color(0xFFC3C3CC), // Figma border-strong
                 ),
               ),
@@ -92,18 +110,26 @@ class ClassSubmittedPreview extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          LinearProgressIndicator(
-                            value: value,
-                            minHeight: 4,
-                            color: AppTheme.buttonColor,
-                            backgroundColor: Colors.white,
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(3),
+                            child: LinearProgressIndicator(
+                              value: value,
+                              minHeight: wide ? 6 : 4,
+                              color: AppTheme.buttonColor,
+                              backgroundColor: wide
+                                  ? const Color(0xFFDEDEE3)
+                                  : Colors.white,
+                            ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             context.l10n.classSendingPercent(
                               (value * 100).round(),
                             ),
-                            style: const TextStyle(fontSize: 12),
+                            style: TextStyle(
+                              fontSize: wide ? 14 : 12,
+                              color: wide ? AppTheme.subheadingColor : null,
+                            ),
                           ),
                         ],
                       ),
@@ -112,5 +138,8 @@ class ClassSubmittedPreview extends StatelessWidget {
         ],
       ),
     );
+    return wide
+        ? Align(alignment: Alignment.centerRight, child: bubble)
+        : bubble;
   }
 }

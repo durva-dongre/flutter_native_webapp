@@ -21,7 +21,11 @@ class FriendsMadeRow extends StatelessWidget {
     super.key,
     required this.onOpen,
     this.items = const [],
+    this.wide = false,
   });
+
+  /// Desktop (Figma S-01): tiles 120×96, radius 12, 2 px border, 36 emoji, gap 12.
+  final bool wide;
 
   /// The work of other students, in order. Only the first three are shown.
   final List<GalleryItem> items;
@@ -32,7 +36,7 @@ class FriendsMadeRow extends StatelessWidget {
   static const _emoji = ['🐱', '🚀', '🌈'];
 
   Widget _emojiTile(int i) =>
-      Text(_emoji[i], style: const TextStyle(fontSize: 24));
+      Text(_emoji[i], style: TextStyle(fontSize: wide ? 36 : 24));
 
   Widget _content(int i) {
     if (i >= items.length) return _emojiTile(i);
@@ -61,6 +65,9 @@ class FriendsMadeRow extends StatelessWidget {
     );
   }
 
+  Widget _tileSlot(Widget tile) =>
+      wide ? SizedBox(width: 120, child: tile) : Expanded(child: tile);
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -80,20 +87,23 @@ class FriendsMadeRow extends StatelessWidget {
         Row(
           children: [
             for (var i = 0; i < _emoji.length; i++) ...[
-              if (i > 0) const SizedBox(width: 8),
-              Expanded(
-                child: InkWell(
+              if (i > 0) SizedBox(width: wide ? 12 : 8),
+              _tileSlot(
+                InkWell(
                   key: ValueKey('friend-tile-$i'),
                   onTap: () => onOpen(i),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(wide ? 12 : 10),
                   child: Container(
-                    height: 72,
+                    height: wide ? 96 : 72,
                     alignment: Alignment.center,
                     clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppTheme.borderColor),
+                      borderRadius: BorderRadius.circular(wide ? 12 : 10),
+                      border: Border.all(
+                        color: AppTheme.borderColor,
+                        width: wide ? 2 : 1,
+                      ),
                     ),
                     child: _content(i),
                   ),
@@ -111,12 +121,15 @@ class FriendsMadeRow extends StatelessWidget {
 /// overlay page as the Gallery (product team, 7 Dec), over the activity. With no
 /// work to show yet, it opens the Gallery page.
 class ClassFriendsMade extends ConsumerWidget {
-  const ClassFriendsMade({super.key});
+  const ClassFriendsMade({super.key, this.wide = false});
+
+  final bool wide;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final items = ref.watch(galleryProvider).items;
     return FriendsMadeRow(
+      wide: wide,
       items: items,
       onOpen: (i) {
         if (items.isEmpty) {

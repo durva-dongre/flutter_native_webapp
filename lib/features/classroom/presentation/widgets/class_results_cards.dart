@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../shared/widgets/app_header.dart' show ActivityPointsCoin;
 import '../../../../core/theme/app_breakpoints.dart';
 import '../../../../core/theme/app_text.dart';
 
@@ -134,18 +135,32 @@ class ClassResendCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    final wide = AppBreakpoints.isWide(context);
+    final column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         DashedUploadBox(
+          wide: wide,
           child: Column(
             children: [
               const UploadBadge(),
               const SizedBox(height: 12),
-              AppPrimaryButton(
-                label: context.l10n.classAddMyWork,
-                onPressed: onAdd,
-              ),
+              // Figma S-08: the button fits its label, 80 high, 18/24 medium.
+              wide
+                  ? UnconstrainedBox(
+                      child: AppPrimaryButton(
+                        label: context.l10n.classAddMyWork,
+                        onPressed: onAdd,
+                        desktop: true,
+                        labelStyle: AppText.label(
+                          color: Colors.white,
+                        ).copyWith(fontSize: 18, height: 24 / 18),
+                      ),
+                    )
+                  : AppPrimaryButton(
+                      label: context.l10n.classAddMyWork,
+                      onPressed: onAdd,
+                    ),
               const SizedBox(height: 8),
               Text(
                 context.l10n.classPhotoNeeded,
@@ -157,6 +172,14 @@ class ClassResendCard extends StatelessWidget {
         const SizedBox(height: 12),
         ClassDoLaterButton(onPressed: onLater),
       ],
+    );
+    if (!wide) return column;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 800),
+        child: column,
+      ),
     );
   }
 }
@@ -212,6 +235,7 @@ class ClassYouWonCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (AppBreakpoints.isWide(context)) return _wide(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -259,6 +283,107 @@ class ClassYouWonCard extends StatelessWidget {
   }
 }
 
+extension on ClassYouWonCard {
+  // Figma C27 (2189:11744): a grey bubble 440 wide, corners 20/20/20/1, padding
+  // 12/16/32. Inside: a white 408 wide card with the art (455 high) and the
+  // "Activity Points" row with a white 80 pill. Figma has no Continue button; the
+  // 440×80 one is kept so the child can go on (noted in figma-ui-gaps.md).
+  Widget _wide(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: SizedBox(
+        width: 440,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              key: const ValueKey('you-won-bubble'),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+              decoration: const BoxDecoration(
+                color: Color(0xFFEEEEF1),
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(20),
+                  topRight: Radius.circular(20),
+                  bottomLeft: Radius.circular(20),
+                  bottomRight: Radius.circular(1),
+                ),
+              ),
+              child: Column(
+                children: [
+                  Container(
+                    height: 455,
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Image.asset(
+                      image,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 4,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            label,
+                            style: AppText.label(
+                              color: AppTheme.textColor,
+                            ).copyWith(fontSize: 18, height: 24 / 18),
+                          ),
+                        ),
+                        Container(
+                          width: 80,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                '$points',
+                                style: AppText.caption(
+                                  color: AppTheme.textColor,
+                                ).copyWith(fontWeight: FontWeight.w500),
+                              ),
+                              const SizedBox(width: 4),
+                              const ActivityPointsCoin(size: 24),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            AppPrimaryButton(
+              label: buttonLabel,
+              onPressed: onContinue,
+              desktop: true,
+              labelStyle: AppText.label(
+                color: Colors.white,
+              ).copyWith(fontSize: 18, height: 24 / 18),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Buttons only, under the bubbles: the main choice and an optional second one.
 class ClassChoiceButtons extends StatelessWidget {
   const ClassChoiceButtons({
@@ -276,6 +401,37 @@ class ClassChoiceButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Desktop (Figma C26, C27): left aligned, 360×80 and 48 high like the others.
+    if (AppBreakpoints.isWide(context)) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: SizedBox(
+          width: 360,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppPrimaryButton(
+                label: primaryLabel,
+                onPressed: onPrimary,
+                desktop: true,
+                labelStyle: AppText.label(
+                  color: Colors.white,
+                ).copyWith(fontSize: 18, height: 24 / 18),
+              ),
+              if (secondaryLabel != null) ...[
+                const SizedBox(height: 12),
+                AppTonalButton(
+                  label: secondaryLabel!,
+                  onPressed: onSecondary,
+                  desktop: true,
+                  height: 48,
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

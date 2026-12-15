@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/l10n.dart';
 import '../../providers/reveal_asset_resolver.dart';
+import '../../models/activity_step.dart';
 import 'picture_quarters.dart';
 
 /// "Today's puzzle" beside the chat on desktop (Figma "Picture Reveal Panel/
@@ -14,35 +15,50 @@ class PicturePanelDesktop extends StatelessWidget {
   const PicturePanelDesktop({
     required this.unitIndex,
     required this.pieces,
+    this.stepState = const ActivityStepBarState(done: {}, current: null),
+    this.feedbackShown = false,
     super.key,
   });
 
   final int unitIndex;
   final int pieces;
+  final ActivityStepBarState stepState;
 
-  // The line follows the pieces: only the sheet texts that are in Figma (C05, C21,
-  // C22). The other variants are old prototype text and are not used.
+  /// The review of the work has arrived: 3 pieces then say "almost there".
+  final bool feedbackShown;
+
+  // Which line shows follows the pieces and the steps (Figma C03, C05, C19, C21,
+  // C22, C24, C28, S-07, S-08; copy sheet, revised column).
   String _caption(BuildContext context) {
     final l = context.l10n;
+    final makeDone = stepState.done.contains(ActivityStep.make);
+    final quizDone = stepState.done.contains(ActivityStep.quiz);
     return switch (pieces) {
       <= 0 => l.classPanelPieces0,
-      1 => l.classPanelPieces1,
-      2 => l.classPanelPieces2,
-      3 => l.classPanelPieces3,
-      _ => l.classPictureFullBody,
+      1 =>
+        stepState.skipped.contains(ActivityStep.make)
+            ? l.classPanelOneQuiz
+            : l.classPanelPieces1,
+      2 => quizDone && !makeDone ? l.classPanelTwoSend : l.classPanelPieces2,
+      3 => feedbackShown ? l.classPanelPieces3 : l.classPanelJustOne,
+      _ => l.classPanelComplete,
     };
   }
 
   // Figma v2 (2065:1528): with two lines, line 1 is the progress (medium) and
   // line 2 the next action.
   Widget _captionText(BuildContext context) {
+    // All 4 pieces: the whole text is green, one weight (Figma C28, 1984:29749).
+    final complete = pieces >= 4;
     final style = GoogleFonts.inter(
       fontSize: 14,
       height: 20 / 14,
-      color: AppTheme.subheadingColor,
+      color: complete ? const Color(0xFF1F7A49) : AppTheme.subheadingColor,
     );
     final lines = _caption(context).split('\n');
-    if (lines.length == 1) return Text(lines.first, style: style);
+    if (lines.length == 1 || complete) {
+      return Text(_caption(context), style: style);
+    }
     return Text.rich(
       TextSpan(
         style: style,

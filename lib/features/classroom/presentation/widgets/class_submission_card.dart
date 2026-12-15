@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'confetti_burst.dart';
 import '../../../../shared/widgets/app_header.dart' show ActivityPointsCoin;
+import '../../../../core/theme/app_breakpoints.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../../../l10n/l10n.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -296,8 +297,9 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
     if (mounted && _pickedMedia != null && !identical(_pickedMedia, before)) {
       await showDialog<void>(
         context: context,
-        builder: (dialog) => Dialog.fullscreen(
-          child: SubmissionConfirmDialog(
+        builder: (dialog) => _confirmFrame(
+          SubmissionConfirmDialog(
+            wide: AppBreakpoints.isWide(dialog),
             title: widget.controller.unitName,
             onClose: () => Navigator.pop(dialog),
             bytes: _pickedMediaBytes,
@@ -316,6 +318,23 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
     }
   }
 
+  /// Desktop (Figma S-03): a centred 720 dialog over a scrim. Phone: full screen.
+  Widget _confirmFrame(Widget child) => Builder(
+    builder: (context) => AppBreakpoints.isWide(context)
+        ? Dialog(
+            backgroundColor: Colors.white,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 720),
+              child: child,
+            ),
+          )
+        : Dialog.fullscreen(child: child),
+  );
+
   @override
   Widget build(BuildContext context) {
     final guidedText = widget.message.data['guidedText'] as String?;
@@ -328,7 +347,9 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
     final isAwaiting = widget.controller.isAwaitingInput;
     final canInteract = isAwaiting && !_submitted;
 
+    final wide = AppBreakpoints.isWide(context);
     final shell = ClassCardShell(
+      wide: wide,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -337,7 +358,14 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              _SubmissionChip(label: _kindLabel(kind)),
+              // Figma S-01: "TODAY'S ACTIVITY" first, then the kind.
+              if (wide && _isMediaKind(kind))
+                _SubmissionChip(
+                  label: context.l10n.classTodaysActivity,
+                  wide: true,
+                  foregroundColor: const Color(0xFF3E3EA8),
+                ),
+              _SubmissionChip(label: _kindLabel(kind), wide: wide),
               // The design (M-S-01) has only the kind chip. "Step 1/1" says
               // nothing, so it shows only when there are several steps.
               if (stepNumber != null && stepTotal != null && stepTotal > 1)
@@ -346,8 +374,9 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
                 ),
             ],
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: wide ? 16 : 12),
           _ExamplePreview(
+            wide: wide,
             hasMedia: _pickedMedia != null,
             isVideo: _isVideoPick,
             mediaBytes: _pickedMediaBytes,
@@ -358,10 +387,13 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
                   )
                 : _showSubmissionHelpDialog,
           ),
-          const SizedBox(height: 14),
-          Text(
-            guidedText?.isNotEmpty == true ? guidedText! : unguidedText,
-            style: AppText.heading(),
+          SizedBox(height: wide ? 16 : 14),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: wide ? 12 : 0),
+            child: Text(
+              guidedText?.isNotEmpty == true ? guidedText! : unguidedText,
+              style: AppText.heading(),
+            ),
           ),
           if (unguidedText.isNotEmpty && guidedText?.isNotEmpty == true) ...[
             const SizedBox(height: 6),
@@ -391,7 +423,10 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
           if (_isMediaKind(kind)) ...[
             // Design M-S-01 and M-S-04: the real work of the others is in the
             // Gallery (R-85).
-            const ClassFriendsMade(),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: wide ? 12 : 0),
+              child: ClassFriendsMade(wide: wide),
+            ),
             const SizedBox(height: 12),
           ],
           if (_showFriendExamples(kind)) ...[
@@ -444,7 +479,11 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
     // Figma: the box and the button are their own items under the task card.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [shell, _buildInputForKind(kind, canInteract)],
+      children: [
+        shell,
+        if (wide) const SizedBox(height: 16),
+        _buildInputForKind(kind, canInteract),
+      ],
     );
   }
 
@@ -576,6 +615,7 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
     required VoidCallback onSubmit,
     bool forceVideo = false,
   }) {
+    final wide = AppBreakpoints.isWide(context);
     final hasMedia = _pickedMedia != null;
     void openPicker() =>
         _chooseFile(allowVideo: allowVideo, forceVideo: forceVideo);
@@ -625,14 +665,29 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
           const SizedBox(height: 12),
           DashedUploadBox(
             error: _wrongFile,
+            wide: wide,
             child: Column(
               children: [
                 if (_wrongFile)
-                  const Icon(
-                    Icons.warning_amber_rounded,
-                    size: 40,
-                    color: AppTheme.dangerText,
-                  )
+                  wide
+                      ? Container(
+                          width: 56,
+                          height: 56,
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.warning_amber_rounded,
+                            size: 28,
+                            color: Color(0xFFD64B4B),
+                          ),
+                        )
+                      : const Icon(
+                          Icons.warning_amber_rounded,
+                          size: 40,
+                          color: AppTheme.dangerText,
+                        )
                 else
                   const UploadBadge(),
                 const SizedBox(height: 12),
@@ -642,25 +697,62 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
                         ? context.l10n.classNotAVideo
                         : context.l10n.classNotAPhoto,
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.inter(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: AppTheme.dangerText,
-                    ),
+                    style: wide
+                        ? AppText.body(color: const Color(0xFFA33636))
+                        : GoogleFonts.inter(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: AppTheme.dangerText,
+                          ),
                   ),
                   const SizedBox(height: 10),
                 ],
-                AppPrimaryButton(
-                  label: _submitted
-                      ? context.l10n.classSent
-                      : hasMedia
-                      ? context.l10n.classShareSubmission
-                      : context.l10n.classAddMyWork,
-                  loading: _isPicking,
-                  onPressed: !canInteract || _isPicking
-                      ? null
-                      : (hasMedia ? onSubmit : openPicker),
-                ),
+                // shortcut: no "Drag your work here" and "or" (Figma S-01) until
+                // drag and drop exists; add them with it.
+                // Figma S-01: the button fits its label (about 200 wide).
+                wide
+                    ? UnconstrainedBox(
+                        child: AppPrimaryButton(
+                          label: _submitted
+                              ? context.l10n.classSent
+                              : hasMedia
+                              ? context.l10n.classShareSubmission
+                              : context.l10n.classAddMyWork,
+                          loading: _isPicking,
+                          desktop: wide,
+                          labelStyle: wide
+                              ? GoogleFonts.inter(
+                                  fontSize: 18,
+                                  height: 24 / 18,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.white,
+                                )
+                              : null,
+                          onPressed: !canInteract || _isPicking
+                              ? null
+                              : (hasMedia ? onSubmit : openPicker),
+                        ),
+                      )
+                    : AppPrimaryButton(
+                        label: _submitted
+                            ? context.l10n.classSent
+                            : hasMedia
+                            ? context.l10n.classShareSubmission
+                            : context.l10n.classAddMyWork,
+                        loading: _isPicking,
+                        desktop: wide,
+                        labelStyle: wide
+                            ? GoogleFonts.inter(
+                                fontSize: 18,
+                                height: 24 / 18,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white,
+                              )
+                            : null,
+                        onPressed: !canInteract || _isPicking
+                            ? null
+                            : (hasMedia ? onSubmit : openPicker),
+                      ),
                 const SizedBox(height: 8),
                 Text(
                   forceVideo
@@ -674,16 +766,41 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
             ),
           ),
           // Design M-S-05: "Need help?" is outside the box, like "I'll do it later".
+          // Desktop (Figma S-05): the two buttons sit side by side, 12 apart.
           const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: AppTonalButton(
-              label: context.l10n.classNeedHelp,
-              onPressed: () => openAskTapFor(context, widget.controller),
+          if (wide)
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                AppTonalButton(
+                  label: context.l10n.classNeedHelp,
+                  onPressed: () => openAskTapFor(context, widget.controller),
+                  height: 48,
+                  desktop: true,
+                ),
+                if (_revealed >= 3 && canInteract && !_isPicking)
+                  AppTonalButton(
+                    label: context.l10n.classDoLater,
+                    trailing: Icons.arrow_forward_rounded,
+                    desktop: true,
+                    onPressed: () {
+                      widget.controller.postponeSubmission();
+                      _markSubmitted();
+                    },
+                  ),
+              ],
+            )
+          else
+            SizedBox(
+              width: double.infinity,
+              child: AppTonalButton(
+                label: context.l10n.classNeedHelp,
+                onPressed: () => openAskTapFor(context, widget.controller),
+              ),
             ),
-          ),
         ],
-        if (_revealed >= 3) ...[
+        if (_revealed >= 3 && !wide) ...[
           const SizedBox(height: 8),
           if (canInteract && !_isPicking)
             ClassDoLaterButton(
@@ -862,21 +979,32 @@ class _SubmissionChip extends StatelessWidget {
   const _SubmissionChip({
     required this.label,
     this.foregroundColor = AppTheme.textColor,
+    this.wide = false,
   });
 
   final String label;
   final Color foregroundColor;
 
+  /// Figma S-01: 14/20 w500 capitals, padding 16/12.
+  final bool wide;
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: wide ? 10 : 10),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: AppTheme.dividerColor),
       ),
-      child: Text(label, style: AppText.label(color: foregroundColor)),
+      child: Text(
+        wide ? label.toUpperCase() : label,
+        style: wide
+            ? AppText.caption(
+                color: foregroundColor,
+              ).copyWith(fontWeight: FontWeight.w500)
+            : AppText.label(color: foregroundColor),
+      ),
     );
   }
 }
@@ -887,8 +1015,12 @@ class _ExamplePreview extends StatelessWidget {
     required this.isVideo,
     required this.mediaBytes,
     required this.onTap,
+    this.wide = false,
   });
 
+  /// Figma S-01: a 267 high card, grey, 12 padding, radius 20, a white 12 radius
+  /// picture inside.
+  final bool wide;
   final bool hasMedia;
   final bool isVideo;
   final Uint8List? mediaBytes;
@@ -896,19 +1028,36 @@ class _ExamplePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final inner = _picture();
+    if (!wide) return inner;
+    return Container(
+      key: const ValueKey('example-card'),
+      width: double.infinity,
+      height: 267,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEEEEF1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppTheme.borderColor),
+      ),
+      child: inner,
+    );
+  }
+
+  Widget _picture() {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(wide ? 12 : 14),
       child: Container(
         width: double.infinity,
-        height: 190,
+        height: wide ? double.infinity : 190,
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppTheme.borderColor),
+          borderRadius: BorderRadius.circular(wide ? 12 : 14),
+          border: wide ? null : Border.all(color: AppTheme.borderColor),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(13),
+          borderRadius: BorderRadius.circular(wide ? 12 : 13),
           child: hasMedia
               ? (isVideo
                     ? const Center(
@@ -1051,43 +1200,48 @@ class ClassSubmissionRewardCard extends StatelessWidget {
 
     // Figma "KEEP Celebration" (M-C19): full width, confetti over the picture,
     // the picture 157 high, a Title, the points chip and a message.
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
+    // Desktop (Figma C19): 480 wide, padding 24, radius 24, gap 12, the mascot
+    // 220 high, a 28/36 bold title, an 18/27 message, left in the column.
+    final wide = AppBreakpoints.isWide(context);
+    final pad = wide ? 24.0 : 18.0;
+    final gap = wide ? 12.0 : 8.0;
+    final card = Container(
+      key: const ValueKey('reward-card'),
+      width: wide ? 480 : double.infinity,
+      padding: EdgeInsets.all(pad),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(wide ? 24 : 20),
         border: Border.all(color: AppTheme.borderColor),
       ),
       child: Stack(
         children: [
-          const Positioned(
-            left: -18,
-            right: -18,
-            top: -18,
-            height: 143,
-            child: ConfettiBurst(),
+          Positioned(
+            left: -pad,
+            right: -pad,
+            top: -pad,
+            height: wide ? 200 : 143,
+            child: const ConfettiBurst(),
           ),
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Image.asset(
                 'assets/class-screen/Skill Passport 1.png',
-                height: 157,
+                height: wide ? 220 : 157,
                 fit: BoxFit.contain,
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: gap),
               Text(
                 context.l10n.classCongratsName(name),
                 textAlign: TextAlign.center,
                 style: AppText.title(),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: gap),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
+                padding: wide
+                    ? const EdgeInsets.fromLTRB(10, 8, 16, 8)
+                    : const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: const Color(0xFFFCEFD6), // Figma bg-warn-soft
                   borderRadius: BorderRadius.circular(999),
@@ -1095,7 +1249,7 @@ class ClassSubmissionRewardCard extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const ActivityPointsCoin(size: 18),
+                    ActivityPointsCoin(size: wide ? 24 : 18),
                     const SizedBox(width: 6),
                     Text(
                       context.l10n.classPointsPill(points),
@@ -1104,7 +1258,7 @@ class ClassSubmissionRewardCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: gap),
               Text(
                 context.l10n.classGreatJob,
                 textAlign: TextAlign.center,
@@ -1115,6 +1269,7 @@ class ClassSubmissionRewardCard extends StatelessWidget {
         ],
       ),
     );
+    return wide ? Align(alignment: Alignment.centerLeft, child: card) : card;
   }
 }
 

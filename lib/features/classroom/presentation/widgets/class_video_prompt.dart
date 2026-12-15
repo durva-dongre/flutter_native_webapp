@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:google_fonts/google_fonts.dart';
+
+import '../../../../core/theme/app_breakpoints.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/text/emoji_text.dart';
@@ -16,10 +19,12 @@ class ClassVideoPrompt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Desktop (Figma C03, 2189:11658): 440 wide, text 18 / 27.
+    final wide = AppBreakpoints.isWide(context);
     return Align(
       alignment: Alignment.centerLeft,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 300),
+        constraints: BoxConstraints(maxWidth: wide ? 440 : 300),
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -27,7 +32,16 @@ class ClassVideoPrompt extends StatelessWidget {
             color: AppTheme.classroomMessageSurface,
             borderRadius: BorderRadius.circular(20),
           ),
-          child: EmojiText(text, style: AppText.bodyLarge()),
+          child: EmojiText(
+            text,
+            style: wide
+                ? GoogleFonts.inter(
+                    fontSize: 18,
+                    height: 27 / 18,
+                    color: AppTheme.textColor,
+                  )
+                : AppText.bodyLarge(),
+          ),
         ),
       ),
     );

@@ -247,6 +247,9 @@ class ClassChatController extends ChangeNotifier {
 
   double get revealProgress => pieceFraction(unlockedPictureCount);
 
+  /// The review of the work has arrived (valid or not).
+  bool get feedbackShown => _feedback != null;
+
   /// The step bar under the header (design M-C03): which steps are done and
   /// which one is the current one.
   ActivityStepBarState get stepBar => activityStepBar(

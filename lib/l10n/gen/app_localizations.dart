@@ -1103,8 +1103,32 @@ abstract class AppLocalizations {
   /// No description provided for @classPanelPieces3.
   ///
   /// In en, this message translates to:
-  /// **'Just 1 piece left!\nSee your results to unlock it.'**
+  /// **'3 of 4 pieces uncovered. Almost there!'**
   String get classPanelPieces3;
+
+  /// No description provided for @classPanelOneQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'1 piece unlocked! 🎉\nComplete the quiz to unlock piece 2'**
+  String get classPanelOneQuiz;
+
+  /// No description provided for @classPanelTwoSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Halfway there! 2 pieces open\nAdd your work to open piece 3.'**
+  String get classPanelTwoSend;
+
+  /// No description provided for @classPanelJustOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Just 1 piece left!\nSee your results to unlock it.'**
+  String get classPanelJustOne;
+
+  /// No description provided for @classPanelComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Congratulations!!! 🥳\nYou completed the puzzle!\nYou did a great job, champion! I am so proud of you 👏'**
+  String get classPanelComplete;
 
   /// No description provided for @classQuizQuestion.
   ///

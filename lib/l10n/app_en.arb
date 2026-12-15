@@ -273,7 +273,11 @@
   "classPanelPieces0": "Finish each step to collect all the puzzle pieces!",
   "classPanelPieces1": "1 piece open! 🎉\nSend your work to open piece 2",
   "classPanelPieces2": "2 of 4 pieces collected — halfway!",
-  "classPanelPieces3": "Just 1 piece left!\nSee your results to unlock it.",
+  "classPanelPieces3": "3 of 4 pieces uncovered. Almost there!",
+  "classPanelOneQuiz": "1 piece unlocked! 🎉\nComplete the quiz to unlock piece 2",
+  "classPanelTwoSend": "Halfway there! 2 pieces open\nAdd your work to open piece 3.",
+  "classPanelJustOne": "Just 1 piece left!\nSee your results to unlock it.",
+  "classPanelComplete": "Congratulations!!! 🥳\nYou completed the puzzle!\nYou did a great job, champion! I am so proud of you 👏",
   "@classPictureSemantics": {
     "placeholders": {
       "n": {
