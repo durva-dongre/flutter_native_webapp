@@ -131,9 +131,11 @@ class LearnerStateRepository {
     _workerActivityKnown = false;
     _workerCompleted = null;
     _workerLastSubmission = null;
+    lastWorkPoints = null;
     try {
       final sync = await progress.sync(lastUpdated: 0);
       _workerLastSubmission = sync.changed ? sync.lastSubmission : null;
+      lastWorkPoints = _workerLastSubmission?.pointsAwarded;
       _workerUnitId = sync.currentLearningUnit;
       // `changed: false` carries no data: nothing is known then.
       _workerActivityKnown = sync.changed;
@@ -175,6 +177,10 @@ class LearnerStateRepository {
     await _localCache.delete(CacheKeys.homeCelebration(learnerId));
     await _seed(learnerId);
   }
+
+  /// The points the newest work earned, from the latest `sync` (null if unknown).
+  /// The Results chat shows it as "Activity Points".
+  int? lastWorkPoints;
 
   /// The unit the Worker named in the latest successful `sync`. It is used once,
   /// by [alignToWorkerUnit].

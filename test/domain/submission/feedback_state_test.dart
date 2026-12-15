@@ -221,4 +221,22 @@ void main() {
       }
     });
   });
+
+  test('last_submission of /sync carries the points the work earned', () {
+    final row = SubmissionInfo.fromJson({
+      'submission_id': 'x',
+      'status': 'Completed',
+      'result_status': 'Success - Original',
+      'points': 0,
+      'points_awarded': 10,
+    });
+    expect(row.pointsAwarded, 10);
+    expect(
+      SubmissionInfo.fromJson({
+        'submission_id': 'y',
+        'status': 'x',
+      }).pointsAwarded,
+      isNull,
+    );
+  });
 }

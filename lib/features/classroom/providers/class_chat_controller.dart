@@ -256,13 +256,18 @@ class ClassChatController extends ChangeNotifier {
     videoDone: _videoWatchedThisUnit && _videoProgressSaved,
     workSent: _submissionAcceptedThisUnit,
     quizDone: _quizProgressSaved,
-    resultsDone: _resultsDone,
+    resultsDone: _resultsDone || _pointsRevealed,
     makePostponed: _submissionPostponed,
     makeRequired: !_submissionNotRequired,
     rewardOpen: _videoRewardOpen,
   );
 
   bool _videoRewardOpen = false;
+
+  /// "Yes Yes Yes" was tapped: the Results step is ticked (Figma C27) while the
+  /// Continue is still to come. Only the step bar uses it; the unit closes in
+  /// [_finishResults].
+  bool _pointsRevealed = false;
 
   bool get _submissionNotRequired =>
       _currentAssignment == null || _currentAssignment!.steps.isEmpty;
@@ -791,9 +796,15 @@ class ClassChatController extends ChangeNotifier {
     if (_disposed) return;
     if (fresh != null) _learnerState = fresh;
     final total = _learnerState.xp ?? before;
-    final earned = total > before ? total - before : 0;
+    // The Worker's `points_awarded` for the work wins: Home may already have taken
+    // the points, so the total may not rise here.
+    final awarded = _learnerStateRepository.lastWorkPoints ?? 0;
+    final earned = awarded > 0
+        ? awarded
+        : (total > before ? total - before : 0);
     _accumulatedSubmissionPoints += earned;
 
+    _pointsRevealed = true;
     _messages.removeWhere((m) => m.stepId == 'RESULTS-ASK');
     _push(
       ClassChatMessage(

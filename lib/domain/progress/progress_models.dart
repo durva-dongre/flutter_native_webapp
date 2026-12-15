@@ -55,6 +55,7 @@ class SubmissionInfo {
     this.attemptsRemaining,
     this.updatedAt,
     this.createdAt,
+    this.pointsAwarded,
   });
 
   final String id;
@@ -71,6 +72,9 @@ class SubmissionInfo {
 
   /// When the work was sent.
   final DateTime? createdAt;
+
+  /// The points this work earned (`points_awarded`; only `/sync` sends it).
+  final int? pointsAwarded;
 
   String get _status => status.toLowerCase();
 
@@ -109,6 +113,7 @@ class SubmissionInfo {
     attemptsRemaining: _int(json['attempts_remaining']),
     updatedAt: _int(json['updated_at']),
     createdAt: DateTime.tryParse((json['created_at'] as String?) ?? ''),
+    pointsAwarded: _int(json['points_awarded']),
   );
 }
 
