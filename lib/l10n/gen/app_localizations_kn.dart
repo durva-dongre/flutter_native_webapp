@@ -1009,7 +1009,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get meYouAreHere => 'You are here';
 
   @override
-  String get meJourneyStart => '🚩 Start';
+  String get meJourneyStart => '🚩 Start of this year';
 
   @override
   String get meUpNext => 'Up next';

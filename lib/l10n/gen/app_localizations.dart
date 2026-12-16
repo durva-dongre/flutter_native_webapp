@@ -1793,7 +1793,7 @@ abstract class AppLocalizations {
   /// No description provided for @meJourneyStart.
   ///
   /// In en, this message translates to:
-  /// **'🚩 Start'**
+  /// **'🚩 Start of this year'**
   String get meJourneyStart;
 
   /// No description provided for @meUpNext.
