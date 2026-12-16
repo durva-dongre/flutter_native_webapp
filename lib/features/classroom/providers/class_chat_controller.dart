@@ -814,10 +814,8 @@ class ClassChatController extends ChangeNotifier {
       text: '',
       buttonLabel: l.buttonContinue,
       action: 'results_done',
-      extra: {
-        'points': earned > 0 ? earned : total,
-        'pointsLabel': earned > 0 ? l.classActivityPoints : l.classYourPoints,
-      },
+      // Product team (16 Dec): the card shows all points so far, as on Profile.
+      extra: {'points': total, 'pointsLabel': l.classActivityPoints},
     );
     _celebrate(); // the activity is done (it also notifies)
   }
