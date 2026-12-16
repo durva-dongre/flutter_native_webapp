@@ -93,7 +93,7 @@ void main() {
         onOpen: () {},
       ),
     );
-    expect(find.text('See feedback'), findsOneWidget);
+    expect(find.text('Read Now'), findsOneWidget);
   });
 
   // Tester (9 Dec, hime.png): the waiting card had no points pill either.

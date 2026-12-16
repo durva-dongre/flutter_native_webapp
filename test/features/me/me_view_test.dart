@@ -130,7 +130,7 @@ void main() {
       expect(find.text('Glowing LED Card'), findsOneWidget);
       expect(find.text('Feedback given'), findsOneWidget);
       expect(find.text('Paper Circuit'), findsOneWidget);
-      expect(find.text('Feedback pending'), findsOneWidget);
+      expect(find.text('Waiting for TAP Buddy’s reply'), findsOneWidget);
       // The next ones are locked: no names yet (design M-ME-01).
       expect(find.text('Robot Hand'), findsNothing);
       expect(find.text('Project 3'), findsOneWidget);

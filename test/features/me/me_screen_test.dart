@@ -9,6 +9,7 @@ import 'package:tapapp/domain/auth/redeemed_student.dart';
 import 'package:tapapp/domain/learning_progress/activity_models.dart';
 import 'package:tapapp/domain/learning_progress/classroom_progress_stage.dart';
 import 'package:tapapp/domain/learning_progress/home_dashboard_provider.dart';
+import 'package:tapapp/domain/learning_progress/resend_on_open.dart';
 import 'package:tapapp/domain/me/level.dart';
 import 'package:tapapp/domain/me/my_projects.dart';
 import 'package:tapapp/domain/submission/feedback_state.dart';
@@ -128,6 +129,37 @@ void main() {
 
     expect(repo.switched, ['S2']);
     expect(find.text('HOME PAGE'), findsOneWidget);
+  });
+
+  // Product team (16 Dec): "Send again" in the wrong-submission sheet goes to the
+  // "Add your work" page (the activity), not to Home. The classroom reads a flag
+  // to start that step at once.
+  testWidgets('Send again in the sheet goes to the activity, not Home', (
+    tester,
+  ) async {
+    await _pumpMe(
+      tester,
+      stage: ClassroomProgressStage.awaitingFeedback,
+      feedback: FeedbackStage.notValid,
+      projects: const [
+        MyProject(
+          unitName: 'Art from Waste',
+          assignmentId: 'AS-1',
+          stage: FeedbackStage.notValid,
+        ),
+      ],
+    );
+    await tester.tap(find.text('Art from Waste'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Send again'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ACTIVITY PAGE'), findsOneWidget);
+    expect(find.text('HOME PAGE'), findsNothing);
+    final container = ProviderScope.containerOf(
+      tester.element(find.text('ACTIVITY PAGE')),
+    );
+    expect(container.read(resendOnOpenProvider), isTrue);
   });
 
   // Figma M-ME-01: the Me page is white and the cards have an outline (product

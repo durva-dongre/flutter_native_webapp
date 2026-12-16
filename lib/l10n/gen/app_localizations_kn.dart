@@ -138,14 +138,14 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get homeFeedbackReadyText =>
-      'Your feedback is ready! Tap to see what I think.';
+      'Hi champ, I saw your work! Click below to read what I think';
 
   @override
   String get homeFeedbackWaitingText =>
-      'I\'m looking at your work. Please wait, and come back later to see my feedback.\n\nPoints will be provided after feedback.';
+      'I am looking at your work. Please wait, and come back later to read my thoughts.\n\nRemember: You will only get points if you share correct work.';
 
   @override
-  String get homeSeeFeedback => 'See feedback';
+  String get homeSeeFeedback => 'Read Now';
 
   @override
   String get homeCheckAgain => 'Check again';
@@ -194,7 +194,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get projectNotStarted => 'Not started';
 
   @override
-  String get projectFeedbackPending => 'Feedback pending';
+  String get projectFeedbackPending => 'Waiting for TAP Buddy’s reply';
 
   @override
   String get projectFeedbackGiven => 'Feedback given';
@@ -1044,13 +1044,14 @@ class AppLocalizationsKn extends AppLocalizations {
   String get meReshareSubmission => 'Reshare Submission';
 
   @override
-  String get meProjectsHint => 'Tap a project to see your work and feedback 👆';
+  String get meProjectsHint =>
+      'Tap a project to see your work and TAP Buddy’s reply 👆';
 
   @override
   String get meYouAreHere => 'You are here';
 
   @override
-  String get meJourneyStart => '🚩 Start';
+  String get meJourneyStart => '🚩 Start of this year';
 
   @override
   String get meUpNext => 'Up next';
@@ -1117,7 +1118,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String settingsAccountBody(String name) {
-    return 'Hi $name! Want to take a break or delete your account forever? You can do that here.';
+    return 'Hi $name! Want to take a break or delete your account forever? Ask a grown-up first, then do it here.';
   }
 
   @override
@@ -1149,7 +1150,7 @@ class AppLocalizationsKn extends AppLocalizations {
       'Your journey starts here! Finish a project to unlock the next one 🚀';
 
   @override
-  String get mePointsAfterFeedback => 'Points after feedback';
+  String get mePointsAfterFeedback => 'Points after TAP Buddy’s reply';
 
   @override
   String meProjectPoints(int n) {

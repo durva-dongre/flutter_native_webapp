@@ -50,6 +50,7 @@ class ClassChatController extends ChangeNotifier {
     FeedbackStage? initialFeedback,
     VoidCallback? onProgressSaved,
     this.rules = const PointRules(),
+    this.startWithSendAgain = false,
     this.stepPause = const Duration(milliseconds: 800),
     this.typingPause = const Duration(seconds: 3),
   }) : _flow = flow,
@@ -79,6 +80,11 @@ class ClassChatController extends ChangeNotifier {
 
   /// The points the Worker gives for each step (`/app/config`).
   final PointRules rules;
+
+  /// Opened from "Send again" in the project sheet (Me): a wrong submission goes
+  /// straight to the "Add your work" step, not to the wrong-submission chat.
+  final bool startWithSendAgain;
+  bool _sentAgainOnOpen = false;
   final String courseDisplay;
   final int unitIndex;
 
@@ -109,6 +115,7 @@ class ClassChatController extends ChangeNotifier {
 
   /// "Send again" is running: the next send replaces a not-valid one (R-76).
   bool _resending = false;
+  bool _autoPickResend = true;
   final VoidCallback? _onProgressSaved;
 
   LearnerStateModel _learnerState;
@@ -554,7 +561,7 @@ class ClassChatController extends ChangeNotifier {
           'stepTotal': 1,
           // "Send again" came from an "Add my work" tap: open the picker at
           // once, so the student does not see a second "Add my work" box.
-          'autoPick': _resending,
+          'autoPick': _resending && _autoPickResend,
         },
       ),
     );
@@ -846,6 +853,13 @@ class ClassChatController extends ChangeNotifier {
   /// The work is not valid. The student is told why (the Worker's feedback) and
   /// can send again, as often as needed: there is no limit on attempts.
   void _showNotValid() {
+    // From the project sheet the student already tapped "Send again": show the
+    // work step, not the explanation again. Only the first time.
+    if (startWithSendAgain && !_sentAgainOnOpen) {
+      _sentAgainOnOpen = true;
+      _sendAgain(autoPick: false);
+      return;
+    }
     _dropStatus();
     // Design M-C25A: the "Wrong submission!" picture, the Worker's reason when
     // it sent one, TAP Buddy's message, then the upload box.
@@ -879,11 +893,15 @@ class ClassChatController extends ChangeNotifier {
   }
 
   /// "Send again": a new upload, with a new slot and a new key.
-  void _sendAgain() {
+  ///
+  /// [autoPick]: open the picker at once (the tap was on "Add my work"). From the
+  /// project sheet it stays closed, so the student sees the page first.
+  void _sendAgain({bool autoPick = true}) {
     final assignmentId = _currentAssignment?.assignmentId ?? '';
     if (assignmentId.isEmpty || _resending) return; // a second tap
     _workSubmitter.startNewAttempt(assignmentId);
     _resending = true;
+    _autoPickResend = autoPick;
     _runStep('AF-006');
   }
 

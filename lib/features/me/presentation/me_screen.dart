@@ -12,6 +12,7 @@ import '../../../domain/learning_progress/activity_cta.dart';
 import '../../../domain/learning_progress/activity_models.dart';
 import '../../../domain/learning_progress/home_dashboard_provider.dart';
 import '../../../domain/me/me_provider.dart';
+import '../../../domain/learning_progress/resend_on_open.dart';
 import '../../../domain/me/my_projects.dart';
 import '../../../domain/profile/profile_provider.dart';
 import '../../../domain/progress/app_config_provider.dart';
@@ -65,12 +66,20 @@ class MeScreen extends ConsumerWidget {
   }
 
   /// One sheet with everything about a project (design M-ME-01, product team
-  /// 8 Dec): no second page. "Send again" starts from the activity card on Home.
+  /// 8 Dec): no second page. "Send again" opens the activity at "Add your work".
   Future<void> _showProject(
     BuildContext context,
+    WidgetRef ref,
     MyProject project,
     PointRules rules,
   ) {
+    // The "Add your work" step of the activity (product team, 16 Dec). The
+    // classroom reads this flag once, when it opens.
+    void sendAgain() {
+      ref.read(resendOnOpenProvider.notifier).state = true;
+      context.go(AppRoutes.classroom);
+    }
+
     if (AppBreakpoints.isWide(context)) {
       // Desktop (Figma ME-01 overlays): a centred 720 card on a dark scrim.
       return showDialog<void>(
@@ -87,7 +96,7 @@ class MeScreen extends ConsumerWidget {
             onClose: () => Navigator.of(dialog).pop(),
             onSendAgain: () {
               Navigator.of(dialog).pop();
-              context.go(AppRoutes.home);
+              sendAgain();
             },
           ),
         ),
@@ -107,7 +116,7 @@ class MeScreen extends ConsumerWidget {
         onClose: () => Navigator.of(sheet).pop(),
         onSendAgain: () {
           Navigator.of(sheet).pop();
-          context.go(AppRoutes.home);
+          sendAgain();
         },
       ),
     );
@@ -183,6 +192,7 @@ class MeScreen extends ConsumerWidget {
                     ),
                     onOpenProject: (p) => _showProject(
                       context,
+                      ref,
                       p,
                       ref.read(appConfigProvider).valueOrNull?.rules ??
                           const PointRules(),

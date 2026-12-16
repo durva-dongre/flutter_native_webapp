@@ -176,6 +176,9 @@ class ChatHarness {
     /// The student comes back after the work was sent: it waits for feedback.
     bool waiting = false,
     PointRules rules = const PointRules(),
+
+    /// "Send again" came from the project sheet on Me (product team, 16 Dec).
+    bool startWithSendAgain = false,
   }) async {
     final h = ChatHarness();
     FlutterSecureStorage.setMockInitialValues({});
@@ -232,6 +235,7 @@ class ChatHarness {
           ? FeedbackStage.waiting
           : null,
       rules: rules,
+      startWithSendAgain: startWithSendAgain,
       stepPause: const Duration(milliseconds: 50),
       typingPause: const Duration(milliseconds: 50),
     );
