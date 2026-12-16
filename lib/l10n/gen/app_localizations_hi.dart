@@ -138,14 +138,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get homeFeedbackReadyText =>
-      'Hi champ, I saw your work! Click below to read what I think';
+      'नमस्ते चैंपियन, मैंने आपका काम देख लिया! मेरी राय पढ़ने के लिए नीचे क्लिक कीजिए 👇';
 
   @override
   String get homeFeedbackWaitingText =>
-      'I am looking at your work. Please wait, and come back later to read my thoughts. You will only get points if you share correct work.';
+      'मैं आपका काम देख रही हूँ। कृपया थोड़ा इंतज़ार कीजिए और कुछ देर बाद वापस आकर मेरी राय पढ़िए।\n\nयाद रखें: पॉइंट्स सिर्फ़ सही काम भेजने पर ही मिलेंगे।';
 
   @override
-  String get homeSeeFeedback => 'Read Now';
+  String get homeSeeFeedback => 'अभी पढ़ें';
 
   @override
   String get homeCheckAgain => 'Check again';
@@ -157,7 +157,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeSendProject => 'अपना काम भेजो';
 
   @override
-  String get meSubtitle => 'यह रहा इस साल का तुम्हारा प्रोग्रेस';
+  String get meSubtitle => 'देखो, इस साल तुमने कितना सीखा';
 
   @override
   String meClass(String grade) {
@@ -193,10 +193,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get projectNotStarted => 'Not started';
 
   @override
-  String get projectFeedbackPending => 'फ़ीडबैक बाकी है';
+  String get projectFeedbackPending => 'TAP Buddy की राय बाकी है';
 
   @override
-  String get projectFeedbackGiven => 'फ़ीडबैक मिल गया';
+  String get projectFeedbackGiven => 'TAP Buddy ने अपनी राय साझा कर दी';
 
   @override
   String get projectWrongFormat => 'फ़ोटो या वीडियो नहीं है';
@@ -1002,13 +1002,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get meProjectsHint =>
-      'अपना काम और फ़ीडबैक देखने के लिए किसी प्रोजेक्ट पर टैप करो 👆';
+      'अपना काम और TAP Buddy की राय देखने के लिए किसी प्रोजेक्ट पर टैप करो 👆';
 
   @override
   String get meYouAreHere => 'तुम यहाँ हो';
 
   @override
-  String get meJourneyStart => 'शुरू करो';
+  String get meJourneyStart => '🚩 इस साल की शुरुआत';
 
   @override
   String get meUpNext => 'अब आगे';
@@ -1075,7 +1075,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String settingsAccountBody(String name) {
-    return 'Hi $name! Want to take a break or delete your account forever? You can do that here.';
+    return 'हेलो $name! कुछ समय के लिए ब्रेक लेना है या अपना अकाउंट हमेशा के लिए हटाना है? किसी बड़े से पूछकर ही यहाँ से करो।';
   }
 
   @override
@@ -1103,7 +1103,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'तुम्हारा सफ़र यहाँ से शुरू होता है! अगला प्रोजेक्ट खोलने के लिए एक प्रोजेक्ट पूरा करो 🚀';
 
   @override
-  String get mePointsAfterFeedback => 'फ़ीडबैक के बाद पॉइंट्स';
+  String get mePointsAfterFeedback => 'TAP Buddy की राय के बाद पॉइंट्स';
 
   @override
   String meProjectPoints(int n) {

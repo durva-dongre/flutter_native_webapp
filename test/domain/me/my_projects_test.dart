@@ -79,7 +79,7 @@ void main() {
     ];
     final p = buildProjects(units, rows, now: now);
     expect(p[0].labelOf(_en), 'Feedback given');
-    expect(p[1].labelOf(_en), 'Feedback pending');
+    expect(p[1].labelOf(_en), 'Waiting for TAP Buddy’s reply');
     expect(p[2].labelOf(_en), 'Wrong submission');
     // No attempt limit: a failed second attempt is also "send again".
     expect(p[3].labelOf(_en), 'Wrong submission');
@@ -189,7 +189,7 @@ void main() {
     expect(p.single.unitName, 'Has work');
   });
 
-  test('pending for days is still "Feedback pending"', () {
+  test('pending for days is still "Waiting for TAP Buddy’s reply"', () {
     final old = SubmissionInfo(
       id: 'S',
       assignmentId: 'AS-1',
@@ -199,7 +199,7 @@ void main() {
     );
     expect(
       buildProjects(units, [old], now: now).first.labelOf(_en),
-      'Feedback pending',
+      'Waiting for TAP Buddy’s reply',
     );
   });
 

@@ -50,7 +50,7 @@
   "homeFeedbackReady": "Feedback ready",
   "homePendingFeedback": "Pending: Feedback",
   "homeFeedbackReadyText": "Hi champ, I saw your work! Click below to read what I think",
-  "homeFeedbackWaitingText": "I am looking at your work. Please wait, and come back later to read my thoughts. You will only get points if you share correct work.",
+  "homeFeedbackWaitingText": "I am looking at your work. Please wait, and come back later to read my thoughts.\n\nRemember: You will only get points if you share correct work.",
   "homeSeeFeedback": "Read Now",
   "homeCheckAgain": "Check again",
   "homeToDoSend": "Pending: Submission",
@@ -79,7 +79,7 @@
   "meSettings": "Settings",
   "switchProfileFailed": "Could not switch profile. Please try again.",
   "projectNotStarted": "Not started",
-  "projectFeedbackPending": "Feedback pending",
+  "projectFeedbackPending": "Waiting for TAP Buddy’s reply",
   "projectFeedbackGiven": "Feedback given",
   "projectWrongFormat": "Not a photo or video",
   "projectNotSentDetail": "You have not sent this project yet.",
@@ -687,7 +687,7 @@
   "meStartQuiz": "Start Quiz",
   "meCheckFeedback": "Check Feedback",
   "meReshareSubmission": "Reshare Submission",
-  "meProjectsHint": "Tap a project to see your work and feedback 👆",
+  "meProjectsHint": "Tap a project to see your work and TAP Buddy’s reply 👆",
   "meYouAreHere": "You are here",
   "meJourneyStart": "🚩 Start",
   "meUpNext": "Up next",
@@ -753,7 +753,7 @@
   "@settingsAccount": {
     "description": "Design M-ME-04, Settings. Screen only: nothing is saved yet)"
   },
-  "settingsAccountBody": "Hi {name}! Want to take a break or delete your account forever? You can do that here.",
+  "settingsAccountBody": "Hi {name}! Want to take a break or delete your account forever? Ask a grown-up first, then do it here.",
   "@settingsAccountBody": {
     "description": "Design M-ME-04, Settings. Screen only: nothing is saved yet)",
     "placeholders": {
@@ -798,7 +798,7 @@
   "@meJourneyStarts": {
     "description": "Design M-ME-01 and M-ME-02, Me. The projects left come from the journey; the year from the date"
   },
-  "mePointsAfterFeedback": "Points after feedback",
+  "mePointsAfterFeedback": "Points after TAP Buddy’s reply",
   "@mePointsAfterFeedback": {
     "description": "Design M-ME-01 and M-ME-02, Me. Project sheet and page, while the feedback is pending"
   },
