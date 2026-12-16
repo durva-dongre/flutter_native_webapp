@@ -138,14 +138,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeFeedbackReadyText =>
-      'Your feedback is ready! Tap to see what I think.';
+      'Hi champ, I saw your work! Click below to read what I think';
 
   @override
   String get homeFeedbackWaitingText =>
-      'I\'m looking at your work. Please wait, and come back later to see my feedback.\n\nPoints will be provided after feedback.';
+      'I am looking at your work. Please wait, and come back later to read my thoughts. You will only get points if you share correct work.';
 
   @override
-  String get homeSeeFeedback => 'See feedback';
+  String get homeSeeFeedback => 'Read Now';
 
   @override
   String get homeCheckAgain => 'Check again';
