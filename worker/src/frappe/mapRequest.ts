@@ -1,0 +1,16 @@
+export const FRAPPE_METHODS = {
+  redeemMagicLink: "tap_lms.tap_app.api.auth.redeem_magic_link",
+  selectProfile: "tap_lms.tap_app.api.auth.select_profile",
+  getProfile: "tap_lms.tap_app.api.profile.get_profile",
+  submitVideoWatched: "tap_lms.tap_app.api.progress.submit_video_watched",
+  submitQuiz: "tap_lms.tap_app.api.progress.submit_quiz",
+  progressSync: "tap_lms.tap_app.api.progress.progress_sync",
+  lastSubmission: "tap_lms.tap_app.api.progress.last_submission",
+  checkAttemptCap: "tap_lms.tap_app.api.submission.check_attempt_cap",
+  submitArtwork: "tap_lms.tap_app.api.submission.submit_artwork",
+  listSubmissions: "tap_lms.tap_app.api.submission.list_submissions",
+  getSubmission: "tap_lms.tap_app.api.submission.get_submission",
+  getProfileScope: "tap_lms.tap_app.api.profile.get_profile_scope",
+  enrollEvent: "tap_lms.tap_app.api.events.enroll_event",
+  isEnrolled: "tap_lms.tap_app.api.events.is_enrolled",
+} as const;
