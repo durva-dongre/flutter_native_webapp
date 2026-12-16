@@ -8,6 +8,7 @@ import 'activity_flow_provider.dart';
 import 'class_chat_controller.dart';
 import '../../../domain/learning_progress/class_session_bootstrap_provider.dart';
 import '../../../domain/learning_progress/home_dashboard_provider.dart';
+import '../../../domain/learning_progress/resend_on_open.dart';
 import '../../../domain/profile/student_language_provider.dart';
 import '../../../domain/learner/learner_state_provider.dart';
 import '../../../domain/progress/app_config_provider.dart';
@@ -61,6 +62,8 @@ final classChatControllerProvider = FutureProvider.autoDispose
         rules:
             ref.read(appConfigProvider).valueOrNull?.rules ??
             const PointRules(),
+        // Set by "Send again" in the project sheet on Me. The screen clears it.
+        startWithSendAgain: ref.read(resendOnOpenProvider),
         workSubmitter: WorkSubmitter(
           ref.read(submissionRepositoryProvider),
           studentId: bootstrap.learnerId,
