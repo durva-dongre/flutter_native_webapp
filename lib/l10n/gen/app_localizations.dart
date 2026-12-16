@@ -341,19 +341,19 @@ abstract class AppLocalizations {
   /// No description provided for @homeFeedbackReadyText.
   ///
   /// In en, this message translates to:
-  /// **'Your feedback is ready! Tap to see what I think.'**
+  /// **'Hi champ, I saw your work! Click below to read what I think'**
   String get homeFeedbackReadyText;
 
   /// No description provided for @homeFeedbackWaitingText.
   ///
   /// In en, this message translates to:
-  /// **'I\'m looking at your work. Please wait, and come back later to see my feedback.\n\nPoints will be provided after feedback.'**
+  /// **'I am looking at your work. Please wait, and come back later to read my thoughts. You will only get points if you share correct work.'**
   String get homeFeedbackWaitingText;
 
   /// No description provided for @homeSeeFeedback.
   ///
   /// In en, this message translates to:
-  /// **'See feedback'**
+  /// **'Read Now'**
   String get homeSeeFeedback;
 
   /// No description provided for @homeCheckAgain.

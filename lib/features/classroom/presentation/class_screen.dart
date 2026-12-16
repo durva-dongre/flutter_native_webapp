@@ -16,6 +16,7 @@ import '../providers/class_chat_controller.dart';
 import '../providers/class_chat_provider.dart';
 import '../../../domain/learning_progress/class_session_bootstrap_provider.dart';
 import '../../../domain/learning_progress/home_dashboard_provider.dart';
+import '../../../domain/learning_progress/resend_on_open.dart';
 import '../../../domain/learner/learner_state_provider.dart';
 import '../../../domain/profile/profile_provider.dart';
 import '../../../shared/widgets/app_header.dart';
@@ -153,6 +154,11 @@ class _ClassChatViewState extends ConsumerState<ClassChatView> {
     );
     _lastMessageCount = widget.controller.messages.length;
     _seen.addAll(widget.controller.messages.map((m) => m.id));
+    // "Send again" from the project sheet was used when the controller was made:
+    // clear it, so the next time the classroom opens it is normal.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(resendOnOpenProvider.notifier).state = false;
+    });
   }
 
   @override
