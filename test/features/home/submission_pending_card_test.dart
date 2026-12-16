@@ -56,7 +56,8 @@ void main() {
     expect(
       find.text(
         'I am looking at your work. Please wait, and come back later to read '
-        'my thoughts. You will only get points if you share correct work.',
+        'my thoughts.\n\nRemember: You will only get points if you share '
+        'correct work.',
       ),
       findsOneWidget,
     );

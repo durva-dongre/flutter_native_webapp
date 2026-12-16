@@ -496,7 +496,7 @@
   {
    "key": "signinFilledFromLink",
    "where": "Sign-in and onboarding (R1.1, school lab and class code)",
-   "en": "Filled in from your link",
+   "en": "Added from your link",
    "note": "Figma section \"R1.1 · Sign-in & onboarding · Jan'27\". Later release: the app signs in with the WhatsApp link today. Sample names, schools and numbers are written as {placeholders}."
   },
   {

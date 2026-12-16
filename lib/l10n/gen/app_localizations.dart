@@ -347,7 +347,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeFeedbackWaitingText.
   ///
   /// In en, this message translates to:
-  /// **'I am looking at your work. Please wait, and come back later to read my thoughts. You will only get points if you share correct work.'**
+  /// **'I am looking at your work. Please wait, and come back later to read my thoughts.\n\nRemember: You will only get points if you share correct work.'**
   String get homeFeedbackWaitingText;
 
   /// No description provided for @homeSeeFeedback.
@@ -437,7 +437,7 @@ abstract class AppLocalizations {
   /// No description provided for @projectFeedbackPending.
   ///
   /// In en, this message translates to:
-  /// **'Feedback pending'**
+  /// **'Waiting for TAP Buddy’s reply'**
   String get projectFeedbackPending;
 
   /// No description provided for @projectFeedbackGiven.
@@ -1847,7 +1847,7 @@ abstract class AppLocalizations {
   /// No description provided for @meProjectsHint.
   ///
   /// In en, this message translates to:
-  /// **'Tap a project to see your work and feedback 👆'**
+  /// **'Tap a project to see your work and TAP Buddy’s reply 👆'**
   String get meProjectsHint;
 
   /// No description provided for @meYouAreHere.
@@ -1859,7 +1859,7 @@ abstract class AppLocalizations {
   /// No description provided for @meJourneyStart.
   ///
   /// In en, this message translates to:
-  /// **'🚩 Start'**
+  /// **'🚩 Start of this year'**
   String get meJourneyStart;
 
   /// No description provided for @meUpNext.
@@ -1979,7 +1979,7 @@ abstract class AppLocalizations {
   /// Design M-ME-04, Settings. Screen only: nothing is saved yet)
   ///
   /// In en, this message translates to:
-  /// **'Hi {name}! Want to take a break or delete your account forever? You can do that here.'**
+  /// **'Hi {name}! Want to take a break or delete your account forever? Ask a grown-up first, then do it here.'**
   String settingsAccountBody(String name);
 
   /// Design M-ME-04, Settings. Screen only: nothing is saved yet)
@@ -2033,7 +2033,7 @@ abstract class AppLocalizations {
   /// Design M-ME-01 and M-ME-02, Me. Project sheet and page, while the feedback is pending
   ///
   /// In en, this message translates to:
-  /// **'Points after feedback'**
+  /// **'Points after TAP Buddy’s reply'**
   String get mePointsAfterFeedback;
 
   /// Design M-ME-01 and M-ME-02, Me. Project sheet and page: the points of the project

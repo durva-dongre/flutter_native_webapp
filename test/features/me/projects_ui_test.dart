@@ -75,13 +75,13 @@ void main() {
       expect(find.text('1'), findsWidgets); // the counter: the number ...
       expect(find.text('/ 4 done'), findsOneWidget); // ... and the rest
       expect(
-        find.text('Tap a project to see your work and feedback 👆'),
+        find.text('Tap a project to see your work and TAP Buddy’s reply 👆'),
         findsOneWidget,
       );
       expect(find.text('Paper Circuit'), findsOneWidget); // done
       expect(find.text('Feedback given'), findsOneWidget);
       expect(find.text('Robot Hand'), findsOneWidget); // current
-      expect(find.text('Feedback pending'), findsOneWidget);
+      expect(find.text('Waiting for TAP Buddy’s reply'), findsOneWidget);
       expect(find.text('You are here'), findsOneWidget);
       // The ones after it are locked: only "Project 3", no name.
       expect(find.text('Project 3'), findsOneWidget);
@@ -203,7 +203,7 @@ void main() {
           onSendAgain: () {},
         ),
       );
-      expect(find.text('Feedback pending'), findsOneWidget);
+      expect(find.text('Waiting for TAP Buddy’s reply'), findsOneWidget);
       expect(
         find.text(
           "I'm still looking at your work. I'll share what I think very soon!",
@@ -254,7 +254,7 @@ void main() {
       ),
     );
     expect(find.text('Get Ready For ScratchJr'), findsOneWidget);
-    expect(find.text('Feedback pending'), findsOneWidget);
+    expect(find.text('Waiting for TAP Buddy’s reply'), findsOneWidget);
     expect(find.textContaining('Shared 5 Sep'), findsOneWidget);
     expect(find.text('What TAP Buddy thinks'), findsOneWidget);
     expect(find.text('See my work'), findsNothing);
@@ -282,7 +282,7 @@ void main() {
       await page(tester, FeedbackStage.waiting);
       expect(find.byKey(const ValueKey('points-coin')), findsOneWidget);
       expect(
-        tester.getTopLeft(find.text('Points after feedback')).dy,
+        tester.getTopLeft(find.text('Points after TAP Buddy’s reply')).dy,
         greaterThan(tester.getTopLeft(find.textContaining('Shared 5 Sep')).dy),
       );
     });
@@ -292,7 +292,7 @@ void main() {
     ) async {
       await page(tester, FeedbackStage.valid, review: 15);
       expect(find.text('+15 points'), findsOneWidget);
-      expect(find.text('Points after feedback'), findsNothing);
+      expect(find.text('Points after TAP Buddy’s reply'), findsNothing);
       expect(
         tester.getTopLeft(find.text('+15 points')).dy,
         tester.getTopLeft(find.textContaining('Shared 5 Sep')).dy,
@@ -378,7 +378,7 @@ void main() {
     ) async {
       await page(tester, FeedbackStage.waiting);
       final date = tester.getRect(find.textContaining('Shared 12 Sep'));
-      final pts = tester.getRect(find.text('Points after feedback'));
+      final pts = tester.getRect(find.text('Points after TAP Buddy’s reply'));
       expect(pts.top - date.bottom, 4);
       final photo = tester.getRect(find.byKey(const ValueKey('project-photo')));
       expect(photo.top - pts.bottom, 16);
@@ -493,7 +493,7 @@ void main() {
       );
       final title = styleOf(tester, 'Get Ready For ScratchJr');
       expect([title.fontSize, title.fontWeight], [24, FontWeight.w700]);
-      final chip = styleOf(tester, 'Feedback pending');
+      final chip = styleOf(tester, 'Waiting for TAP Buddy’s reply');
       expect([chip.fontSize, chip.fontWeight], [18, FontWeight.w500]);
       expect(
         tester.getSize(find.byKey(const ValueKey('project-chip'))).height,
@@ -521,7 +521,7 @@ void main() {
       final date = tester.widget<Text>(find.textContaining('Shared 12 Sep'));
       expect(date.style!.fontSize, 14);
       expect(date.style!.color, const Color(0xFF6E6E7A));
-      final points = styleOf(tester, 'Points after feedback');
+      final points = styleOf(tester, 'Points after TAP Buddy’s reply');
       expect([points.fontSize, points.color], [14, const Color(0xFF6E6E7A)]);
       final thinks = styleOf(tester, 'What TAP Buddy thinks');
       expect([thinks.fontSize, thinks.fontWeight], [18, FontWeight.w600]);
@@ -832,7 +832,7 @@ void main() {
 
       testWidgets('the label is amber while pending', (tester) async {
         await pumpWith(tester, FeedbackStage.waiting);
-        expect(labelColor(tester, 'Feedback pending'), const Color(0xFFB26A00));
+        expect(labelColor(tester, 'Waiting for TAP Buddy’s reply'), const Color(0xFFB26A00));
       });
 
       testWidgets('the label is red for a wrong submission', (tester) async {

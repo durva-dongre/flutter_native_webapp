@@ -92,9 +92,9 @@ void main() {
 
     testWidgets('pending: the points line is on the date line', (t) async {
       await pump(t, _p(FeedbackStage.waiting));
-      expect(find.text('Points after feedback'), findsOneWidget);
+      expect(find.text('Points after TAP Buddy’s reply'), findsOneWidget);
       final a = t.getCenter(find.textContaining('Shared')).dy;
-      final b = t.getCenter(find.text('Points after feedback')).dy;
+      final b = t.getCenter(find.text('Points after TAP Buddy’s reply')).dy;
       expect((a - b).abs(), lessThan(2));
     });
 
