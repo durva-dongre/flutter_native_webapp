@@ -16,7 +16,6 @@ const _migrated = [
   'lib/shared/widgets/settings_sheet.dart',
   'lib/features/auth/presentation/profile_select_screen.dart',
   'lib/features/welcome/presentation/welcome_screen.dart',
-  'lib/features/splash/presentation/splash_screen.dart',
   'lib/features/error/presentation/error_screen.dart',
   'lib/shared/widgets/profile_switcher.dart',
   'lib/shared/widgets/app_header.dart',

@@ -337,15 +337,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get buttonContinue => 'आगे बढ़ो';
 
   @override
-  String get splashWelcome => 'Welcome to TAP!';
-
-  @override
-  String get splashBroughtBy => 'Brought to you by MCD Delhi';
-
-  @override
-  String get splashGovt => 'Govt. of Delhi x TAP Initiative';
-
-  @override
   String get errorPageTitle => 'Something went wrong';
 
   @override

@@ -119,30 +119,4 @@ void main() {
       }
     });
   });
-
-  group('splash screen', () {
-    test('the loader image is small', () {
-      final dir = Directory('assets/splash-screen');
-      for (final file in dir.listSync().whereType<File>()) {
-        expect(
-          file.lengthSync(),
-          lessThan(300 * 1024),
-          reason: '${file.path} is too big for the first screen',
-        );
-      }
-    });
-
-    test('the splash screen points at a file that exists', () {
-      final source = File(
-        'lib/features/splash/presentation/splash_screen.dart',
-      ).readAsStringSync();
-      final paths = RegExp(
-        r"'(assets/splash-screen/[^']+)'",
-      ).allMatches(source).map((m) => m.group(1)!);
-      expect(paths, isNotEmpty);
-      for (final path in paths) {
-        expect(File(path).existsSync(), isTrue, reason: '$path is missing');
-      }
-    });
-  });
 }

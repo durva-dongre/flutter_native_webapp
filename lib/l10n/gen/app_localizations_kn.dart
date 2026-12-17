@@ -338,15 +338,6 @@ class AppLocalizationsKn extends AppLocalizations {
   String get buttonContinue => 'Continue';
 
   @override
-  String get splashWelcome => 'Welcome to TAP!';
-
-  @override
-  String get splashBroughtBy => 'Brought to you by MCD Delhi';
-
-  @override
-  String get splashGovt => 'Govt. of Delhi x TAP Initiative';
-
-  @override
   String get errorPageTitle => 'Something went wrong';
 
   @override

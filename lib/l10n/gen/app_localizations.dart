@@ -698,24 +698,6 @@ abstract class AppLocalizations {
   /// **'Continue'**
   String get buttonContinue;
 
-  /// No description provided for @splashWelcome.
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome to TAP!'**
-  String get splashWelcome;
-
-  /// No description provided for @splashBroughtBy.
-  ///
-  /// In en, this message translates to:
-  /// **'Brought to you by MCD Delhi'**
-  String get splashBroughtBy;
-
-  /// No description provided for @splashGovt.
-  ///
-  /// In en, this message translates to:
-  /// **'Govt. of Delhi x TAP Initiative'**
-  String get splashGovt;
-
   /// No description provided for @errorPageTitle.
   ///
   /// In en, this message translates to:

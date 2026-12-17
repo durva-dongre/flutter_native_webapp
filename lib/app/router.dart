@@ -1,10 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../features/splash/presentation/splash_screen.dart';
 import '../features/error/presentation/error_screen.dart';
 import '../features/auth/presentation/open_link_screen.dart';
 import '../features/auth/presentation/link_sign_in_screen.dart';
@@ -130,8 +129,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: AppRoutes.splash,
-        pageBuilder: (context, state) =>
-            AppRoutes.page(state, const SplashScreen()),
+        // Blank on purpose: only shown while the saved student loads.
+        pageBuilder: (context, state) => AppRoutes.page(
+          state,
+          const Scaffold(backgroundColor: Colors.white),
+        ),
       ),
       GoRoute(
         path: AppRoutes.openLink,
