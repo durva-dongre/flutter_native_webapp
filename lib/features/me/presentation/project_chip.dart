@@ -10,7 +10,7 @@ import '../project_text.dart';
 
 /// The small state pill of a project (design M-ME-01): orange while the
 /// feedback is pending, green when given, red when the work was not right.
-/// Figma: 32 high, 18 medium text, a 16 icon, padding 12 x 4.
+/// Figma: 32 high, 18 medium text (16 on the phone), a 16 icon, padding 12 x 4.
 class ProjectChip extends StatelessWidget {
   const ProjectChip(this.project, {this.wide = false, super.key});
 
@@ -61,11 +61,17 @@ class ProjectChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (!(wide && project.stage == FeedbackStage.valid)) ...[icon, gap],
-          Text(
-            project.labelOf(context.l10n),
-            style: AppText.heading(
-              color: fg,
-            ).copyWith(fontWeight: FontWeight.w500),
+          // Phone: 16, so the long text keeps clear of the sheet edge (product
+          // team, 17 Dec). Desktop keeps the Figma 18.
+          Flexible(
+            child: Text(
+              project.labelOf(context.l10n),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.heading(
+                color: fg,
+              ).copyWith(fontSize: wide ? 18 : 16, fontWeight: FontWeight.w500),
+            ),
           ),
           if (wide && project.stage == FeedbackStage.valid) ...[gap, icon],
         ],

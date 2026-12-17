@@ -89,7 +89,7 @@ void main() {
     await _pump(tester);
     // In the profile card ("My level") and in the level card.
     expect(find.text('Bronze Buddy'), findsNWidgets(2));
-    expect(find.text('120 / 400 points'), findsOneWidget);
+    expect(find.text('120 of 400 points'), findsOneWidget);
     expect(find.textContaining('Silver Buddy'), findsWidgets);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
     expect(find.text('120'), findsWidgets);
@@ -241,7 +241,7 @@ void main() {
         find.text('Skills you get good at will show up here'),
         findsOneWidget,
       );
-      expect(find.text('0 / 400 points'), findsOneWidget);
+      expect(find.text('0 of 400 points'), findsOneWidget);
       expect(
         find.text('Finish your first activity to start earning points'),
         findsOneWidget,
@@ -327,7 +327,7 @@ void main() {
       await _pump(tester);
       expectStyle(style(tester, find.text('Your level')), 12, 400, 16);
       expectStyle(style(tester, find.text('Bronze Buddy').last), 18, 600, 24);
-      expectStyle(style(tester, find.text('120 / 400 points')), 14, 500, 18);
+      expectStyle(style(tester, find.text('120 of 400 points')), 14, 500, 18);
       expectStyle(
         style(tester, find.textContaining('more points for')),
         12,

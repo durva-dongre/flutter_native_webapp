@@ -265,7 +265,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String galleryPosition(int n, int total) {
-    return '$n/$total';
+    return '$n of $total';
   }
 
   @override
@@ -1005,6 +1005,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String meLevelPoints(String label) {
     return '$label points';
+  }
+
+  @override
+  String meLevelProgress(int points, int total) {
+    return '$points of $total points';
   }
 
   @override

@@ -131,7 +131,7 @@ void main() {
     await tester.tap(find.text('MS'));
     await tester.pumpAndSettle();
 
-    expect(find.text('2/2'), findsOneWidget);
+    expect(find.text('2 of 2'), findsOneWidget);
     expect(find.text('Want to share your work too?'), findsOneWidget);
   });
 

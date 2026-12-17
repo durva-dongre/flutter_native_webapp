@@ -114,7 +114,7 @@
   "galleryClose": "Close",
   "galleryPrevious": "Previous",
   "galleryNext": "Next",
-  "galleryPosition": "{n}/{total}",
+  "galleryPosition": "{n} of {total}",
   "@galleryPosition": {
     "placeholders": {
       "n": {
@@ -679,6 +679,17 @@
     "placeholders": {
       "label": {
         "type": "String"
+      }
+    }
+  },
+  "meLevelProgress": "{points} of {total} points",
+  "@meLevelProgress": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
       }
     }
   },

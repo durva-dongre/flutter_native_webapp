@@ -563,7 +563,7 @@ abstract class AppLocalizations {
   /// No description provided for @galleryPosition.
   ///
   /// In en, this message translates to:
-  /// **'{n}/{total}'**
+  /// **'{n} of {total}'**
   String galleryPosition(int n, int total);
 
   /// No description provided for @gallerySwipe.
@@ -1777,6 +1777,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{label} points'**
   String meLevelPoints(String label);
+
+  /// No description provided for @meLevelProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} of {total} points'**
+  String meLevelProgress(int points, int total);
 
   /// No description provided for @meMorePoints.
   ///

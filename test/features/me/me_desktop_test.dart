@@ -121,7 +121,7 @@ void main() {
     );
     _font(t, find.text('Bronze Buddy'), 22, 32, FontWeight.w600);
     _font(t, find.text('Your level'), 14, 20, FontWeight.w400);
-    _font(t, find.text('120 / 400 points'), 18, 24, FontWeight.w500);
+    _font(t, find.text('120 of 400 points'), 18, 24, FontWeight.w500);
     _font(t, find.text('Total points earned'), 14, 20, FontWeight.w400);
     _font(t, find.text('120'), 28, 36, FontWeight.w700);
     _font(t, find.text('What are points?'), 18, 24, FontWeight.w500);

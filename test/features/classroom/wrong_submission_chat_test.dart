@@ -45,7 +45,7 @@ void main() {
         (m) => (m.text ?? '').startsWith('*Oh no Asha'),
       );
       expect(said, hasLength(1));
-      expect(said.single.text, contains('You will get 10 points only if'));
+      expect(said.single.text, contains('You’ll get 10 points only when'));
       expect(
         h.thread.any((m) => (m.text ?? '').contains('Pro tip')),
         isFalse,

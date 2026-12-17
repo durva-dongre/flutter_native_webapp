@@ -494,7 +494,7 @@ void main() {
       final title = styleOf(tester, 'Get Ready For ScratchJr');
       expect([title.fontSize, title.fontWeight], [24, FontWeight.w700]);
       final chip = styleOf(tester, 'Waiting for TAP Buddy’s reply');
-      expect([chip.fontSize, chip.fontWeight], [18, FontWeight.w500]);
+      expect([chip.fontSize, chip.fontWeight], [16, FontWeight.w500]);
       expect(
         tester.getSize(find.byKey(const ValueKey('project-chip'))).height,
         32,

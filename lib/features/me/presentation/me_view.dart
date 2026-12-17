@@ -793,7 +793,7 @@ class _LevelCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(context.l10n.meLevelPoints(level.label), style: AppText.label()),
+          Text(_levelText(context, level), style: AppText.label()),
           if (level.nextName != null) ...[
             const SizedBox(height: 2),
             Text(
@@ -873,7 +873,7 @@ class _LevelCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                context.l10n.meLevelPoints(level.label),
+                _levelText(context, level),
                 style: _desk(AppText.label(), 18, 24, weight: FontWeight.w500),
               ),
               if (level.nextName != null)
@@ -1003,4 +1003,12 @@ class _PointsCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "120 of 400 points", or just the points at the top level.
+String _levelText(BuildContext context, LevelProgress level) {
+  final l = context.l10n;
+  return level.nextMin == null
+      ? l.meLevelPoints(level.label)
+      : l.meLevelProgress(level.points, level.nextMin!);
 }

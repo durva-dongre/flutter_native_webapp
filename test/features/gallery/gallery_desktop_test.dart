@@ -229,7 +229,7 @@ void main() {
     );
     await t.tap(find.text('open'));
     await t.pumpAndSettle();
-    _font(t, find.text('1/9'), 14, 20, FontWeight.w400);
+    _font(t, find.text('1 of 9'), 14, 20, FontWeight.w400);
     _font(t, find.text('Priya 0.'), 22, 32, FontWeight.w600);
     _font(
       t,

@@ -264,7 +264,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String galleryPosition(int n, int total) {
-    return '$n/$total';
+    return '$total में से $n';
   }
 
   @override
@@ -1007,6 +1007,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String meLevelProgress(int points, int total) {
+    return '$total में से $points पॉइंट्स';
+  }
+
+  @override
   String meMorePoints(int n, String name) {
     return '$name बनने के लिए $n पॉइंट्स और चाहिए';
   }
@@ -1118,7 +1123,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsDelete => 'अकाउंट हटाओ';
 
   @override
-  String get editProfile => 'प्रोफ़ाइल बदलो';
+  String get editProfile => 'अपनी जानकारी बदलो';
 
   @override
   String get editProfileSubtitle => 'अपनी जानकारी बदलो';
