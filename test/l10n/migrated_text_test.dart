@@ -55,7 +55,7 @@ void main() {
     final en = lookupAppLocalizations(const Locale('en'));
     for (final code in ['hi', 'kn', 'mr', 'pa']) {
       final l = lookupAppLocalizations(Locale(code));
-      expect(l.homePoints, en.homePoints, reason: code); // not translated yet
+      expect(l.loadingDefault, en.loadingDefault, reason: code); // not translated yet
       expect(describeError(StateError('x'), l).title, en.errorGenericTitle);
     }
   });

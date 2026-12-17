@@ -4,7 +4,7 @@ These texts show in English when the app language is Hindi. The copy sheet ("Upd
 
 `{name}`, `{n}`, `{points}` and similar are filled in by the app. Keep them in the Hindi text. `\n` is a new line.
 
-Count: 125 (and 6 more that the app does not use, see below)
+Count: 116 (and 6 more that the app does not use, see below)
 
 | Screen | Key | English | File |
 |---|---|---|---|
@@ -28,15 +28,6 @@ Count: 125 (and 6 more that the app does not use, see below)
 | Error messages (shared, all screens) | `errorGenericMessage` | We could not load this. Please try again. | `shared/errors/friendly_error.dart` |
 | Error messages (shared, all screens) | `errorNotFoundTitle` | We could not find you | `shared/errors/friendly_error.dart` |
 | Error messages (shared, all screens) | `errorNotFoundMessage` | This phone number is not signed up for TAP yet. Please ask your teacher. | `shared/errors/friendly_error.dart` |
-| M-F2-01 · Home | `homeCourseNotReady` | Your course is not ready yet. Please tell your teacher. | `features/home/presentation/home_screen.dart` |
-| M-F2 · Home — activity complete | `homeCongrats` | Congrats {name}! | `features/home/presentation/widgets/completed_card.dart` |
-| M-F2 · Home — activity complete | `homeActivityComplete` | Activity\ncomplete 🥳 | `features/home/presentation/widgets/completed_card.dart` |
-| M-F2 · Home — activity complete | `homeDoneForWeek` | Done for the\nweek 🥳 | `features/home/presentation/widgets/completed_card.dart` |
-| M-F2 · Home — activity complete | `homeKeepWinning` | Keep winning | `features/home/presentation/widgets/completed_card.dart` |
-| M-F2 · Home — activity complete | `homePoints` | Points | `features/home/presentation/widgets/completed_card.dart` |
-| M-F2 · Home — activity complete | `homeReadyForNext` | Ready to continue with your next activity? | `features/home/presentation/widgets/completed_card.dart` |
-| M-F2 · Home — activity complete | `homeSeeYouNextWeek` | See you next week champ with a new activity video! | `features/home/presentation/widgets/completed_card.dart` |
-| M-C · Class — after the activity / M-F2 · Home — activity complete | `homeLetsGo` | Let's go 🎉 | `features/classroom/presentation/widgets/class_reveal_widgets.dart, features/home/presentation/widgets/completed_card.dart` |
 | M-ME-01 · Me — project journey | `meNoProjects` | No projects yet. Finish an activity to see it here. | `features/me/presentation/project_journey.dart` |
 | M-ME-01 · Me — project pop-up buttons | `switchProfileFailed` | Could not switch profile. Please try again. | `features/me/presentation/me_screen.dart` |
 | M-ME-01 · Me — project pop-up (status) | `projectNotStarted` | Not started | `features/me/project_text.dart` |

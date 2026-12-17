@@ -92,34 +92,34 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get homeCourseNotReady =>
-      'Your course is not ready yet. Please tell your teacher.';
+      'तुम्हारा कोर्स अभी तैयार नहीं है। कृपया अपने टीचर को बताओ।';
 
   @override
   String homeCongrats(String name) {
-    return 'Congrats $name!';
+    return 'बधाई हो $name!';
   }
 
   @override
-  String get homeActivityComplete => 'Activity\ncomplete 🥳';
+  String get homeActivityComplete => 'एक्टिविटी\nपूरी हुई 🥳';
 
   @override
-  String get homeDoneForWeek => 'Done for the\nweek 🥳';
+  String get homeDoneForWeek => 'इस हफ़्ते का\nकाम पूरा 🥳';
 
   @override
-  String get homeKeepWinning => 'Keep winning';
+  String get homeKeepWinning => 'जीतते रहो';
 
   @override
-  String get homePoints => 'Points';
+  String get homePoints => 'पॉइंट्स';
 
   @override
-  String get homeReadyForNext => 'Ready to continue with your next activity?';
+  String get homeReadyForNext => 'अपनी अगली एक्टिविटी के लिए तैयार हो?';
 
   @override
   String get homeSeeYouNextWeek =>
-      'See you next week champ with a new activity video!';
+      'अगले हफ़्ते नए वीडियो के साथ मिलेंगे, चैंप!';
 
   @override
-  String get homeLetsGo => 'Let\'s go 🎉';
+  String get homeLetsGo => 'चलो शुरू करें 🎉';
 
   @override
   String get homePendingQuiz => 'क्विज़ बाकी है';
