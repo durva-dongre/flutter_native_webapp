@@ -125,7 +125,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homePendingQuiz => 'क्विज़ बाकी है';
 
   @override
-  String get homeStartQuiz => 'Start Quiz';
+  String get homeStartQuiz => 'क्विज़ शुरू करो';
 
   @override
   String get homeStartActivity => 'एक्टिविटी शुरू करो';
@@ -1030,7 +1030,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get meShareSubmission => 'अपना काम भेजो';
 
   @override
-  String get meStartQuiz => 'Start Quiz';
+  String get meStartQuiz => 'क्विज़ शुरू करो';
 
   @override
   String get meCheckFeedback => 'Check Feedback';

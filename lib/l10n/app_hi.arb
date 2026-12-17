@@ -198,5 +198,7 @@
   "headerPoints": "{points, plural, =1{1 पॉइंट} other{{points} पॉइंट्स}}",
   "classQuizQuestion": "सवाल {n}. {question}",
   "galleryYouSuffix": "{name} (तुम)",
-  "projectShared": "{date} को शेयर किया"
+  "projectShared": "{date} को शेयर किया",
+  "homeStartQuiz": "क्विज़ शुरू करो",
+  "meStartQuiz": "क्विज़ शुरू करो"
 }

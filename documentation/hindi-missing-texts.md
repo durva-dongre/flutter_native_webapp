@@ -4,7 +4,7 @@ These texts show in English when the app language is Hindi. The copy sheet ("Upd
 
 `{name}`, `{n}`, `{points}` and similar are filled in by the app. Keep them in the Hindi text. `\n` is a new line.
 
-Count: 131 (and 6 more that the app does not use, see below)
+Count: 129 (and 6 more that the app does not use, see below)
 
 | Screen | Key | English | File |
 |---|---|---|---|
@@ -37,7 +37,6 @@ Count: 131 (and 6 more that the app does not use, see below)
 | M-F2 · Home — activity complete | `homeReadyForNext` | Ready to continue with your next activity? | `features/home/presentation/widgets/completed_card.dart` |
 | M-F2 · Home — activity complete | `homeSeeYouNextWeek` | See you next week champ with a new activity video! | `features/home/presentation/widgets/completed_card.dart` |
 | M-C · Class — after the activity / M-F2 · Home — activity complete | `homeLetsGo` | Let's go 🎉 | `features/classroom/presentation/widgets/class_reveal_widgets.dart, features/home/presentation/widgets/completed_card.dart` |
-| M-F2 · Home — quiz pending | `homeStartQuiz` | Start Quiz | `features/home/presentation/widgets/quiz_pending_card.dart` |
 | M-ME-01 · Me — project journey | `meNoProjects` | No projects yet. Finish an activity to see it here. | `features/me/presentation/project_journey.dart` |
 | M-ME-01 · Me — project pop-up buttons | `switchProfileFailed` | Could not switch profile. Please try again. | `features/me/presentation/me_screen.dart` |
 | M-ME-01 · Me — project pop-up (status) | `projectNotStarted` | Not started | `features/me/project_text.dart` |
@@ -132,7 +131,6 @@ Count: 131 (and 6 more that the app does not use, see below)
 | M-GA · Gallery / M-GA-03 · Gallery — viewer | `galleryNotHereBody` | Share your work to show it to TAP students. | `features/gallery/presentation/gallery_view.dart, shared/widgets/gallery_viewer.dart` |
 | M-GA · Gallery | `galleryNotHerePoints` | Share it to earn +{points} points and show it to TAP students. | `features/gallery/presentation/gallery_view.dart` |
 | M-GA-03 · Gallery — viewer | `galleryWantToSharePoints` | Share it to earn +{points} points. | `shared/widgets/gallery_viewer.dart` |
-| M-ME-01 · Me — project pop-up buttons | `meStartQuiz` | Start Quiz | `features/me/presentation/me_screen.dart` |
 | M-ME-01 · Me — project pop-up buttons | `meCheckFeedback` | Check Feedback | `features/me/presentation/me_screen.dart` |
 | M-ME-01 · Me — project pop-up buttons | `meReshareSubmission` | Reshare Submission | `features/me/presentation/me_screen.dart` |
 | M-ME-01 · Me — project pop-up | `projectWarning` | You’ll get points only when you send your work as a photo or video 📷\nI know you’ll do better next time 💪 | `features/me/presentation/project_sheet.dart` |
