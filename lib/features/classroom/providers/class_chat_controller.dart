@@ -152,7 +152,6 @@ class ClassChatController extends ChangeNotifier {
   bool _videoAlreadyRecorded = false;
   int _accumulatedSubmissionPoints = 0;
   int _accumulatedQuizPoints = 0;
-  int _completedUnitPoints = 0;
   bool _videoWatchedThisUnit = false;
   bool _submissionAcceptedThisUnit = false;
   bool _videoProgressSaved = false;
@@ -1580,14 +1579,6 @@ class ClassChatController extends ChangeNotifier {
     unawaited(_completeUnitThenReveal());
   }
 
-  Future<ClassSessionOutcome> _completionOutcome() async {
-    await _learnerStateRepository.showHomeCelebration(
-      learnerId,
-      points: _completedUnitPoints,
-    );
-    return ClassSessionOutcome.choice;
-  }
-
   Future<void> _completeUnitThenReveal() async {
     if (_hasCompletedUnit) return;
 
@@ -1629,17 +1620,13 @@ class ClassChatController extends ChangeNotifier {
 
     try {
       await _learnerStateRepository.markLocalProgressReady(learnerId);
-      _completedUnitPoints = _learnerState.pendingProgressXp > 0
-          ? _learnerState.pendingProgressXp
-          : sessionTotalPoints;
-
       final submittedState = await _learnerStateRepository.completeUnitLocally(
         learnerId,
       );
 
       _learnerState = submittedState;
 
-      _outcome = await _completionOutcome();
+      _outcome = ClassSessionOutcome.choice;
       _onProgressSaved?.call();
       notifyListeners();
     } catch (_) {

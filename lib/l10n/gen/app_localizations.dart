@@ -266,12 +266,6 @@ abstract class AppLocalizations {
   /// **'Congrats {name}!'**
   String homeCongrats(String name);
 
-  /// No description provided for @homeActivityComplete.
-  ///
-  /// In en, this message translates to:
-  /// **'Activity\ncomplete 🥳'**
-  String get homeActivityComplete;
-
   /// No description provided for @homeDoneForWeek.
   ///
   /// In en, this message translates to:
@@ -290,23 +284,11 @@ abstract class AppLocalizations {
   /// **'Points'**
   String get homePoints;
 
-  /// No description provided for @homeReadyForNext.
-  ///
-  /// In en, this message translates to:
-  /// **'Ready to continue with your next activity?'**
-  String get homeReadyForNext;
-
   /// No description provided for @homeSeeYouNextWeek.
   ///
   /// In en, this message translates to:
   /// **'See you next week champ with a new activity video!'**
   String get homeSeeYouNextWeek;
-
-  /// No description provided for @homeLetsGo.
-  ///
-  /// In en, this message translates to:
-  /// **'Let\'s go 🎉'**
-  String get homeLetsGo;
 
   /// No description provided for @homePendingQuiz.
   ///

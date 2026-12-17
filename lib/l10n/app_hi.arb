@@ -202,12 +202,9 @@
   "homeStartQuiz": "क्विज़ शुरू करो",
   "meStartQuiz": "क्विज़ शुरू करो",
   "homeCongrats": "बधाई हो {name}!",
-  "homeActivityComplete": "एक्टिविटी\nपूरी हुई 🥳",
   "homeDoneForWeek": "इस हफ़्ते का\nकाम पूरा 🥳",
   "homeKeepWinning": "जीतते रहो",
   "homePoints": "पॉइंट्स",
-  "homeReadyForNext": "अपनी अगली एक्टिविटी के लिए तैयार हो?",
   "homeSeeYouNextWeek": "अगले हफ़्ते नए वीडियो के साथ मिलेंगे, चैंप!",
-  "homeLetsGo": "चलो शुरू करें 🎉",
   "homeCourseNotReady": "तुम्हारा कोर्स अभी तैयार नहीं है। कृपया अपने टीचर को बताओ।"
 }

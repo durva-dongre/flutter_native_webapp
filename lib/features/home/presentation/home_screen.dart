@@ -40,10 +40,7 @@ class HomeScreen extends ConsumerWidget {
             error: err,
             onRetry: () => ref.invalidate(learningDashboardProvider),
           ),
-          data: (dashboard) => _HomeDashboard(
-            dashboard: dashboard,
-            onContinue: () => context.go(AppRoutes.classroom),
-          ),
+          data: (dashboard) => _HomeDashboard(dashboard: dashboard),
         ),
       ),
     );
@@ -52,14 +49,12 @@ class HomeScreen extends ConsumerWidget {
 
 class _HomeDashboard extends StatelessWidget {
   final LearningDashboard dashboard;
-  final VoidCallback onContinue;
-
-  const _HomeDashboard({required this.dashboard, required this.onContinue});
+  const _HomeDashboard({required this.dashboard});
 
   @override
   Widget build(BuildContext context) {
     final progress = dashboard.progress;
-    final stage = dashboard.showCompletionCelebration || dashboard.unit == null
+    final stage = dashboard.unit == null
         ? LearningStage.completed
         : dashboard.stage;
     final unit = dashboard.unit;
@@ -113,11 +108,7 @@ class _HomeDashboard extends StatelessWidget {
                               stage: stage,
                               unit: unit,
                               isWide: isWide,
-                              completionPoints: dashboard.completionPoints,
                               name: firstName(progress.studentName),
-                              onContinue: dashboard.showCompletionCelebration
-                                  ? onContinue
-                                  : null,
                             ),
                     ),
                   ),
@@ -157,29 +148,19 @@ class _StageContent extends StatelessWidget {
   final LearningStage stage;
   final CourseUnit? unit;
   final bool isWide;
-  final int completionPoints;
   final String name;
-  final VoidCallback? onContinue;
 
   const _StageContent({
     required this.stage,
     required this.unit,
     required this.isWide,
-    required this.completionPoints,
     required this.name,
-    required this.onContinue,
   });
 
   @override
   Widget build(BuildContext context) {
     if (unit == null || stage == LearningStage.completed) {
-      return _CompletedStage(
-        unit: unit,
-        isWide: isWide,
-        points: completionPoints,
-        name: name,
-        onContinue: onContinue,
-      );
+      return _CompletedStage(unit: unit, isWide: isWide, name: name);
     }
 
     final card = _ActiveCard(stage: stage, unit: unit!);
@@ -199,25 +180,17 @@ class _StageContent extends StatelessWidget {
 class _CompletedStage extends StatelessWidget {
   final CourseUnit? unit;
   final bool isWide;
-  final int points;
   final String name;
-  final VoidCallback? onContinue;
 
   const _CompletedStage({
     required this.unit,
     required this.isWide,
-    required this.points,
     required this.name,
-    required this.onContinue,
   });
 
   @override
   Widget build(BuildContext context) {
-    final card = CompletedCard(
-      points: points,
-      name: name,
-      onContinue: onContinue,
-    );
+    final card = CompletedCard(name: name);
 
     if (!isWide) {
       return Column(

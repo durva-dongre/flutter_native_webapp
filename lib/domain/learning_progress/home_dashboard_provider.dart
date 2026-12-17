@@ -144,19 +144,11 @@ final learningDashboardProvider = FutureProvider.autoDispose<LearningDashboard>(
         progress.videoDone &&
         progress.submissionDone &&
         progress.quizDone;
-    final learnerStateRepository = await ref.read(
-      learnerStateRepositoryProvider.future,
-    );
-    final celebration = learnerStateRepository.readHomeCelebration(
-      activeProfile.learnerId,
-    );
 
     return LearningDashboard(
       progress: progress,
       unit: allUnitsDone ? null : CourseUnit.fromCourse(course, unitIndex),
       hasEnrollment: true,
-      showCompletionCelebration: !allUnitsDone && celebration?['show'] == true,
-      completionPoints: (celebration?['points'] as num?)?.toInt() ?? 0,
       feedback: feedback,
     );
   },

@@ -832,7 +832,10 @@ void main() {
 
       testWidgets('the label is amber while pending', (tester) async {
         await pumpWith(tester, FeedbackStage.waiting);
-        expect(labelColor(tester, 'Waiting for TAP Buddy’s reply'), const Color(0xFFB26A00));
+        expect(
+          labelColor(tester, 'Waiting for TAP Buddy’s reply'),
+          const Color(0xFFB26A00),
+        );
       });
 
       testWidgets('the label is red for a wrong submission', (tester) async {

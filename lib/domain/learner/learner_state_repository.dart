@@ -517,18 +517,6 @@ class LearnerStateRepository {
     });
   }
 
-  Future<void> showHomeCelebration(String learnerId, {required int points}) =>
-      _localCache.setForeverRaw(CacheKeys.homeCelebration(learnerId), {
-        'show': true,
-        'points': points,
-      });
-
-  Map<String, dynamic>? readHomeCelebration(String learnerId) =>
-      _localCache.getForeverRaw(CacheKeys.homeCelebration(learnerId));
-
-  Future<void> clearHomeCelebration(String learnerId) =>
-      _localCache.delete(CacheKeys.homeCelebration(learnerId));
-
   /// A unit that was finished but not closed (the app stopped): close it now.
   Future<LearnerStateModel?> syncCompletedLocalProgress(
     String learnerId,

@@ -100,9 +100,6 @@ class AppLocalizationsMr extends AppLocalizations {
   }
 
   @override
-  String get homeActivityComplete => 'Activity\ncomplete 🥳';
-
-  @override
   String get homeDoneForWeek => 'Done for the\nweek 🥳';
 
   @override
@@ -112,14 +109,8 @@ class AppLocalizationsMr extends AppLocalizations {
   String get homePoints => 'Points';
 
   @override
-  String get homeReadyForNext => 'Ready to continue with your next activity?';
-
-  @override
   String get homeSeeYouNextWeek =>
       'See you next week champ with a new activity video!';
-
-  @override
-  String get homeLetsGo => 'Let\'s go 🎉';
 
   @override
   String get homePendingQuiz => 'Pending: Quiz';

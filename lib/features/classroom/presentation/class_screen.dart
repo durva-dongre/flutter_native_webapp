@@ -18,7 +18,6 @@ import '../../../domain/learning_progress/class_session_bootstrap_provider.dart'
 import '../../../domain/learning_progress/home_dashboard_provider.dart';
 import '../../../domain/learning_progress/resend_on_open.dart';
 import '../../../domain/learner/learner_state_provider.dart';
-import '../../../domain/profile/profile_provider.dart';
 import '../../../shared/widgets/app_header.dart';
 import '../../../shared/widgets/load_error_view.dart';
 import 'widgets/activity_step_bar.dart';
@@ -43,19 +42,7 @@ class ClassScreen extends ConsumerStatefulWidget {
 }
 
 class _ClassScreenState extends ConsumerState<ClassScreen> {
-  int _attempt = 0;
-  bool _starting = false;
-
-  Future<void> _startNextActivity() async {
-    final profile = await ref.read(activeProfileProvider.future);
-    if (profile == null) return;
-    final repository = await ref.read(learnerStateRepositoryProvider.future);
-    await repository.clearHomeCelebration(profile.learnerId);
-    ref.invalidate(learningDashboardProvider);
-    ref.invalidate(classSessionBootstrapProvider);
-    if (!mounted) return;
-    setState(() => _attempt++);
-  }
+  final int _attempt = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -65,17 +52,6 @@ class _ClassScreenState extends ConsumerState<ClassScreen> {
       loading: () => _scaffold(const ClassLoadingSkeleton()),
       error: (_, _) => _buildClassSession(),
       data: (dashboard) {
-        // Home's "Let's go" comes here: start the next activity at once, with no
-        // second "Want to continue?" question.
-        if (dashboard.showCompletionCelebration && dashboard.unit != null) {
-          if (!_starting) {
-            _starting = true;
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              _startNextActivity().whenComplete(() => _starting = false);
-            });
-          }
-          return _scaffold(const ClassLoadingSkeleton());
-        }
         return _buildClassSession();
       },
     );

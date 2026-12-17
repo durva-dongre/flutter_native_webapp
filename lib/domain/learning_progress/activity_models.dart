@@ -94,16 +94,12 @@ class LearningDashboard {
     required this.progress,
     required this.unit,
     required this.hasEnrollment,
-    this.showCompletionCelebration = false,
-    this.completionPoints = 0,
     this.feedback,
   });
 
   final LearningProgress progress;
   final CourseUnit? unit;
   final bool hasEnrollment;
-  final bool showCompletionCelebration;
-  final int completionPoints;
 
   /// Where the work for this unit stands, when the Worker said (R-83).
   final FeedbackStage? feedback;

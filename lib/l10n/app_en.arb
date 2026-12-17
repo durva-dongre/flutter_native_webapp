@@ -37,13 +37,10 @@
       }
     }
   },
-  "homeActivityComplete": "Activity\ncomplete 🥳",
   "homeDoneForWeek": "Done for the\nweek 🥳",
   "homeKeepWinning": "Keep winning",
   "homePoints": "Points",
-  "homeReadyForNext": "Ready to continue with your next activity?",
   "homeSeeYouNextWeek": "See you next week champ with a new activity video!",
-  "homeLetsGo": "Let's go 🎉",
   "homePendingQuiz": "Pending: Quiz",
   "homeStartQuiz": "Start Quiz",
   "homeStartActivity": "Start Activity",

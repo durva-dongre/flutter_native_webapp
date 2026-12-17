@@ -4,19 +4,11 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'card_deck_wrapper.dart';
 import 'reward_item.dart';
-import '../../../../shared/widgets/app_primary_button.dart';
 
 class CompletedCard extends StatelessWidget {
-  final int points;
   final String name;
-  final VoidCallback? onContinue;
 
-  const CompletedCard({
-    super.key,
-    required this.points,
-    required this.name,
-    this.onContinue,
-  });
+  const CompletedCard({super.key, required this.name});
 
   @override
   Widget build(BuildContext context) {
@@ -43,9 +35,7 @@ class CompletedCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  onContinue != null
-                      ? context.l10n.homeActivityComplete
-                      : context.l10n.homeDoneForWeek,
+                  context.l10n.homeDoneForWeek,
                   textAlign: compact ? TextAlign.center : TextAlign.left,
                   style: GoogleFonts.inter(
                     fontSize: 28,
@@ -98,9 +88,7 @@ class CompletedCard extends StatelessWidget {
                       ),
                 const SizedBox(height: 34),
                 Text(
-                  onContinue != null
-                      ? context.l10n.homeReadyForNext
-                      : context.l10n.homeSeeYouNextWeek,
+                  context.l10n.homeSeeYouNextWeek,
                   style: GoogleFonts.inter(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
@@ -108,13 +96,6 @@ class CompletedCard extends StatelessWidget {
                     letterSpacing: 0,
                   ),
                 ),
-                if (onContinue != null) ...[
-                  const SizedBox(height: 24),
-                  AppPrimaryButton(
-                    label: context.l10n.homeLetsGo,
-                    onPressed: onContinue,
-                  ),
-                ],
               ],
             );
           },
