@@ -1222,16 +1222,17 @@ class ClassSubmissionRewardCard extends StatelessWidget {
     final name = firstName(message.data['studentName'] as String? ?? '');
     final points = (message.data['points'] as num?)?.toInt() ?? 0;
 
-    // Figma "KEEP Celebration" (M-C19): full width, confetti over the picture,
-    // the picture 157 high, a Title, the points chip and a message.
-    // Desktop (Figma C19): 480 wide, padding 24, radius 24, gap 12, the mascot
-    // 220 high, a 28/36 bold title, an 18/27 message, left in the column.
+    // Figma M-C19: 343 wide, confetti over the picture, a mascot box 128.6 x
+    // 157.2, a Title, the points chip and a message, all in the middle.
+    // Desktop (Figma C19): 480 wide, padding 24, radius 24, gap 12, a mascot box
+    // 180 x 220, a 28/36 bold title, an 18/27 message, left in the column. A
+    // wider chat column keeps the 480 card too (it was full width before).
     final wide = AppBreakpoints.isWide(context);
     final pad = wide ? 24.0 : 18.0;
     final gap = wide ? 12.0 : 8.0;
     final card = Container(
       key: const ValueKey('reward-card'),
-      width: wide ? 480 : double.infinity,
+      width: double.infinity,
       padding: EdgeInsets.all(pad),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -1239,6 +1240,9 @@ class ClassSubmissionRewardCard extends StatelessWidget {
         border: Border.all(color: AppTheme.borderColor),
       ),
       child: Stack(
+        // The picture and the texts sit in the middle of the card; a Stack puts
+        // them at the left by default (a wide card looked lopsided).
+        alignment: Alignment.topCenter,
         children: [
           Positioned(
             left: -pad,
@@ -1250,16 +1254,25 @@ class ClassSubmissionRewardCard extends StatelessWidget {
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Image.asset(
-                'assets/class-screen/Skill Passport 1.png',
-                height: wide ? 220 : 157,
-                fit: BoxFit.contain,
+              SizedBox(
+                width: wide ? 180 : 128.625,
+                height: wide ? 220 : 157.208,
+                child: Image.asset(
+                  'assets/class-screen/Skill Passport 1.png',
+                  fit: BoxFit.contain,
+                ),
               ),
               SizedBox(height: gap),
               Text(
                 context.l10n.classCongratsName(name),
                 textAlign: TextAlign.center,
-                style: AppText.title(),
+                style: wide
+                    ? AppText.title().copyWith(
+                        fontSize: 28,
+                        height: 36 / 28,
+                        letterSpacing: -0.14,
+                      )
+                    : AppText.title(),
               ),
               SizedBox(height: gap),
               Container(
@@ -1274,10 +1287,17 @@ class ClassSubmissionRewardCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     ActivityPointsCoin(size: wide ? 24 : 18),
-                    const SizedBox(width: 6),
+                    SizedBox(width: wide ? 8 : 6),
                     Text(
                       context.l10n.classPointsPill(points),
-                      style: AppText.labelLarge(color: const Color(0xFF9A5B00)),
+                      style: wide
+                          ? AppText.labelLarge(
+                              color: const Color(0xFF9A5B00),
+                            ).copyWith(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                            )
+                          : AppText.labelLarge(color: const Color(0xFF9A5B00)),
                     ),
                   ],
                 ),
@@ -1286,14 +1306,26 @@ class ClassSubmissionRewardCard extends StatelessWidget {
               Text(
                 context.l10n.classGreatJob,
                 textAlign: TextAlign.center,
-                style: AppText.bodyLarge(color: const Color(0xFF6E6E7A)),
+                style: wide
+                    ? AppText.bodyLarge(
+                        color: const Color(0xFF6E6E7A),
+                      ).copyWith(fontSize: 18, height: 27 / 18)
+                    : AppText.bodyLarge(color: const Color(0xFF6E6E7A)),
               ),
             ],
           ),
         ],
       ),
     );
-    return wide ? Align(alignment: Alignment.centerLeft, child: card) : card;
+    // 480 is the Figma desktop width; the phone card is 343, which is the
+    // phone's full width, so only a wider column is held to 480.
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: card,
+      ),
+    );
   }
 }
 

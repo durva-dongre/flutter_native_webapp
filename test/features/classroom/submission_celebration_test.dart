@@ -134,16 +134,18 @@ void main() {
       expect(message.color, const Color(0xFF6E6E7A));
     });
 
-    testWidgets('the picture is 157 high, the chip has the activity coin', (
-      tester,
-    ) async {
-      await pumpCard(tester);
-      expect(tester.widget<Image>(find.byType(Image)).height, 157);
-      expect(
-        find.byKey(const ValueKey('activity-points-coin')),
-        findsOneWidget,
-      );
-    });
+    testWidgets(
+      'the mascot box is 128.6 x 157.2, the chip has the activity coin',
+      (tester) async {
+        await pumpCard(tester);
+        final mascot = tester.getSize(find.byType(Image));
+        expect([mascot.width, mascot.height], [128.625, 157.208]);
+        expect(
+          find.byKey(const ValueKey('activity-points-coin')),
+          findsOneWidget,
+        );
+      },
+    );
 
     testWidgets('confetti falls over the picture', (tester) async {
       await pumpCard(tester);
