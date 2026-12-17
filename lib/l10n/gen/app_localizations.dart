@@ -980,59 +980,11 @@ abstract class AppLocalizations {
   /// **'Submission Help'**
   String get classSubmissionHelp;
 
-  /// No description provided for @classWantToContinue.
-  ///
-  /// In en, this message translates to:
-  /// **'Want to continue?'**
-  String get classWantToContinue;
-
-  /// No description provided for @classStartNext.
-  ///
-  /// In en, this message translates to:
-  /// **'Start the next activity when you are ready.'**
-  String get classStartNext;
-
-  /// No description provided for @classLetsGo.
-  ///
-  /// In en, this message translates to:
-  /// **'Let\'s go'**
-  String get classLetsGo;
-
-  /// No description provided for @classMaybeLater.
-  ///
-  /// In en, this message translates to:
-  /// **'Maybe later'**
-  String get classMaybeLater;
-
   /// No description provided for @classBackHome.
   ///
   /// In en, this message translates to:
   /// **'Back to home'**
   String get classBackHome;
-
-  /// No description provided for @classCourseComplete.
-  ///
-  /// In en, this message translates to:
-  /// **'Course complete! 🎉'**
-  String get classCourseComplete;
-
-  /// No description provided for @classCourseCompleteBody.
-  ///
-  /// In en, this message translates to:
-  /// **'You completed every activity in this course.'**
-  String get classCourseCompleteBody;
-
-  /// No description provided for @classWatchAnother.
-  ///
-  /// In en, this message translates to:
-  /// **'Watch another video?'**
-  String get classWatchAnother;
-
-  /// No description provided for @classYoullEarn.
-  ///
-  /// In en, this message translates to:
-  /// **'YOU\'LL EARN'**
-  String get classYoullEarn;
 
   /// No description provided for @classDidWell.
   ///

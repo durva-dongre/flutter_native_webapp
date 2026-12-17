@@ -44,6 +44,7 @@ class ClassScreen extends ConsumerStatefulWidget {
 
 class _ClassScreenState extends ConsumerState<ClassScreen> {
   int _attempt = 0;
+  bool _starting = false;
 
   Future<void> _startNextActivity() async {
     final profile = await ref.read(activeProfileProvider.future);
@@ -64,14 +65,16 @@ class _ClassScreenState extends ConsumerState<ClassScreen> {
       loading: () => _scaffold(const ClassLoadingSkeleton()),
       error: (_, _) => _buildClassSession(),
       data: (dashboard) {
+        // Home's "Let's go" comes here: start the next activity at once, with no
+        // second "Want to continue?" question.
         if (dashboard.showCompletionCelebration && dashboard.unit != null) {
-          return _scaffold(
-            ClassPendingActivityChoiceBody(
-              unit: dashboard.unit!,
-              onStart: _startNextActivity,
-              onMaybeLater: () => context.go(AppRoutes.home),
-            ),
-          );
+          if (!_starting) {
+            _starting = true;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _startNextActivity().whenComplete(() => _starting = false);
+            });
+          }
+          return _scaffold(const ClassLoadingSkeleton());
         }
         return _buildClassSession();
       },
@@ -99,10 +102,7 @@ class _ClassScreenState extends ConsumerState<ClassScreen> {
             },
           );
         },
-        data: (controller) => ClassChatView(
-          controller: controller,
-          onStartNextActivity: _startNextActivity,
-        ),
+        data: (controller) => ClassChatView(controller: controller),
       ),
     );
   }
@@ -115,13 +115,9 @@ class _ClassScreenState extends ConsumerState<ClassScreen> {
 
 @visibleForTesting
 class ClassChatView extends ConsumerStatefulWidget {
-  const ClassChatView({
-    required this.controller,
-    required this.onStartNextActivity,
-  });
+  const ClassChatView({required this.controller});
 
   final ClassChatController controller;
-  final VoidCallback onStartNextActivity;
 
   @override
   ConsumerState<ClassChatView> createState() => _ClassChatViewState();
@@ -157,7 +153,9 @@ class _ClassChatViewState extends ConsumerState<ClassChatView> {
     // "Send again" from the project sheet was used when the controller was made:
     // clear it, so the next time the classroom opens it is normal.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.read(resendOnOpenProvider.notifier).state = false;
+      if (!mounted) return;
+      ref.read(resendOnOpenProvider.notifier).state = false;
+      _goHomeIfDone();
     });
   }
 
@@ -184,6 +182,15 @@ class _ClassChatViewState extends ConsumerState<ClassChatView> {
     pieces: widget.controller.unlockedPictureCount,
   );
 
+  /// The activity is over (or the student left): Home shows the next activity.
+  /// This is also after the last points screen (product team, 17 Dec).
+  void _goHomeIfDone() {
+    final outcome = widget.controller.outcome;
+    if (outcome == ClassSessionOutcome.none) return;
+    ref.invalidate(learnerStateDataProvider(widget.controller.learnerId));
+    context.go(AppRoutes.home);
+  }
+
   void _onControllerChanged() {
     final narrow = MediaQuery.sizeOf(context).width < 640;
     final due = widget.controller.takeRevealSheetDue();
@@ -193,11 +200,9 @@ class _ClassChatViewState extends ConsumerState<ClassChatView> {
       });
     }
 
-    if (widget.controller.outcome == ClassSessionOutcome.leave) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) context.go(AppRoutes.home);
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _goHomeIfDone();
+    });
     final step = widget.controller.stepBar.current;
     if (step != _lastStep) {
       _lastStep = step;
@@ -269,23 +274,17 @@ class _ClassChatViewState extends ConsumerState<ClassChatView> {
 
   /// The chat rows in a scroll view with every row built (the thread is short),
   /// so the step bar can always find where a step starts.
-  Widget _chatScroll(bool showChoiceReveal, EdgeInsets padding) =>
-      SingleChildScrollView(
-        controller: _scrollController,
-        padding: padding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final message in widget.controller.messages)
-              if (!isToastOnlyFeedback(message)) _row(message),
-            if (showChoiceReveal)
-              ClassNextActivityInlineCard(
-                controller: widget.controller,
-                onStartNextActivity: widget.onStartNextActivity,
-              ),
-          ],
-        ),
-      );
+  Widget _chatScroll(EdgeInsets padding) => SingleChildScrollView(
+    controller: _scrollController,
+    padding: padding,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final message in widget.controller.messages)
+          if (!isToastOnlyFeedback(message)) _row(message),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -440,7 +439,6 @@ class _ClassChatViewState extends ConsumerState<ClassChatView> {
                                                 ),
                                                 color: Colors.white,
                                                 child: _chatScroll(
-                                                  showChoiceReveal,
                                                   const EdgeInsets.fromLTRB(
                                                     32,
                                                     24,
@@ -499,7 +497,6 @@ class _ClassChatViewState extends ConsumerState<ClassChatView> {
                           // A scroll view with every row built (the thread is short),
                           // so the step bar can always find where a step starts.
                           final chatColumn = _chatScroll(
-                            showChoiceReveal,
                             const EdgeInsets.fromLTRB(
                               16,
                               20,

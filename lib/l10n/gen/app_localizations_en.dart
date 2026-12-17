@@ -500,32 +500,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get classSubmissionHelp => 'Submission Help';
 
   @override
-  String get classWantToContinue => 'Want to continue?';
-
-  @override
-  String get classStartNext => 'Start the next activity when you are ready.';
-
-  @override
-  String get classLetsGo => 'Let\'s go';
-
-  @override
-  String get classMaybeLater => 'Maybe later';
-
-  @override
   String get classBackHome => 'Back to home';
-
-  @override
-  String get classCourseComplete => 'Course complete! 🎉';
-
-  @override
-  String get classCourseCompleteBody =>
-      'You completed every activity in this course.';
-
-  @override
-  String get classWatchAnother => 'Watch another video?';
-
-  @override
-  String get classYoullEarn => 'YOU\'LL EARN';
 
   @override
   String get classDidWell => 'You did really well! 🎉';

@@ -4,7 +4,7 @@ These texts show in English when the app language is Hindi. The copy sheet ("Upd
 
 `{name}`, `{n}`, `{points}` and similar are filled in by the app. Keep them in the Hindi text. `\n` is a new line.
 
-Count: 116 (and 6 more that the app does not use, see below)
+Count: 112 (and 6 more that the app does not use, see below)
 
 | Screen | Key | English | File |
 |---|---|---|---|
@@ -75,10 +75,6 @@ Count: 116 (and 6 more that the app does not use, see below)
 | M-S · Class — submission card | `classNoSubmissionPoints` | No submission points were added for this attempt. | `features/classroom/presentation/widgets/class_submission_card.dart` |
 | M-S · Class — submission card | `classSubmissionHelp` | Submission Help | `features/classroom/presentation/widgets/class_submission_card.dart` |
 | M-C · Class — after the activity | `classBackHome` | Back to home | `features/classroom/presentation/widgets/class_reveal_widgets.dart` |
-| M-C · Class — after the activity | `classCourseComplete` | Course complete! 🎉 | `features/classroom/presentation/widgets/class_reveal_widgets.dart` |
-| M-C · Class — after the activity | `classCourseCompleteBody` | You completed every activity in this course. | `features/classroom/presentation/widgets/class_reveal_widgets.dart` |
-| M-C · Class — after the activity | `classWatchAnother` | Watch another video? | `features/classroom/presentation/widgets/class_reveal_widgets.dart` |
-| M-C · Class — after the activity | `classYoullEarn` | YOU'LL EARN | `features/classroom/presentation/widgets/class_reveal_widgets.dart` |
 | M-C · Class — after the activity | `classDidWell` | You did really well! 🎉 | `features/classroom/presentation/widgets/class_reveal_widgets.dart` |
 | M-C · Class — after the activity | `classFinishedForNow` | You've finished your activities for now. Come back soon for the next one! | `features/classroom/presentation/widgets/class_reveal_widgets.dart` |
 | M-C · Class — picture pieces | `classPictureSemantics` | Today's picture, {n} of 4 pieces | `features/classroom/presentation/widgets/picture_badge.dart` |

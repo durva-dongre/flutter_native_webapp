@@ -65,12 +65,7 @@ void main() {
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: ClassChatView(
-              controller: h.controller,
-              onStartNextActivity: () {},
-            ),
-          ),
+          home: Scaffold(body: ClassChatView(controller: h.controller)),
         ),
       ),
     );
