@@ -498,16 +498,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get classSubmissionHelp => 'Submission Help';
 
   @override
-  String get classWantToContinue => 'Want to continue?';
+  String get classWantToContinue => 'आगे बढ़ना है?';
 
   @override
-  String get classStartNext => 'Start the next activity when you are ready.';
+  String get classStartNext => 'जब तैयार हो, अगली एक्टिविटी शुरू करो।';
 
   @override
-  String get classLetsGo => 'Let\'s go';
+  String get classLetsGo => 'चलो शुरू करें';
 
   @override
-  String get classMaybeLater => 'Maybe later';
+  String get classMaybeLater => 'बाद में';
 
   @override
   String get classBackHome => 'Back to home';

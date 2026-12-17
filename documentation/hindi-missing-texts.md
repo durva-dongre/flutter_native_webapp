@@ -4,7 +4,7 @@ These texts show in English when the app language is Hindi. The copy sheet ("Upd
 
 `{name}`, `{n}`, `{points}` and similar are filled in by the app. Keep them in the Hindi text. `\n` is a new line.
 
-Count: 129 (and 6 more that the app does not use, see below)
+Count: 125 (and 6 more that the app does not use, see below)
 
 | Screen | Key | English | File |
 |---|---|---|---|
@@ -83,10 +83,6 @@ Count: 129 (and 6 more that the app does not use, see below)
 | M-S · Class — submission card | `classScore` | Score: {score} | `features/classroom/presentation/widgets/class_submission_card.dart` |
 | M-S · Class — submission card | `classNoSubmissionPoints` | No submission points were added for this attempt. | `features/classroom/presentation/widgets/class_submission_card.dart` |
 | M-S · Class — submission card | `classSubmissionHelp` | Submission Help | `features/classroom/presentation/widgets/class_submission_card.dart` |
-| M-C · Class — after the activity | `classWantToContinue` | Want to continue? | `features/classroom/presentation/widgets/class_reveal_widgets.dart` |
-| M-C · Class — after the activity | `classStartNext` | Start the next activity when you are ready. | `features/classroom/presentation/widgets/class_reveal_widgets.dart` |
-| M-C · Class — after the activity | `classLetsGo` | Let's go | `features/classroom/presentation/widgets/class_reveal_widgets.dart` |
-| M-C · Class — after the activity | `classMaybeLater` | Maybe later | `features/classroom/presentation/widgets/class_reveal_widgets.dart` |
 | M-C · Class — after the activity | `classBackHome` | Back to home | `features/classroom/presentation/widgets/class_reveal_widgets.dart` |
 | M-C · Class — after the activity | `classCourseComplete` | Course complete! 🎉 | `features/classroom/presentation/widgets/class_reveal_widgets.dart` |
 | M-C · Class — after the activity | `classCourseCompleteBody` | You completed every activity in this course. | `features/classroom/presentation/widgets/class_reveal_widgets.dart` |

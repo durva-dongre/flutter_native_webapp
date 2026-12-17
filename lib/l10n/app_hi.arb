@@ -200,5 +200,9 @@
   "galleryYouSuffix": "{name} (तुम)",
   "projectShared": "{date} को शेयर किया",
   "homeStartQuiz": "क्विज़ शुरू करो",
-  "meStartQuiz": "क्विज़ शुरू करो"
+  "meStartQuiz": "क्विज़ शुरू करो",
+  "classWantToContinue": "आगे बढ़ना है?",
+  "classStartNext": "जब तैयार हो, अगली एक्टिविटी शुरू करो।",
+  "classLetsGo": "चलो शुरू करें",
+  "classMaybeLater": "बाद में"
 }
