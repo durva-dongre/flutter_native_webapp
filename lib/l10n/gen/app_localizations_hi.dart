@@ -491,7 +491,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String classPointsPill(int points) {
-    return '+$points points';
+    return '+$points पॉइंट्स';
   }
 
   @override
@@ -581,7 +581,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String classQuizQuestion(int n, String question) {
-    return 'Q$n. $question';
+    return 'सवाल $n. $question';
   }
 
   @override
@@ -807,8 +807,8 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       points,
       locale: localeName,
-      other: '$points Points',
-      one: '1 Point',
+      other: '$points पॉइंट्स',
+      one: '1 पॉइंट',
     );
     return '$_temp0';
   }
@@ -961,7 +961,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String galleryYouSuffix(String name) {
-    return '$name (You)';
+    return '$name (तुम)';
   }
 
   @override
@@ -1064,7 +1064,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String projectShared(String date) {
-    return 'Shared $date';
+    return '$date को शेयर किया';
   }
 
   @override
@@ -1176,7 +1176,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String homePointsPill(int points) {
-    return '+$points points';
+    return '+$points पॉइंट्स';
   }
 
   @override

@@ -192,5 +192,11 @@
   "homeSeeFeedback": "अभी पढ़ें",
   "settingsAccountBody": "हेलो {name}! कुछ समय के लिए ब्रेक लेना है या अपना अकाउंट हमेशा के लिए हटाना है? किसी बड़े से पूछकर ही यहाँ से करो।",
   "chatWrongSubmission": "*अरे {name}!!!*💔\nयह इस एक्टिविटी के लिए सही तरह का काम नहीं है 🥺\n\nफ़ोटो या वीडियो भेजोगे तो {points} पॉइंट्स मिलेंगे 📷\n\nमुझे पता है, अगली बार और अच्छा होगा 💪",
-  "chatWrongSubmissionNoPoints": "*अरे {name}!!!*💔\nयह इस एक्टिविटी के लिए सही तरह का काम नहीं है 🥺\n\nफ़ोटो या वीडियो भेजोगे तो पॉइंट्स मिलेंगे 📷\n\nमुझे पता है, अगली बार और अच्छा होगा 💪"
+  "chatWrongSubmissionNoPoints": "*अरे {name}!!!*💔\nयह इस एक्टिविटी के लिए सही तरह का काम नहीं है 🥺\n\nफ़ोटो या वीडियो भेजोगे तो पॉइंट्स मिलेंगे 📷\n\nमुझे पता है, अगली बार और अच्छा होगा 💪",
+  "homePointsPill": "+{points} पॉइंट्स",
+  "classPointsPill": "+{points} पॉइंट्स",
+  "headerPoints": "{points, plural, =1{1 पॉइंट} other{{points} पॉइंट्स}}",
+  "classQuizQuestion": "सवाल {n}. {question}",
+  "galleryYouSuffix": "{name} (तुम)",
+  "projectShared": "{date} को शेयर किया"
 }

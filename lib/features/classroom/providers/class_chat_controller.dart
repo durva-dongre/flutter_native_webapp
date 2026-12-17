@@ -216,7 +216,11 @@ class ClassChatController extends ChangeNotifier {
     videoDone: _videoWatchedThisUnit && _videoProgressSaved,
     workSent: _submissionAcceptedThisUnit,
     feedbackValid: _feedback == FeedbackStage.valid,
-    quizPoints: _accumulatedQuizPoints,
+    // While the quiz runs: +1 for each right answer at once (/app/config
+    // quiz.points_per_correct_answer). Once saved, the Worker's number.
+    quizPoints: _quizProgressSaved
+        ? _accumulatedQuizPoints
+        : _quizCorrectCount * rules.quizPerCorrect,
   );
 
   int get startingPoints => _startingPoints;

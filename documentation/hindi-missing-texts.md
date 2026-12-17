@@ -4,7 +4,7 @@ These texts show in English when the app language is Hindi. The copy sheet ("Upd
 
 `{name}`, `{n}`, `{points}` and similar are filled in by the app. Keep them in the Hindi text. `\n` is a new line.
 
-Count: 137 (and 6 more that the app does not use, see below)
+Count: 131 (and 6 more that the app does not use, see below)
 
 | Screen | Key | English | File |
 |---|---|---|---|
@@ -83,7 +83,6 @@ Count: 137 (and 6 more that the app does not use, see below)
 | M-S · Class — submission card | `classCheck` | Check: {criteria} | `features/classroom/presentation/widgets/class_submission_card.dart` |
 | M-S · Class — submission card | `classScore` | Score: {score} | `features/classroom/presentation/widgets/class_submission_card.dart` |
 | M-S · Class — submission card | `classNoSubmissionPoints` | No submission points were added for this attempt. | `features/classroom/presentation/widgets/class_submission_card.dart` |
-| M-S · Class — submission card | `classPointsPill` | +{points} points | `features/classroom/presentation/widgets/class_submission_card.dart` |
 | M-S · Class — submission card | `classSubmissionHelp` | Submission Help | `features/classroom/presentation/widgets/class_submission_card.dart` |
 | M-C · Class — after the activity | `classWantToContinue` | Want to continue? | `features/classroom/presentation/widgets/class_reveal_widgets.dart` |
 | M-C · Class — after the activity | `classStartNext` | Start the next activity when you are ready. | `features/classroom/presentation/widgets/class_reveal_widgets.dart` |
@@ -97,7 +96,6 @@ Count: 137 (and 6 more that the app does not use, see below)
 | M-C · Class — after the activity | `classDidWell` | You did really well! 🎉 | `features/classroom/presentation/widgets/class_reveal_widgets.dart` |
 | M-C · Class — after the activity | `classFinishedForNow` | You've finished your activities for now. Come back soon for the next one! | `features/classroom/presentation/widgets/class_reveal_widgets.dart` |
 | M-C · Class — picture pieces | `classPictureSemantics` | Today's picture, {n} of 4 pieces | `features/classroom/presentation/widgets/picture_badge.dart` |
-| M-C · Class — quiz | `classQuizQuestion` | Q{n}. {question} | `features/classroom/presentation/widgets/class_quiz_cards.dart` |
 | M-C · Class — quiz | `classConfirm` | Confirm | `features/classroom/presentation/widgets/class_quiz_cards.dart` |
 | M-C · Class — quiz | `classCorrectPoints` | Correct! +{points} points | `features/classroom/presentation/widgets/class_quiz_cards.dart` |
 | M-C · Class — quiz | `classQuizDone` | Quiz done! | `features/classroom/presentation/widgets/class_quiz_cards.dart` |
@@ -122,7 +120,6 @@ Count: 137 (and 6 more that the app does not use, see below)
 | M-C · Class — after the activity | `classPicturePartTitle` | {n} of 4 pieces opened | `features/classroom/presentation/widgets/class_reveal_widgets.dart` |
 | M-C · Class — after the activity | `classPicturePartBody` | Finish each step to open the whole picture | `features/classroom/presentation/widgets/class_reveal_widgets.dart` |
 | M-C · Class — chat (TAP Buddy) | `chatVideoRepeat` | Points are given only the first time you watch the video 🎬\n\nNow it’s time to do the activity submission 🌟 | `features/classroom/providers/video_reward.dart` |
-| Header (all screens) | `headerPoints` | {points, plural, =1{1 Point} other{{points} Points}} | `shared/widgets/app_header.dart` |
 | M-S · Class — confirm submission | `classRightVideo` | Video · right kind for this activity | `features/classroom/presentation/widgets/submission_confirm_dialog.dart` |
 | M-S · Class — submission card | `classVideoNeeded` | 1 video needed | `features/classroom/presentation/widgets/class_submission_card.dart` |
 | M-S · Class — submission card | `classPhotoOrVideoNeeded` | 1 photo or video needed | `features/classroom/presentation/widgets/class_submission_card.dart` |
@@ -135,15 +132,12 @@ Count: 137 (and 6 more that the app does not use, see below)
 | M-GA · Gallery / M-GA-03 · Gallery — viewer | `galleryNotHereBody` | Share your work to show it to TAP students. | `features/gallery/presentation/gallery_view.dart, shared/widgets/gallery_viewer.dart` |
 | M-GA · Gallery | `galleryNotHerePoints` | Share it to earn +{points} points and show it to TAP students. | `features/gallery/presentation/gallery_view.dart` |
 | M-GA-03 · Gallery — viewer | `galleryWantToSharePoints` | Share it to earn +{points} points. | `shared/widgets/gallery_viewer.dart` |
-| M-GA · Gallery | `galleryYouSuffix` | {name} (You) | `features/gallery/presentation/gallery_view.dart` |
 | M-ME-01 · Me — project pop-up buttons | `meStartQuiz` | Start Quiz | `features/me/presentation/me_screen.dart` |
 | M-ME-01 · Me — project pop-up buttons | `meCheckFeedback` | Check Feedback | `features/me/presentation/me_screen.dart` |
 | M-ME-01 · Me — project pop-up buttons | `meReshareSubmission` | Reshare Submission | `features/me/presentation/me_screen.dart` |
-| M-ME-01 · Me — project pop-up | `projectShared` | Shared {date} | `features/me/presentation/project_sheet.dart` |
 | M-ME-01 · Me — project pop-up | `projectWarning` | You’ll get points only when you send your work as a photo or video 📷\nI know you’ll do better next time 💪 | `features/me/presentation/project_sheet.dart` |
 | M-ME-03 · Me — edit profile | `editProfileSaveFailed` | We could not save your changes. Please try again in a minute. | `features/settings/presentation/edit_profile_screen.dart` |
 | M-ME-01 · Me — project pop-up (status) | `projectWrongSubmission` | Wrong submission | `features/me/project_text.dart` |
-| M-GA · Gallery / M-F2 · Home — quiz pending / M-F2 · Home — send project / start_activity_card / submission_pending_card | `homePointsPill` | +{points} points | `features/gallery/presentation/gallery_view.dart, features/home/presentation/widgets/quiz_pending_card.dart, features/home/presentation/widgets/send_project_card.dart, features/home/presentation/widgets/start_activity_card.dart, features/home/presentation/widgets/submission_pending_card.dart` |
 | M-S · Class — add your work | `classVideoOption` | Video | `features/classroom/presentation/widgets/media_source_sheet.dart` |
 
 ## In the arb file but not used in the app
