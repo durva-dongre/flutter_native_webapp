@@ -44,7 +44,7 @@ void main() {
       'Hindi',
       'Is a brother or sister also using TAP?',
       'Phone number',
-      'Verified ✓',
+      'Confirmed ✓',
       'Save and continue',
     ]) {
       expect(find.text(t), findsOneWidget, reason: t);

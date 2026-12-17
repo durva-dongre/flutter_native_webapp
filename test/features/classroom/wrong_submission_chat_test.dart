@@ -15,16 +15,16 @@ void main() {
     expect(
       _en.chatWrongSubmission('Asha', 10),
       '*Oh no Asha!!!*💔\n'
-      'You did not submit the work correctly🥺\n\n'
-      'You will get 10 points only if you submit your work as photo/video📷\n\n'
-      'I know you will do better next time 💪',
+      'This isn’t the right kind of work for this activity 🥺\n\n'
+      'You’ll get 10 points only when you send your work as a photo or video 📷\n\n'
+      'I know you’ll do better next time 💪',
     );
   });
 
   test('the points are not known: the same words, no number', () {
     expect(
       _en.chatWrongSubmissionNoPoints('Asha'),
-      contains('You will get points only if you submit'),
+      contains('You’ll get points only when you send'),
     );
   });
 

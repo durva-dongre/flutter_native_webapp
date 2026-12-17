@@ -38,7 +38,6 @@ Count: 161
 | `homeSeeYouNextWeek` | See you next week champ with a new activity video! |
 | `homeLetsGo` | Let's go 🎉 |
 | `homeStartQuiz` | Start Quiz |
-| `homeFeedbackReady` | Feedback ready |
 | `homeFeedbackReadyText` | Your feedback is ready! Tap to see what I think. |
 | `homeFeedbackWaitingText` | I'm looking at your work. Please wait, and come back later to see my feedback.\n\nPoints will be provided after feedback. |
 | `homeSeeFeedback` | See feedback |

@@ -803,7 +803,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVerified.
   ///
   /// In en, this message translates to:
-  /// **'Verified'**
+  /// **'Confirmed'**
   String get settingsVerified;
 
   /// No description provided for @classFileReadFailed.
@@ -1091,13 +1091,13 @@ abstract class AppLocalizations {
   /// No description provided for @classPanelPieces3.
   ///
   /// In en, this message translates to:
-  /// **'3 of 4 pieces uncovered. Almost there!'**
+  /// **'You have 3 of 4 pieces. Almost there!'**
   String get classPanelPieces3;
 
   /// No description provided for @classPanelOneQuiz.
   ///
   /// In en, this message translates to:
-  /// **'1 piece unlocked! 🎉\nComplete the quiz to unlock piece 2'**
+  /// **'1 piece collected! 🎉\nFinish the quiz to get piece 2'**
   String get classPanelOneQuiz;
 
   /// No description provided for @classPanelTwoSend.
@@ -1109,7 +1109,7 @@ abstract class AppLocalizations {
   /// No description provided for @classPanelJustOne.
   ///
   /// In en, this message translates to:
-  /// **'Just 1 piece left!\nSee your results to unlock it.'**
+  /// **'Just 1 piece left!\nSee your results to get it.'**
   String get classPanelJustOne;
 
   /// No description provided for @classPanelComplete.
@@ -1385,13 +1385,13 @@ abstract class AppLocalizations {
   /// TAP Buddy, a work that is not valid (Figma M-C25A). The points are the config's.
   ///
   /// In en, this message translates to:
-  /// **'*Oh no {name}!!!*💔\nYou did not submit the work correctly🥺\n\nYou will get {points} points only if you submit your work as photo/video📷\n\nI know you will do better next time 💪'**
+  /// **'*Oh no {name}!!!*💔\nThis isn’t the right kind of work for this activity 🥺\n\nYou’ll get {points} points only when you send your work as a photo or video 📷\n\nI know you’ll do better next time 💪'**
   String chatWrongSubmission(String name, int points);
 
   /// The same, when the points are not known.
   ///
   /// In en, this message translates to:
-  /// **'*Oh no {name}!!!*💔\nYou did not submit the work correctly🥺\n\nYou will get points only if you submit your work as photo/video📷\n\nI know you will do better next time 💪'**
+  /// **'*Oh no {name}!!!*💔\nThis isn’t the right kind of work for this activity 🥺\n\nYou’ll get points only when you send your work as a photo or video 📷\n\nI know you’ll do better next time 💪'**
   String chatWrongSubmissionNoPoints(String name);
 
   /// No description provided for @profileWelcome.
@@ -1967,7 +1967,7 @@ abstract class AppLocalizations {
   /// Design M-ME-04, Settings. Screen only: nothing is saved yet)
   ///
   /// In en, this message translates to:
-  /// **'Deactivate Account'**
+  /// **'Pause Account'**
   String get settingsDeactivate;
 
   /// Design M-ME-04, Settings. Screen only: nothing is saved yet)

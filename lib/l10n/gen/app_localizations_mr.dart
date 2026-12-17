@@ -394,7 +394,7 @@ class AppLocalizationsMr extends AppLocalizations {
   String get settingsPhone => 'Phone number';
 
   @override
-  String get settingsVerified => 'Verified';
+  String get settingsVerified => 'Confirmed';
 
   @override
   String get classFileReadFailed =>
@@ -562,11 +562,11 @@ class AppLocalizationsMr extends AppLocalizations {
   String get classPanelPieces2 => '2 of 4 pieces collected — halfway!';
 
   @override
-  String get classPanelPieces3 => '3 of 4 pieces uncovered. Almost there!';
+  String get classPanelPieces3 => 'You have 3 of 4 pieces. Almost there!';
 
   @override
   String get classPanelOneQuiz =>
-      '1 piece unlocked! 🎉\nComplete the quiz to unlock piece 2';
+      '1 piece collected! 🎉\nFinish the quiz to get piece 2';
 
   @override
   String get classPanelTwoSend =>
@@ -574,7 +574,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get classPanelJustOne =>
-      'Just 1 piece left!\nSee your results to unlock it.';
+      'Just 1 piece left!\nSee your results to get it.';
 
   @override
   String get classPanelComplete =>
@@ -754,12 +754,12 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String chatWrongSubmission(String name, int points) {
-    return '*Oh no $name!!!*💔\nYou did not submit the work correctly🥺\n\nYou will get $points points only if you submit your work as photo/video📷\n\nI know you will do better next time 💪';
+    return '*Oh no $name!!!*💔\nThis isn’t the right kind of work for this activity 🥺\n\nYou’ll get $points points only when you send your work as a photo or video 📷\n\nI know you’ll do better next time 💪';
   }
 
   @override
   String chatWrongSubmissionNoPoints(String name) {
-    return '*Oh no $name!!!*💔\nYou did not submit the work correctly🥺\n\nYou will get points only if you submit your work as photo/video📷\n\nI know you will do better next time 💪';
+    return '*Oh no $name!!!*💔\nThis isn’t the right kind of work for this activity 🥺\n\nYou’ll get points only when you send your work as a photo or video 📷\n\nI know you’ll do better next time 💪';
   }
 
   @override
@@ -1113,7 +1113,7 @@ class AppLocalizationsMr extends AppLocalizations {
   }
 
   @override
-  String get settingsDeactivate => 'Deactivate Account';
+  String get settingsDeactivate => 'Pause Account';
 
   @override
   String get settingsDelete => 'Delete Account';

@@ -39,7 +39,7 @@ void main() {
       'Read messages aloud',
       'Theme',
       'Your account',
-      'Deactivate Account',
+      'Pause Account',
       'Delete Account',
     ]) {
       expect(find.text(t), findsOneWidget, reason: t);

@@ -131,10 +131,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeStartActivity => 'एक्टिविटी शुरू करो';
 
   @override
-  String get homeFeedbackReady => 'Feedback ready';
+  String get homeFeedbackReady => 'TAP Buddy ने अपनी राय साझा कर दी';
 
   @override
-  String get homePendingFeedback => 'फ़ीडबैक बाकी है';
+  String get homePendingFeedback => 'TAP Buddy की राय बाकी है';
 
   @override
   String get homeFeedbackReadyText =>
@@ -392,7 +392,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsPhone => 'फ़ोन नंबर';
 
   @override
-  String get settingsVerified => 'वेरिफ़ाइड';
+  String get settingsVerified => 'पक्का हो गया';
 
   @override
   String get classFileReadFailed =>
@@ -753,12 +753,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String chatWrongSubmission(String name, int points) {
-    return '*Oh no $name!!!*💔\nYou did not submit the work correctly🥺\n\nYou will get $points points only if you submit your work as photo/video📷\n\nI know you will do better next time 💪';
+    return '*अरे $name!!!*💔\nयह इस एक्टिविटी के लिए सही तरह का काम नहीं है 🥺\n\nफ़ोटो या वीडियो भेजोगे तो $points पॉइंट्स मिलेंगे 📷\n\nमुझे पता है, अगली बार और अच्छा होगा 💪';
   }
 
   @override
   String chatWrongSubmissionNoPoints(String name) {
-    return '*Oh no $name!!!*💔\nYou did not submit the work correctly🥺\n\nYou will get points only if you submit your work as photo/video📷\n\nI know you will do better next time 💪';
+    return '*अरे $name!!!*💔\nयह इस एक्टिविटी के लिए सही तरह का काम नहीं है 🥺\n\nफ़ोटो या वीडियो भेजोगे तो पॉइंट्स मिलेंगे 📷\n\nमुझे पता है, अगली बार और अच्छा होगा 💪';
   }
 
   @override
@@ -984,10 +984,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get meYourLevel => 'तुम्हारा लेवल';
 
   @override
-  String get meSkillsTitle => 'तुम्हारी खूबियाँ ✨';
+  String get meSkillsTitle => 'तुम इनमें और अच्छे हो रहे हो ✨';
 
   @override
-  String get meSkillsNone => 'तुम्हारी खूबियाँ यहाँ दिखेंगी';
+  String get meSkillsNone => 'तुम जिसमें अच्छे हो, वह यहाँ दिखेगा';
 
   @override
   String get meSkill1 => '💡 नई चीज़ें बनाना';
@@ -1161,7 +1161,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String projectWarningPoints(int points) {
-    return '$points पॉइंट्स तभी मिलेंगे जब तुम अपना काम फ़ोटो या वीडियो में भेजो 📷\nमुझे पता है, अगली बार और अच्छा होगा 💪';
+    return 'फ़ोटो या वीडियो भेजोगे तो $points पॉइंट्स मिलेंगे 📷\nमुझे पता है, अगली बार और अच्छा होगा 💪';
   }
 
   @override

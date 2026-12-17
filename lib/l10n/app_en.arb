@@ -178,7 +178,7 @@
   "settingsYes": "Yes",
   "settingsNo": "No",
   "settingsPhone": "Phone number",
-  "settingsVerified": "Verified",
+  "settingsVerified": "Confirmed",
   "classFileReadFailed": "Couldn't read that file. Please try again.",
   "classFileAccessFailed": "Couldn't access that. Please try again.",
   "classTodaysActivity": "TODAY'S ACTIVITY 🏎️🏎️",
@@ -271,10 +271,10 @@
   "classPanelPieces0": "Finish each step to collect all the puzzle pieces!",
   "classPanelPieces1": "1 piece open! 🎉\nSend your work to open piece 2",
   "classPanelPieces2": "2 of 4 pieces collected — halfway!",
-  "classPanelPieces3": "3 of 4 pieces uncovered. Almost there!",
-  "classPanelOneQuiz": "1 piece unlocked! 🎉\nComplete the quiz to unlock piece 2",
+  "classPanelPieces3": "You have 3 of 4 pieces. Almost there!",
+  "classPanelOneQuiz": "1 piece collected! 🎉\nFinish the quiz to get piece 2",
   "classPanelTwoSend": "Halfway there! 2 pieces open\nAdd your work to open piece 3.",
-  "classPanelJustOne": "Just 1 piece left!\nSee your results to unlock it.",
+  "classPanelJustOne": "Just 1 piece left!\nSee your results to get it.",
   "classPanelComplete": "Congratulations!!! 🥳\nYou completed the puzzle!\nYou did a great job, champion! I am so proud of you 👏",
   "@classPictureSemantics": {
     "placeholders": {
@@ -428,7 +428,7 @@
       }
     }
   },
-  "chatWrongSubmission": "*Oh no {name}!!!*💔\nYou did not submit the work correctly🥺\n\nYou will get {points} points only if you submit your work as photo/video📷\n\nI know you will do better next time 💪",
+  "chatWrongSubmission": "*Oh no {name}!!!*💔\nThis isn’t the right kind of work for this activity 🥺\n\nYou’ll get {points} points only when you send your work as a photo or video 📷\n\nI know you’ll do better next time 💪",
   "@chatWrongSubmission": {
     "description": "TAP Buddy, a work that is not valid (Figma M-C25A). The points are the config's.",
     "placeholders": {
@@ -440,7 +440,7 @@
       }
     }
   },
-  "chatWrongSubmissionNoPoints": "*Oh no {name}!!!*💔\nYou did not submit the work correctly🥺\n\nYou will get points only if you submit your work as photo/video📷\n\nI know you will do better next time 💪",
+  "chatWrongSubmissionNoPoints": "*Oh no {name}!!!*💔\nThis isn’t the right kind of work for this activity 🥺\n\nYou’ll get points only when you send your work as a photo or video 📷\n\nI know you’ll do better next time 💪",
   "@chatWrongSubmissionNoPoints": {
     "description": "The same, when the points are not known.",
     "placeholders": {
@@ -775,7 +775,7 @@
       }
     }
   },
-  "settingsDeactivate": "Deactivate Account",
+  "settingsDeactivate": "Pause Account",
   "@settingsDeactivate": {
     "description": "Design M-ME-04, Settings. Screen only: nothing is saved yet)"
   },

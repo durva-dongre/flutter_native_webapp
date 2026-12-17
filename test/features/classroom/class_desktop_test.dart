@@ -267,7 +267,7 @@ void main() {
     await _pump(t, const PicturePanelDesktop(unitIndex: 0, pieces: 3));
     expect(find.textContaining('Just 1 piece left!'), findsOneWidget);
     expect(
-      find.textContaining('See your results to unlock it.'),
+      find.textContaining('See your results to get it.'),
       findsOneWidget,
     );
   });
