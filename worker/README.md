@@ -1,4 +1,5 @@
 # TapApp Worker Middleware
+import { readJson } from '../support/json';
 
 A single Cloudflare Worker fronting Frappe, GCS, R2, BigQuery, and the AI provider,
 built from `TapApp_Worker_Build_Plan.md`. Implements `API_Contract.md` /

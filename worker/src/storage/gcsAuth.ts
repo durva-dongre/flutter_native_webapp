@@ -55,20 +55,39 @@ export async function getGoogleAccessToken(sa: ServiceAccount, scope: string): P
   return json.access_token;
 }
 
-const TOKEN_CACHE_NAMESPACE = "google-oauth-token";
+/**
+ * FIX (Cache API on workers.dev): previously used `caches.open()`, which throws
+ * unconditionally on a bare *.workers.dev subdomain — this would crash every call
+ * path that needs a Google OAuth2 token (GCS signed uploads/reads, BQ inserts).
+ * Replaced with the same in-memory Map pattern used throughout cache/*.ts (see
+ * cache/idempotency.ts). Module-scoped, so it persists for the isolate's lifetime.
+ */
+interface TokenEntry {
+  token: string;
+  expiresAtMs: number;
+}
+
+const tokenStore = new Map<string, TokenEntry>();
 const TOKEN_SAFETY_MARGIN_SECONDS = 120;
 
-export async function getGoogleAccessTokenCached(sa: ServiceAccount, scope: string): Promise<string> {
-  const cache = await caches.open(TOKEN_CACHE_NAMESPACE);
-  const cacheKey = new Request(
-    `https://oauth-token.internal/${encodeURIComponent(sa.client_email)}/${encodeURIComponent(scope)}`
-  );
+function sweepExpired(nowMs: number): void {
+  if (tokenStore.size < 100) return;
+  for (const [key, entry] of tokenStore) {
+    if (entry.expiresAtMs <= nowMs) tokenStore.delete(key);
+  }
+}
 
-  const hit = await cache.match(cacheKey);
-  if (hit) return hit.text();
+export async function getGoogleAccessTokenCached(sa: ServiceAccount, scope: string): Promise<string> {
+  const cacheKey = `${sa.client_email}:${scope}`;
+  const nowMs = Date.now();
+
+  const hit = tokenStore.get(cacheKey);
+  if (hit && hit.expiresAtMs > nowMs) return hit.token;
 
   const token = await getGoogleAccessToken(sa, scope);
-  const ttl = 3600 - TOKEN_SAFETY_MARGIN_SECONDS;
-  await cache.put(cacheKey, new Response(token, { headers: { "Cache-Control": `max-age=${ttl}` } }));
+  const ttlMs = (3600 - TOKEN_SAFETY_MARGIN_SECONDS) * 1000;
+
+  sweepExpired(nowMs);
+  tokenStore.set(cacheKey, { token, expiresAtMs: nowMs + ttlMs });
   return token;
 }

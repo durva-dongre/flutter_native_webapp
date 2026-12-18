@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
-import { mintStudentToken, mintPhoneToken, verifySessionToken } from '../../src/auth/sessionToken';
-import * as hmacModule from '../../src/auth/hmac';
+import { mintStudentToken, mintPhoneToken, verifySessionToken } from '../../auth/sessionToken';
+import * as hmacModule from '../../auth/hmac';
 import { baseEnv, makeExpiredStudentToken, makeExpiredPhoneToken } from '../support/fixtures';
-import { base64urlEncode } from '../../src/auth/hmac';
+import { base64urlEncode } from '../../auth/hmac';
 
 const testEnv = baseEnv();
 

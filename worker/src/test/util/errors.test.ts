@@ -1,6 +1,7 @@
+import { readJson } from '../support/json';
 import { describe, it, expect } from 'vitest';
-import { ok, fail, failFromAppError } from '../../src/util/errors';
-import { AppError, invalidInput } from '../../src/env';
+import { ok, fail, failFromAppError } from '../../util/errors';
+import { AppError, invalidInput } from '../../env';
 
 // stripUndefined isn't exported directly; test it through ok()'s data stripping,
 // plus exercise the array/object-nesting nuances via crafted inputs passed to ok().
@@ -10,26 +11,26 @@ describe('ok()', () => {
     const res = ok({ x: 1 });
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toBe('application/json; charset=utf-8');
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body).toEqual({ ok: true, data: { x: 1 } });
   });
 
   it('strips top-level undefined values from data', async () => {
     const res = ok({ x: 1, y: undefined });
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data).toEqual({ x: 1 });
     expect(body.data).not.toHaveProperty('y');
   });
 
   it('strips nested undefined values', async () => {
     const res = ok({ a: { b: undefined, c: 1 } });
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data).toEqual({ a: { c: 1 } });
   });
 
   it('preserves null, distinct from undefined', async () => {
     const res = ok({ a: null });
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data).toEqual({ a: null });
   });
 
@@ -46,7 +47,7 @@ describe('ok()', () => {
 
   it('strips undefined from an object nested inside an array', async () => {
     const res = ok({ list: [{ a: undefined, b: 1 }] });
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.list).toEqual([{ b: 1 }]);
   });
 
@@ -59,14 +60,14 @@ describe('ok()', () => {
 describe('fail()', () => {
   it('omits sub_code entirely when not provided', async () => {
     const res = fail('INVALID_INPUT', 'bad field', 400);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body).toEqual({ ok: false, error: { code: 'INVALID_INPUT', message: 'bad field' } });
     expect(body.error).not.toHaveProperty('sub_code');
   });
 
   it('includes sub_code when provided', async () => {
     const res = fail('CONFLICT', 'cap reached', 409, 'weekly_cap');
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body).toEqual({ ok: false, error: { code: 'CONFLICT', message: 'cap reached', sub_code: 'weekly_cap' } });
   });
 });
@@ -76,13 +77,13 @@ describe('failFromAppError', () => {
     const err = new AppError('UNAUTHORIZED', 'nope', 401, 'bad_token');
     const res = failFromAppError(err);
     expect(res.status).toBe(401);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body).toEqual({ ok: false, error: { code: 'UNAUTHORIZED', message: 'nope', sub_code: 'bad_token' } });
   });
 
   it('omits sub_code when the AppError has none', async () => {
     const res = failFromAppError(invalidInput('x'));
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error).not.toHaveProperty('sub_code');
   });
 });

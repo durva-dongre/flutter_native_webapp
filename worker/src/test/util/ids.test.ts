@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { newId, isValidIdempotencyKey, slugify } from '../../src/util/ids';
+import { newId, isValidIdempotencyKey, slugify } from '../../util/ids';
 
 describe('isValidIdempotencyKey', () => {
   it.each([

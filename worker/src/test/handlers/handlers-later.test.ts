@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { env, createExecutionContext, waitOnExecutionContext } from 'cloudflare:test';
-import { handleRequest } from '../../src/router';
+import { handleRequest } from '../../router';
 import { baseEnv, makeStudentToken } from '../support/fixtures';
 import { installFetchMock, type FetchMockHandle } from '../support/mocks';
+import { readJson } from '../support/json';
 
 let fetchMock: FetchMockHandle;
 afterEach(() => {
@@ -30,13 +31,23 @@ async function callAuthed(token: string, body: unknown, testEnv: any) {
 }
 
 describe('POST /submission/do_later', () => {
-  it('missing/malformed assignment_id -> 400', async () => {
+  it('missing assignment_id -> 400', async () => {
     fetchMock = installFetchMock();
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`dl1-${crypto.randomUUID()}`, testEnv);
     const res = await callAuthed(token, {}, testEnv);
     expect(res.status).toBe(400);
-    const body = await res.json();
+    const body = await readJson(res);
+    expect(body.error.message).toBe('assignment_id missing or malformed');
+  });
+
+  it('too-short assignment_id (below the 3-char minimum) -> 400', async () => {
+    fetchMock = installFetchMock();
+    const testEnv = mergedEnv();
+    const token = await makeStudentToken(`dl1b-${crypto.randomUUID()}`, testEnv);
+    const res = await callAuthed(token, { assignment_id: 'A1' }, testEnv);
+    expect(res.status).toBe(400);
+    const body = await readJson(res);
     expect(body.error.message).toBe('assignment_id missing or malformed');
   });
 
@@ -45,10 +56,10 @@ describe('POST /submission/do_later', () => {
     const dbSpy = vi.spyOn(env.DB, 'prepare');
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`dl2-${crypto.randomUUID()}`, testEnv);
-    const res = await callAuthed(token, { assignment_id: 'A1' }, testEnv);
+    const res = await callAuthed(token, { assignment_id: 'CAATA3-U01-A01' }, testEnv);
     expect(res.status).toBe(200);
     expect(fetchMock.callCountFor('tap_lms.tap_app.api')).toBe(0);
-    // DB calls happen for config refresh, which is unrelated — assert no gallery-table writes by checking status only
+    // DB calls happen for config refresh, which is unrelated — assert success by status only
     dbSpy.mockRestore();
   });
 
@@ -56,8 +67,8 @@ describe('POST /submission/do_later', () => {
     fetchMock = installFetchMock();
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`dl3-${crypto.randomUUID()}`, testEnv);
-    const res = await callAuthed(token, { assignment_id: 'A1' }, testEnv);
-    const body = await res.json();
+    const res = await callAuthed(token, { assignment_id: 'CAATA3-U01-A01' }, testEnv);
+    const body = await readJson(res);
     expect(body.data.context).toBe('program');
   });
 
@@ -65,7 +76,7 @@ describe('POST /submission/do_later', () => {
     fetchMock = installFetchMock();
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`dl4-${crypto.randomUUID()}`, testEnv);
-    const res = await callAuthed(token, { assignment_id: 'A1', context: 'bogus' }, testEnv);
+    const res = await callAuthed(token, { assignment_id: 'CAATA3-U01-A01', context: 'bogus' }, testEnv);
     expect(res.status).toBe(400);
   });
 
@@ -73,8 +84,8 @@ describe('POST /submission/do_later', () => {
     fetchMock = installFetchMock();
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`dl5-${crypto.randomUUID()}`, testEnv);
-    const res = await callAuthed(token, { assignment_id: 'A1', context: 'event' }, testEnv);
-    const body = await res.json();
-    expect(body.data).toEqual({ assignment_id: 'A1', context: 'event', status: 'later' });
+    const res = await callAuthed(token, { assignment_id: 'CAATA3-U01-A01', context: 'event' }, testEnv);
+    const body = await readJson(res);
+    expect(body.data).toEqual({ assignment_id: 'CAATA3-U01-A01', context: 'event', status: 'later' });
   });
 });

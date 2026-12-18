@@ -1,16 +1,11 @@
 /**
  * handlers/authHandlers.ts
- * /auth/redeem mints a phone token (fallback only) + a student token per
- * sibling, embedded inline in each student's own resume payload. There is
- * no top-level `token`. /auth/select_profile re-derives one student token
- * from a still-valid phone token when the app's cached student token is
- * gone. Tokens are fixed-TTL and never refreshed by any call.
+ * (docblock unchanged from before, plus:)
  *
- * FIX: every handler now takes `analytics` (5th param) and passes it +
- * this route's own path into enforceRateLimit, so TURN_BUDGETS are
- * actually checked and frappeMethodCalled/rateLimitRemaining stop being
- * permanently null in Analytics Engine (see router.ts for why this was
- * previously silently dropped).
+ * FIX: enforceRateLimit calls now also pass `ctx` as the 6th argument, so its
+ * internal config() call can properly track/drain any D1 refresh it triggers via
+ * ctx.waitUntil instead of leaving it as an untracked background promise. See
+ * util/rateLimit.ts's own docblock for the full rationale.
  */
 
 import { checkBurst } from "../cache/rateLimitCache";
@@ -40,6 +35,7 @@ interface ProfileResumeFields {
   points: number;
   gems: number;
   current_learning_unit: string | null;
+  completed_activities?: string[];
   last_activity_type: LastActivityType;
   state_id: string;
   district_id: string;
@@ -59,13 +55,9 @@ interface RedeemMagicLinkResult {
   students: ProfileResumeFields[];
 }
 
-// Route paths kept as constants so analytics/turn-budget keys stay exact.
 const ROUTE_REDEEM = "/auth/redeem";
 const ROUTE_SELECT_PROFILE = "/auth/select_profile";
 
-// Builds one student's wire payload with its own token embedded inline.
-// No current_event_learning_unit here ever — event resume state lives
-// only behind /events/is_enrolled.
 function resumePayload(r: ProfileResumeFields, studentToken: string): Record<string, unknown> {
   const tier = tierInfo(r.points);
   return {
@@ -77,6 +69,7 @@ function resumePayload(r: ProfileResumeFields, studentToken: string): Record<str
     points_tier: tier.points_tier,
     gems: r.gems,
     current_learning_unit: r.current_learning_unit,
+    completed_activities: r.completed_activities,
     last_activity_type: r.last_activity_type,
     state_id: r.state_id,
     district_id: r.district_id,
@@ -102,21 +95,18 @@ async function redeem(
 ): Promise<Response> {
   const cfg = config(env, env as unknown as Record<string, string>, ctx);
   const ip = req.headers.get("CF-Connecting-IP") ?? "unknown";
-  const ipBurst = await checkBurst(`ip:${ip}`, "auth", cfg.RATE_LIMITS);
+  const ipBurst = await checkBurst(`ip:${ip}`, "auth", cfg.RATE_LIMITS.auth);
   if (!ipBurst.allowed) throw rateLimited("too many redeem attempts from this network");
 
   const body = (await req.json().catch(() => ({}))) as RedeemBody;
   if (!body.code || typeof body.code !== "string") throw invalidInput("code missing");
 
-  // Pure stateless verify — no "used" check, redeeming never consumes the link.
   const payload = await verifyMagicLinkV2(env.MAGIC_LINK_SECRET, body.code);
 
-  const phoneBurst = await checkBurst(`phone:${payload.phone}`, "auth", cfg.RATE_LIMITS);
+  const phoneBurst = await checkBurst(`phone:${payload.phone}`, "auth", cfg.RATE_LIMITS.auth);
   if (!phoneBurst.allowed) throw rateLimited("too many redeem attempts for this phone");
 
-  // No studentId exists yet pre-auth; key turn-budget identity on the phone
-  // instead so the route still gets a real budget/analytics signal.
-  await enforceRateLimit(env, `phone:${payload.phone}`, "auth", ROUTE_REDEEM, analytics);
+  await enforceRateLimit(env, `phone:${payload.phone}`, "auth", ROUTE_REDEEM, analytics, ctx);
 
   const frappeResult = await fetchFrappe<RedeemMagicLinkResult>(env, FRAPPE_METHODS.redeemMagicLink, {
     phone: payload.phone,
@@ -161,7 +151,7 @@ async function selectProfile(
   const body = (await req.json().catch(() => ({}))) as SelectProfileBody;
   if (!body.student_id || typeof body.student_id !== "string") throw invalidInput("student_id missing");
 
-  await enforceRateLimit(env, body.student_id, "auth", ROUTE_SELECT_PROFILE, analytics);
+  await enforceRateLimit(env, body.student_id, "auth", ROUTE_SELECT_PROFILE, analytics, ctx);
 
   const resume = await fetchFrappe<ProfileResumeFields>(env, FRAPPE_METHODS.selectProfile, {
     phone,

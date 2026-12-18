@@ -2,6 +2,37 @@
  * config/index.ts — resolves effective config. D1 is read at most once per isolate per
  * CONFIG_REFRESH_SECONDS, refreshed in the background via ctx.waitUntil so no request
  * ever blocks on it. Handlers call config(env, env, ctx) — never read env vars directly.
+ *
+ * TEST-ISOLATION NOTE: this module's cache state (cachedOverrides / cachedAt /
+ * refreshInFlight) is reset before every test via __resetConfigCacheForTests (see
+ * cache/testHooks.ts and test/setup.ts), the same way every cache/*.ts module resets
+ * its own in-memory Map.
+ *
+ * FIX (this revision) — "Isolated storage failed" / "Failed to pop isolated storage
+ * stack frame" cross-test corruption: __resetConfigCacheForTests previously only
+ * dropped the `refreshInFlight` reference without waiting for it. If a test triggered
+ * a background D1 refresh (via a real ExecutionContext passed to config()) and never
+ * itself awaited waitOnExecutionContext(ctx) before the test ended, that refresh's
+ * promise kept running — still holding a live D1 statement — against a D1 binding
+ * that the NEXT test's beforeEach (test/setup.ts) had already DROPped and recreated
+ * out from under it. That race is what corrupted the isolated-storage stack frame and
+ * surfaced as a confusing crash on whatever unrelated test happened to be running at
+ * the moment the stale promise settled (config.test.ts, handlers-chat.test.ts,
+ * handlers-telemetry.test.ts, rateLimitUtil.test.ts in the observed run — none of
+ * which actually caused the corruption themselves).
+ *
+ * __resetConfigCacheForTests is now ASYNC and, before dropping the reference, awaits
+ * the in-flight refresh promise (swallowing any error, since refreshFromD1 already
+ * catches its own errors internally and this is purely about sequencing, not about
+ * propagating a refresh failure into an unrelated test). This guarantees that by the
+ * time this reset resolves, no stale D1 call from a PRIOR test's refresh is still in
+ * flight, so the next test's D1 DROP/CREATE in test/setup.ts can never race it.
+ *
+ * cache/testHooks.ts's resetAllInMemoryCachesForTests is updated correspondingly to
+ * await this (it already awaits nothing else, since every other cache reset is
+ * synchronous — see that file's own docblock), and test/setup.ts already awaits
+ * resetAllInMemoryCachesForTests(), so this fix requires no change to call sites
+ * beyond those two files.
  */
 
 import { DEFAULT_CONFIG, RUNTIME_OVERRIDABLE_KEYS, GALLERY_SCOPE_FIELDS, type ConfigSchema, type GalleryCascadeStep } from "./defaults";
@@ -100,11 +131,11 @@ export function assertConfigValid(cfg: ConfigSchema): void {
   if (cfg.GALLERY_SORT !== "recent" && cfg.GALLERY_SORT !== "updated") {
     throw new Error("GALLERY_SORT must be 'recent' or 'updated'");
   }
-  if (cfg.GALLERY_ROW_CACHE_SECONDS > cfg.PRESIGN_EXPIRY_SECONDS) {
-    throw new Error("GALLERY_ROW_CACHE_SECONDS must be <= PRESIGN_EXPIRY_SECONDS");
-  }
   if (cfg.GALLERY_PAGE_CACHE_SECONDS > cfg.PRESIGN_EXPIRY_SECONDS) {
     throw new Error("GALLERY_PAGE_CACHE_SECONDS must be <= PRESIGN_EXPIRY_SECONDS");
+  }
+  if (cfg.GALLERY_ROW_CACHE_SECONDS > cfg.PRESIGN_EXPIRY_SECONDS) {
+    throw new Error("GALLERY_ROW_CACHE_SECONDS must be <= PRESIGN_EXPIRY_SECONDS");
   }
   if (cfg.GALLERY_LEVEL_EMPTY_CACHE_SECONDS > cfg.GALLERY_PAGE_CACHE_SECONDS) {
     throw new Error(
@@ -126,4 +157,29 @@ export function assertConfigValid(cfg: ConfigSchema): void {
   if (cfg.STUDENT_TOKEN_TTL_SECONDS <= 0 || cfg.PHONE_TOKEN_TTL_SECONDS <= 0) {
     throw new Error("STUDENT_TOKEN_TTL_SECONDS and PHONE_TOKEN_TTL_SECONDS must be positive");
   }
+}
+
+/**
+ * Test-only: see cache/testHooks.ts and test/setup.ts, which call this once before
+ * every test. ASYNC (see module docblock "FIX (this revision)" above): before
+ * dropping the cached state, this awaits any refresh currently in flight so that a
+ * stale D1 call from a PRIOR test can never still be running when the NEXT test's
+ * beforeEach drops and recreates the D1 schema out from under it. The await is
+ * wrapped so a refresh failure (refreshFromD1 already catches its own errors
+ * internally, so this is defense-in-depth) can never propagate into an unrelated
+ * test's beforeEach. Never called from production code.
+ */
+export async function __resetConfigCacheForTests(): Promise<void> {
+  const pending = refreshInFlight;
+  if (pending) {
+    try {
+      await pending;
+    } catch {
+      // refreshFromD1 already swallows its own errors; this catch exists purely so
+      // that an unexpected throw here can never fail an unrelated test's beforeEach.
+    }
+  }
+  cachedOverrides = {};
+  cachedAt = 0;
+  refreshInFlight = null;
 }

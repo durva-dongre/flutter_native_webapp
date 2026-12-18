@@ -1,12 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { readJson } from '../support/json';
 import {
   parseServiceAccountJson,
   importRsaPrivateKey,
   getGoogleAccessToken,
   getGoogleAccessTokenCached,
-} from '../../src/storage/gcsAuth';
-import { TEST_RSA_PRIVATE_KEY_PEM, base64urlDecode as _unused } from '../support/fixtures';
-import { base64urlDecode } from '../../src/auth/hmac';
+} from '../../storage/gcsAuth';
+import { TEST_RSA_PRIVATE_KEY_PEM } from '../support/fixtures'; 
+import { base64urlDecode } from '../../auth/hmac';
 import { installFetchMock, mockGoogleOAuthToken, type FetchMockHandle } from '../support/mocks';
 
 beforeEach(() => {

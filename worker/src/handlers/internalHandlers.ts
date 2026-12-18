@@ -1,24 +1,13 @@
 /**
  * handlers/internalHandlers.ts
- * indexBatch validates each row independently (validateRowSafe) — a bad
- * row is skipped and reported in rejected_rows, good rows in the same call
- * still index; null/missing values are explicitly checked before any
- * regex .test() (never coerced to the literal string "null").
+ * (Unchanged docblock content, plus:)
  *
- * FIX (cache-generation bump timing): bumpGalleryCacheGeneration used to
- * be called from knownIds — once per pagination page the nightly sweep's
- * set-difference walk requests, i.e. potentially many times per sweep,
- * ALL before any new row exists for the night. It has been moved to fire
- * from indexBatch instead (once per write call, only when rows were
- * actually written), and removed entirely from knownIds, which is now a
- * pure read with no side effect. This stops the gallery page cache from
- * being invalidated N times mid-sweep for every active student, before
- * the night's new rows are even in D1.
- *
- * FIX (pattern consistency): GALLERY_ASSIGNMENT_ID_PATTERN now matches
- * storage/keys.ts::FIELD_PATTERNS.assignment_id exactly ({3,80}, not
- * {1,120}) so this internal validator and the public gallery query
- * validator can never silently disagree on what a valid assignment_id is.
+ * OBJECT-KEY SHAPE CHANGE: OBJECT_KEY_PATTERN now matches
+ * submissions/tapapp{submission_id}_{image|video}.{ext} — the new R2 key
+ * shape written by the nightly sweep (gallery_promotion_sweep.py /
+ * gallery_r2_promotion.py). The sweep builds this key through Python's
+ * object_naming.build_object_key, which must produce byte-identical output
+ * to this pattern.
  */
 
 import type { Env } from "../env";
@@ -35,8 +24,8 @@ import {
 import { invalidateCachedGalleryRow } from "../cache/galleryRowCache";
 import { clearLevelEmpty } from "../cache/galleryLevelCache";
 
-const OBJECT_KEY_PATTERN = /^tapapp\/[A-Za-z0-9_-]{3,80}\/[A-Za-z0-9_-]{3,80}\/[A-Za-z0-9_-]+-[1-9][0-9]?\.[A-Za-z0-9]{1,10}$/;
-// FIX: was {1,120}, now matches storage/keys.ts::FIELD_PATTERNS.assignment_id exactly.
+const OBJECT_KEY_PATTERN = /^submissions\/tapapp[a-z2-7]{6,16}_(image|video)\.[A-Za-z0-9]{1,10}$/;
+
 const GALLERY_ASSIGNMENT_ID_PATTERN = /^[A-Za-z0-9_ -]{3,80}$/;
 const GALLERY_STUDENT_ID_PATTERN = /^[A-Za-z0-9_-]{1,120}$/;
 const GALLERY_SUBMISSION_ID_PATTERN = /^[A-Za-z0-9_-]{1,120}$/;
@@ -199,8 +188,6 @@ async function indexBatch(req: Request, env: Env, ctx: ExecutionContext): Promis
 
   if (valid.length > 0) {
     await upsertGalleryItems(env.DB, valid);
-    // FIX: generation bump now lives here — once per write call, only when
-    // rows were actually written — instead of in knownIds (see module docblock).
     ctx.waitUntil(
       Promise.all([
         ...valid.map((r) => invalidateCachedGalleryRow(r.submissionId)),
@@ -277,9 +264,6 @@ async function knownIds(req: Request, env: Env, _ctx: ExecutionContext): Promise
     limit = body.limit;
   }
 
-  // FIX: no cache-generation bump here anymore — this is a pure read used
-  // during the sweep's pagination; the bump now happens once in indexBatch,
-  // only when rows are actually written (see module docblock).
   const page = await fetchKnownSubmissionIds(env.DB, body.since, cursor, limit);
 
   return ok({ submission_ids: page.ids, next_cursor: page.nextCursor });

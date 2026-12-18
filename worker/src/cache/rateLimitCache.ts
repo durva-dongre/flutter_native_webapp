@@ -1,30 +1,56 @@
-import type { RouteClass } from "../env";
-import type { RateLimitRule } from "../config/defaults";
+// worker/src/cache/rateLimitCache.ts
 
-const NAMESPACE = "rate-limit";
+import type { RateLimitRule } from "../config/defaults";
 
 export interface BurstCheckResult {
   allowed: boolean;
-  /** Remaining calls in the current window after this check, clamped to 0. Lets
-   *  callers (util/rateLimit.ts) report a real number into request analytics instead
-   *  of leaving rateLimitRemaining permanently null. */
   remaining: number;
+}
+
+interface CounterEntry {
+  count: number;
+  windowStart: number;
+  expiresAtMs: number;
+}
+
+const store = new Map<string, CounterEntry>();
+
+function sweepExpired(nowMs: number): void {
+  if (store.size < 2000) return;
+  for (const [key, entry] of store) {
+    if (entry.expiresAtMs <= nowMs) store.delete(key);
+  }
 }
 
 export async function checkBurst(
   key: string,
-  routeClass: RouteClass,
-  rateLimits: Readonly<Record<RouteClass, RateLimitRule>>
+  bucketId: string,
+  rule: RateLimitRule
 ): Promise<BurstCheckResult> {
-  const limit = rateLimits[routeClass];
-  const cache = await caches.open(NAMESPACE);
-  const windowStart = Math.floor(Date.now() / 1000 / limit.windowSeconds);
-  const cacheKey = new Request(`https://rl.internal/${routeClass}/${encodeURIComponent(key)}/${windowStart}`);
+  const nowMs = Date.now();
+  const windowStart = Math.floor(nowMs / 1000 / rule.windowSeconds);
+  const cacheKey = `${bucketId}:${key}:${windowStart}`;
 
-  const hit = await cache.match(cacheKey);
-  const count = hit ? Number(await hit.text()) : 0;
-  if (count >= limit.max) return { allowed: false, remaining: 0 };
+  sweepExpired(nowMs);
 
-  await cache.put(cacheKey, new Response(String(count + 1), { headers: { "Cache-Control": `max-age=${limit.windowSeconds}` } }));
-  return { allowed: true, remaining: Math.max(limit.max - (count + 1), 0) };
+  const existing = store.get(cacheKey);
+  const count = existing && existing.windowStart === windowStart ? existing.count : 0;
+
+  if (count >= rule.max) {
+    return { allowed: false, remaining: 0 };
+  }
+
+  const nextCount = count + 1;
+  store.set(cacheKey, {
+    count: nextCount,
+    windowStart,
+    expiresAtMs: nowMs + rule.windowSeconds * 1000,
+  });
+
+  return { allowed: true, remaining: Math.max(rule.max - nextCount, 0) };
+}
+
+/** Test-only: see cache/testHooks.ts. Never called from production code. */
+export function __resetRateLimitStoreForTests(): void {
+  store.clear();
 }

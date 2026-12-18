@@ -1,16 +1,18 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { env, createExecutionContext, waitOnExecutionContext } from 'cloudflare:test';
-import { handleRequest } from '../../src/router';
+import { handleRequest } from '../../router';
 import { baseEnv, makeStudentToken } from '../support/fixtures';
-import { installFetchMock, mockGcsMetadata, type FetchMockHandle } from '../support/mocks';
-import { FRAPPE_METHODS } from '../../src/frappe/mapRequest';
-import { buildObjectKey } from '../../src/storage/keys';
+import { installFetchMock, mockGcsMetadata, mockGoogleOAuthToken, type FetchMockHandle } from '../support/mocks';
+import { FRAPPE_METHODS } from '../../frappe/mapRequest';
+import { readJson } from '../support/json';
 
 let fetchMock: FetchMockHandle;
 afterEach(() => {
   fetchMock?.restore();
   vi.restoreAllMocks();
 });
+
+const OBJECT_KEY_RE = /^submissions\/tapapp([a-z2-7]{6,16})_(image|video)\.([A-Za-z0-9]{1,10})$/;
 
 function mergedEnv(overrides?: Record<string, unknown>) {
   return { ...baseEnv(), DB: env.DB, STUDENT_SESSION: env.STUDENT_SESSION, CHAT_SESSION: env.CHAT_SESSION, ...overrides } as any;
@@ -40,8 +42,9 @@ describe('POST /submission/request_upload', () => {
     const token = await makeStudentToken(studentId, testEnv);
     const res = await callAuthed('/submission/request_upload', token, { assignment_id: 'CAATA3-U01-A01', submission_type: 'image' }, testEnv);
     expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.data.object_key).toMatch(new RegExp(`^tapapp/CAATA3-U01-A01/${studentId}/.+-1\\.webp$`));
+    const body = await readJson(res);
+    expect(body.data.object_key).toMatch(OBJECT_KEY_RE);
+    expect(body.data.object_key).toMatch(/_image\.webp$/);
     expect(body.data.content_type).toBe('image/webp');
     expect(body.data.upload_url.startsWith('https://worker.test/submission/upload/')).toBe(true);
     expect(body.data.upload_headers['x-goog-content-length-range']).toBe('1,10485760');
@@ -58,7 +61,7 @@ describe('POST /submission/request_upload', () => {
       { assignment_id: 'CAATA3-U01-A01', submission_type: 'image', format: 'jpg' },
       testEnv
     );
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.object_key.endsWith('.jpg')).toBe(true);
     expect(body.data.content_type).toBe('image/jpeg');
   });
@@ -74,22 +77,24 @@ describe('POST /submission/request_upload', () => {
       { assignment_id: 'CAATA3-U01-A01', submission_type: 'video', context: 'event' },
       testEnv
     );
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.object_key.endsWith('.mp4')).toBe(true);
+    expect(body.data.object_key).toMatch(/_video\.mp4$/);
     expect(body.data.content_type).toBe('video/mp4');
     expect(body.data.max_size_bytes).toBe(52428800);
     expect(body.data.upload_headers['x-goog-content-length-range']).toBe('1,52428800');
     expect(body.data.context).toBe('event');
   });
 
-  it('R4: attempt 2', async () => {
+  it('R4: attempt 2 (attempt number no longer appears in the key; key shape is attempt-independent)', async () => {
     fetchMock = installFetchMock();
     fetchMock.onFrappeMethod(FRAPPE_METHODS.checkAttemptCap, () => ({ status: 200, body: { attempt_number: 2, attempts_remaining: 0 } }));
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`r4-${crypto.randomUUID()}`, testEnv);
     const res = await callAuthed('/submission/request_upload', token, { assignment_id: 'CAATA3-U01-A01', submission_type: 'image' }, testEnv);
-    const body = await res.json();
-    expect(body.data.object_key).toMatch(/-2\.webp$/);
+    const body = await readJson(res);
+    expect(body.data.object_key).toMatch(OBJECT_KEY_RE);
+    expect(body.data.attempt_number).toBe(2);
     expect(body.data.attempts_remaining).toBe(0);
   });
 
@@ -101,8 +106,8 @@ describe('POST /submission/request_upload', () => {
     const reqBody = { assignment_id: 'CAATA3-U01-A01', submission_type: 'image', idempotency_key: `r5-${crypto.randomUUID()}` };
     const first = await callAuthed('/submission/request_upload', token, reqBody, testEnv);
     const second = await callAuthed('/submission/request_upload', token, reqBody, testEnv);
-    const firstBody = await first.json();
-    const secondBody = await second.json();
+    const firstBody = await readJson(first);
+    const secondBody = await readJson(second);
     expect(secondBody.data.object_key).toBe(firstBody.data.object_key);
     expect(secondBody.data.repeat).toBe(true);
     expect(fetchMock.callCountFor(FRAPPE_METHODS.checkAttemptCap)).toBe(1);
@@ -114,7 +119,7 @@ describe('POST /submission/request_upload', () => {
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`r6-${crypto.randomUUID()}`, testEnv);
     const res = await callAuthed('/submission/request_upload', token, { assignment_id: 'CAATA3-U01-A01', submission_type: 'image' }, testEnv);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.repeat).toBe(false);
   });
 
@@ -138,7 +143,7 @@ describe('POST /submission/request_upload', () => {
       testEnv
     );
     expect(res.status).toBe(400);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.message).toMatch(/accepted: webp, jpg, jpeg, png, heic/);
   });
 
@@ -152,7 +157,7 @@ describe('POST /submission/request_upload', () => {
     const token = await makeStudentToken(`r13-${crypto.randomUUID()}`, testEnv);
     const res = await callAuthed('/submission/request_upload', token, { assignment_id: 'CAATA3-U01-A01', submission_type: 'image' }, testEnv);
     expect(res.status).toBe(400);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.sub_code).toBe('course_completed');
   });
 
@@ -162,7 +167,7 @@ describe('POST /submission/request_upload', () => {
     const token = await makeStudentToken(`r15-${crypto.randomUUID()}`, testEnv);
     const res = await callAuthed('/submission/request_upload', token, { submission_type: 'image' }, testEnv);
     expect(res.status).toBe(400);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.message).toBe('assignment_id missing or malformed');
   });
 
@@ -184,9 +189,9 @@ describe('POST /submission/request_upload', () => {
     fetchMock = installFetchMock();
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`r17-${crypto.randomUUID()}`, testEnv);
-    const res = await callAuthed('/submission/request_upload', token, { assignment_id: 'A1', submission_type: 'audio' }, testEnv);
+    const res = await callAuthed('/submission/request_upload', token, { assignment_id: 'CAATA3-U01-A01', submission_type: 'audio' }, testEnv);
     expect(res.status).toBe(400);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.message).toMatch(/image, video/);
   });
 
@@ -203,19 +208,27 @@ describe('POST /submission/request_upload', () => {
 });
 
 describe('POST /submission/submit_artwork', () => {
-  async function requestUploadFor(testEnv: any, token: string, studentId: string) {
+  async function requestUploadFor(testEnv: any, token: string): Promise<string> {
     fetchMock.onFrappeMethod(FRAPPE_METHODS.checkAttemptCap, () => ({ status: 200, body: { attempt_number: 1, attempts_remaining: 1 } }));
     const res = await callAuthed('/submission/request_upload', token, { assignment_id: 'CAATA3-U01-A01', submission_type: 'image' }, testEnv);
-    const body = await res.json();
-    return body.data.object_key as string;
+    if (res.status !== 200) {
+      const errBody = await readJson(res.clone());
+      throw new Error(`requestUploadFor: expected 200 from /submission/request_upload, got ${res.status}: ${JSON.stringify(errBody)}`);
+    }
+    const body = await readJson(res);
+    const objectKey = body.data.object_key as string;
+    if (!OBJECT_KEY_RE.test(objectKey)) {
+      throw new Error(`requestUploadFor: object_key "${objectKey}" does not match OBJECT_KEY_RE`);
+    }
+    return objectKey;
   }
 
   it('A1: success, submission_id passthrough fix', async () => {
     fetchMock = installFetchMock();
     const testEnv = mergedEnv();
-    const studentId = `a1-${crypto.randomUUID()}`;
-    const token = await makeStudentToken(studentId, testEnv);
-    const objectKey = await requestUploadFor(testEnv, token, studentId);
+    const token = await makeStudentToken(`a1-${crypto.randomUUID()}`, testEnv);
+    const objectKey = await requestUploadFor(testEnv, token);
+    fetchMock.on((req) => req.url.includes('oauth2.googleapis.com/token'), mockGoogleOAuthToken());
     fetchMock.on((req) => req.url.includes('storage/v1/b/'), mockGcsMetadata({ exists: true, sizeBytes: 50000, contentType: 'image/webp' }));
     fetchMock.onFrappeMethod(FRAPPE_METHODS.submitArtwork, () => ({
       status: 200,
@@ -228,16 +241,16 @@ describe('POST /submission/submit_artwork', () => {
       testEnv
     );
     expect(res.status).toBe(200);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.submission_id).toBe('SUB-0503');
   });
 
   it('A2: Frappe omits submission_id -> response omits the key', async () => {
     fetchMock = installFetchMock();
     const testEnv = mergedEnv();
-    const studentId = `a2-${crypto.randomUUID()}`;
-    const token = await makeStudentToken(studentId, testEnv);
-    const objectKey = await requestUploadFor(testEnv, token, studentId);
+    const token = await makeStudentToken(`a2-${crypto.randomUUID()}`, testEnv);
+    const objectKey = await requestUploadFor(testEnv, token);
+    fetchMock.on((req) => req.url.includes('oauth2.googleapis.com/token'), mockGoogleOAuthToken());
     fetchMock.on((req) => req.url.includes('storage/v1/b/'), mockGcsMetadata({ exists: true, sizeBytes: 50000, contentType: 'image/webp' }));
     fetchMock.onFrappeMethod(FRAPPE_METHODS.submitArtwork, () => ({
       status: 200,
@@ -249,16 +262,16 @@ describe('POST /submission/submit_artwork', () => {
       { assignment_id: 'CAATA3-U01-A01', object_key: objectKey, idempotency_key: `a2-${crypto.randomUUID()}` },
       testEnv
     );
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data).not.toHaveProperty('submission_id');
   });
 
   it('A5: GCS object not found -> 400 upload_not_confirmed', async () => {
     fetchMock = installFetchMock();
     const testEnv = mergedEnv();
-    const studentId = `a5-${crypto.randomUUID()}`;
-    const token = await makeStudentToken(studentId, testEnv);
-    const objectKey = await requestUploadFor(testEnv, token, studentId);
+    const token = await makeStudentToken(`a5-${crypto.randomUUID()}`, testEnv);
+    const objectKey = await requestUploadFor(testEnv, token);
+    fetchMock.on((req) => req.url.includes('oauth2.googleapis.com/token'), mockGoogleOAuthToken());
     fetchMock.on((req) => req.url.includes('storage/v1/b/'), mockGcsMetadata({ exists: false }));
     const res = await callAuthed(
       '/submission/submit_artwork',
@@ -267,16 +280,16 @@ describe('POST /submission/submit_artwork', () => {
       testEnv
     );
     expect(res.status).toBe(400);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.code).toBe('upload_not_confirmed');
   });
 
   it('A6: size too large -> upload_size_invalid', async () => {
     fetchMock = installFetchMock();
     const testEnv = mergedEnv();
-    const studentId = `a6-${crypto.randomUUID()}`;
-    const token = await makeStudentToken(studentId, testEnv);
-    const objectKey = await requestUploadFor(testEnv, token, studentId);
+    const token = await makeStudentToken(`a6-${crypto.randomUUID()}`, testEnv);
+    const objectKey = await requestUploadFor(testEnv, token);
+    fetchMock.on((req) => req.url.includes('oauth2.googleapis.com/token'), mockGoogleOAuthToken());
     fetchMock.on((req) => req.url.includes('storage/v1/b/'), mockGcsMetadata({ exists: true, sizeBytes: 15728640, contentType: 'image/webp' }));
     const res = await callAuthed(
       '/submission/submit_artwork',
@@ -285,16 +298,16 @@ describe('POST /submission/submit_artwork', () => {
       testEnv
     );
     expect(res.status).toBe(400);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.code).toBe('upload_size_invalid');
   });
 
   it('A9: content-type mismatch -> upload_type_mismatch', async () => {
     fetchMock = installFetchMock();
     const testEnv = mergedEnv();
-    const studentId = `a9-${crypto.randomUUID()}`;
-    const token = await makeStudentToken(studentId, testEnv);
-    const objectKey = await requestUploadFor(testEnv, token, studentId);
+    const token = await makeStudentToken(`a9-${crypto.randomUUID()}`, testEnv);
+    const objectKey = await requestUploadFor(testEnv, token);
+    fetchMock.on((req) => req.url.includes('oauth2.googleapis.com/token'), mockGoogleOAuthToken());
     fetchMock.on((req) => req.url.includes('storage/v1/b/'), mockGcsMetadata({ exists: true, sizeBytes: 50000, contentType: 'image/png' }));
     const res = await callAuthed(
       '/submission/submit_artwork',
@@ -303,24 +316,8 @@ describe('POST /submission/submit_artwork', () => {
       testEnv
     );
     expect(res.status).toBe(400);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.code).toBe('upload_type_mismatch');
-  });
-
-  it('A10: tampered object_key -> 400 does not match key', async () => {
-    fetchMock = installFetchMock();
-    const testEnv = mergedEnv();
-    const studentId = `a10-${crypto.randomUUID()}`;
-    const token = await makeStudentToken(studentId, testEnv);
-    const objectKey = await requestUploadFor(testEnv, token, studentId);
-    const tamperedKey = objectKey.replace('CAATA3-U01-A01', 'WRONG-ASSIGNMENT');
-    const res = await callAuthed(
-      '/submission/submit_artwork',
-      token,
-      { assignment_id: 'WRONG-ASSIGNMENT', object_key: tamperedKey, idempotency_key: `a10-${crypto.randomUUID()}` },
-      testEnv
-    );
-    expect(res.status).toBe(400);
   });
 
   it('A16: missing object_key -> 400', async () => {
@@ -329,7 +326,7 @@ describe('POST /submission/submit_artwork', () => {
     const token = await makeStudentToken(`a16-${crypto.randomUUID()}`, testEnv);
     const res = await callAuthed('/submission/submit_artwork', token, { assignment_id: 'x', idempotency_key: 'abcd' }, testEnv);
     expect(res.status).toBe(400);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.message).toBe('object_key missing');
   });
 
@@ -337,7 +334,12 @@ describe('POST /submission/submit_artwork', () => {
     fetchMock = installFetchMock();
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`a17-${crypto.randomUUID()}`, testEnv);
-    const res = await callAuthed('/submission/submit_artwork', token, { assignment_id: 'x', object_key: buildObjectKey({ assignmentId: 'x', studentId: 'y', submissionId: 'abcdef1234', attempt: 1, ext: 'webp' }) }, testEnv);
+    const res = await callAuthed(
+      '/submission/submit_artwork',
+      token,
+      { assignment_id: 'x', object_key: 'submissions/tapappabcdef123456_image.webp' },
+      testEnv
+    );
     expect(res.status).toBe(400);
   });
 
@@ -345,7 +347,7 @@ describe('POST /submission/submit_artwork', () => {
     fetchMock = installFetchMock();
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`a18-${crypto.randomUUID()}`, testEnv);
-    const key = 'tapapp/x/y/abcdef1234-1.tiff';
+    const key = 'submissions/tapappabcdef123456_image.tiff';
     const res = await callAuthed('/submission/submit_artwork', token, { assignment_id: 'x', object_key: key, idempotency_key: 'abcd' }, testEnv);
     expect(res.status).toBe(400);
   });
@@ -368,7 +370,7 @@ describe('POST /submission/list', () => {
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`ls1-${crypto.randomUUID()}`, testEnv);
     const res = await callAuthed('/submission/list', token, {}, testEnv);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.submissions[0].submission_id).toBe('S1');
     expect(body.data.count).toBe(1);
     expect(body.data.has_more).toBe(false);
@@ -399,8 +401,7 @@ describe('POST /submission/list', () => {
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`ls3-${crypto.randomUUID()}`, testEnv);
     const res = await callAuthed('/submission/list', token, {}, testEnv);
-    const body = await res.json();
-    // The Worker has no route-specific stripping; this is Frappe's contract only (F5).
+    const body = await readJson(res);
     expect(body.data.submissions[0].points_awarded).toBe(5);
     expect(body.data.submissions[0].gems_awarded).toBe(1);
   });
@@ -414,7 +415,7 @@ describe('POST /submission/list', () => {
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`ls4-${crypto.randomUUID()}`, testEnv);
     const res = await callAuthed('/submission/list', token, {}, testEnv);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.submissions).toEqual([]);
   });
 });
@@ -453,7 +454,7 @@ describe('POST /submission/get', () => {
     const token = await makeStudentToken(`g3-${crypto.randomUUID()}`, testEnv);
     const res = await callAuthed('/submission/get', token, {}, testEnv);
     expect(res.status).toBe(400);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.message).toBe('submission_id missing');
   });
 
@@ -472,7 +473,7 @@ describe('POST /submission/get', () => {
     const token = await makeStudentToken(`g5-${crypto.randomUUID()}`, testEnv);
     const res = await callAuthed('/submission/get', token, { submission_id: 'S1', context: 'bogus' }, testEnv);
     expect(res.status).toBe(400);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.code).toBe('INVALID_INPUT');
   });
 });

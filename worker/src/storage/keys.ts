@@ -1,17 +1,35 @@
 /**
- * storage/keys.ts — Contract §6.1: tapapp/{assignment_id}/{student_id}/{submission_id}-
- * {attempt}.{ext}. No academic_year, no state/district/school/grade, no context
- * anywhere in the path.
+ * storage/keys.ts
  *
- * ACCEPTED_FORMATS_FOR mirrors tap_lms/shared/submission/object_naming.py's
- * EXT_TO_SUBMISSION_TYPE / CONTENT_TYPE_TO_SUBMISSION_TYPE tables exactly — any
- * extension accepted on one side must be accepted on the other, or a submission minted
- * in one format silently fails to resolve its media type during R2 promotion.
+ * NEW OBJECT-KEY SHAPE (this revision):
+ *   submissions/tapapp{submission_id}_{media_type}.{ext}
+ *   e.g. submissions/tapapp0a193640eb_image.jpg
+ *
+ * Replaces the old shape (tapapp/{assignment_id}/{student_id}/{submission_id}.{ext}).
+ * assignment_id/student_id are no longer embedded in the key at all — see the
+ * project-level migration plan for the full rationale (removes the
+ * assertObjectKeyMatches cross-check against assignment_id/student_id;
+ * accepted trade-off, see plan §1 Option A). KeyFields/ParsedObjectKey keep
+ * assignmentId/studentId/attempt as optional, accepted-but-unused fields so
+ * every existing call site keeps compiling unchanged.
+ *
+ * media_type is now an explicit field in the key, resolved by the caller
+ * (submissionHandlers.ts already knows submissionType before building the
+ * key) instead of being re-derived from the extension by checking two
+ * lookup tables against each other.
+ *
+ * ASSIGNMENT_ID_KEY_SEGMENT_MAX_LEN / sanitizeKeySegment's call inside
+ * buildObjectKey are removed — there is no assignment_id segment left to
+ * truncate. sanitizeKeySegment itself is kept exported (nothing else in
+ * this file needs it anymore, but it's a small, self-contained utility and
+ * removing it is not necessary for this change).
  */
 
 import { invalidInput } from "../env";
 
 export type SubmissionType = "image" | "video";
+
+export const SUBMISSION_TYPES: readonly SubmissionType[] = ["image", "video"] as const;
 
 export const EXT_FOR: Record<SubmissionType, string> = {
   image: "webp",
@@ -75,19 +93,33 @@ export const FIELD_PATTERNS = {
   assignment_id: /^[A-Za-z0-9_ -]{3,80}$/,
   student_id: /^[A-Za-z0-9_-]{3,80}$/,
   submission_id: /^[a-z2-7]{6,16}$/,
-  attempt: /^[1-9][0-9]?$/,
 } as const;
 
+// Kept for any other importer (e.g. internalHandlers.ts previously used it
+// for its own pattern string) — still a generally useful "make this safe to
+// put in a URL path segment" utility, even though buildObjectKey no longer
+// calls it itself (there is no assignment_id/student_id segment left to
+// sanitize).
+const KEY_SEGMENT_DISALLOWED_CHARS = /[^A-Za-z0-9_-]/g;
+
+export function sanitizeKeySegment(value: string): string {
+  return value.trim().replace(KEY_SEGMENT_DISALLOWED_CHARS, "-");
+}
+
 export interface KeyFields {
-  assignmentId: string;
-  studentId: string;
   submissionId: string;
-  attempt: number;
+  submissionType: SubmissionType;
   ext: string;
+  /** No longer embedded in the key — kept for call-site compatibility
+   *  (same pattern buildObjectKey's old `attempt` field used before it).
+   *  Safe to pass or omit; buildObjectKey ignores both. */
+  assignmentId?: string;
+  studentId?: string;
+  attempt?: number;
 }
 
 export function buildObjectKey(fields: KeyFields): string {
-  return `tapapp/${fields.assignmentId}/${fields.studentId}/${fields.submissionId}-${fields.attempt}.${fields.ext}`;
+  return `submissions/tapapp${fields.submissionId}_${fields.submissionType}.${fields.ext}`;
 }
 
 export function mintSubmissionId(randomChars: number): string {
@@ -101,32 +133,56 @@ export function mintSubmissionId(randomChars: number): string {
 }
 
 export interface ParsedObjectKey {
-  assignmentId: string;
-  studentId: string;
   submissionId: string;
+  submissionType: SubmissionType;
+  ext: string;
+  /** Kept as undefined for any caller that still destructures these from
+   *  a parsed key (e.g. old assertObjectKeyMatches call sites) — the new
+   *  key shape carries neither. */
+  assignmentId?: undefined;
+  studentId?: undefined;
+  /** No longer recoverable from the key string — always 1. Callers needing
+   *  the real attempt number must read it from Frappe's own
+   *  submission_attempts counter, not from this field. */
   attempt: number;
+}
+
+const OBJECT_KEY_RE = /^submissions\/tapapp([a-z2-7]{6,16})_(image|video)\.([A-Za-z0-9]{1,10})$/;
+
+export function parseObjectKey(objectKey: string): ParsedObjectKey {
+  const m = OBJECT_KEY_RE.exec(objectKey);
+  if (!m) throw invalidInput("object_key does not match the expected shape");
+  const [, submissionId, submissionTypeRaw, extRaw] = m as unknown as [string, string, SubmissionType, string];
+  return {
+    submissionId,
+    submissionType: submissionTypeRaw,
+    ext: extRaw.toLowerCase(),
+    attempt: 1,
+  };
+}
+
+export interface AssertKeyFields {
+  submissionId: string;
+  submissionType: SubmissionType;
   ext: string;
 }
 
-export function parseObjectKey(objectKey: string): ParsedObjectKey {
-  const keyParts = objectKey.split("/");
-  if (keyParts.length !== 4 || keyParts[0] !== "tapapp") {
-    throw invalidInput("object_key does not match the expected shape");
+/**
+ * Rebuilds the expected key from server-known values and compares it to
+ * the client-supplied candidate. The old version also compared
+ * assignment_id/student_id embedded in the key, as defense-in-depth
+ * against a student replaying an upload slot under a different
+ * assignment_id. That check is removed along with those segments from the
+ * key — see the migration plan's "Option A (accept the trade-off)": the
+ * upload is still gated by the signed, per-(student, object_key) upload
+ * token (storage/uploadToken.ts), and confirmUploaded still checks
+ * size/content-type, so this is a narrow, deliberate trade-off, not an
+ * oversight.
+ */
+export function assertObjectKeyMatches(candidate: string, expectedFields: AssertKeyFields): void {
+  if (!FIELD_PATTERNS.submission_id.test(expectedFields.submissionId)) {
+    throw invalidInput("submission_id is malformed");
   }
-  const [, assignmentId, studentId, filename] = keyParts as [string, string, string, string];
-  const fileMatch = /^([a-z2-7]{6,16})-([1-9][0-9]?)\.([a-zA-Z0-9]{1,10})$/.exec(filename);
-  if (!fileMatch) throw invalidInput("object_key filename does not match the expected shape");
-  const [, submissionId, attemptStr, extRaw] = fileMatch as unknown as [string, string, string, string];
-
-  return { assignmentId, studentId, submissionId, attempt: Number(attemptStr), ext: extRaw.toLowerCase() };
-}
-
-export function assertObjectKeyMatches(candidate: string, expectedFields: KeyFields): void {
-  if (!FIELD_PATTERNS.assignment_id.test(expectedFields.assignmentId)) throw invalidInput("assignment_id is malformed");
-  if (!FIELD_PATTERNS.student_id.test(expectedFields.studentId)) throw invalidInput("student_id is malformed");
-  if (!FIELD_PATTERNS.submission_id.test(expectedFields.submissionId)) throw invalidInput("submission_id is malformed");
-  if (!FIELD_PATTERNS.attempt.test(String(expectedFields.attempt))) throw invalidInput("attempt is malformed");
-
   const expected = buildObjectKey(expectedFields);
   if (candidate !== expected) {
     throw invalidInput("object_key does not match the key request_upload issued");

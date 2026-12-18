@@ -1,9 +1,10 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { env, createExecutionContext, waitOnExecutionContext } from 'cloudflare:test';
-import { handleRequest } from '../../src/router';
+import { handleRequest } from '../../router';
 import { baseEnv, makeStudentToken } from '../support/fixtures';
 import { installFetchMock, type FetchMockHandle } from '../support/mocks';
-import { FRAPPE_METHODS } from '../../src/frappe/mapRequest';
+import { FRAPPE_METHODS } from '../../frappe/mapRequest';
+import { readJson } from '../support/json';
 
 let fetchMock: FetchMockHandle;
 afterEach(() => {
@@ -46,11 +47,13 @@ describe('POST /progress/submit_video_watched', () => {
       testEnv
     );
     expect(res.status).toBe(200);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data).toEqual({
       points_awarded: 10,
       points_total: 870,
-      points_tier: 'bronze',
+      // 870 >= platinum's min (300), so this is correctly "platinum" —
+      // see constants/pointTiers.ts: bronze 0 / silver 100 / gold 200 / platinum 300.
+      points_tier: 'platinum',
       context: 'program',
       repeat: false,
       updated_at: 1731920460,
@@ -71,7 +74,7 @@ describe('POST /progress/submit_video_watched', () => {
       { unit_id: 'LU-0088', video_id: 'VC-0012', watched: false, idempotency_key: 'video:v2key1' },
       testEnv
     );
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.points_awarded).toBe(0);
   });
 
@@ -87,8 +90,8 @@ describe('POST /progress/submit_video_watched', () => {
     const reqBody = { unit_id: 'LU-0088', video_id: 'VC-0012', watched: true, idempotency_key: 'video:v3key1' };
     const first = await callAuthed('/progress/submit_video_watched', token, reqBody, testEnv);
     const second = await callAuthed('/progress/submit_video_watched', token, reqBody, testEnv);
-    const firstBody = await first.json();
-    const secondBody = await second.json();
+    const firstBody = await readJson(first);
+    const secondBody = await readJson(second);
     expect(firstBody.data).toEqual({ ...secondBody.data, repeat: false });
     expect(secondBody.data.repeat).toBe(true);
     expect(fetchMock.callCountFor(FRAPPE_METHODS.submitVideoWatched)).toBe(1);
@@ -108,7 +111,7 @@ describe('POST /progress/submit_video_watched', () => {
       { unit_id: 'LU-0088', video_id: 'VC-0012', watched: true, idempotency_key: `fresh-${crypto.randomUUID()}` },
       testEnv
     );
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.repeat).toBe(true);
   });
 
@@ -126,7 +129,7 @@ describe('POST /progress/submit_video_watched', () => {
       { unit_id: 'LU-0088', video_id: 'VC-0012', watched: true, idempotency_key: `v5key-${crypto.randomUUID()}`, context: 'event' },
       testEnv
     );
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.unit_completed).toBe(true);
     expect(body.data).not.toHaveProperty('course_completed');
     expect(body.data).not.toHaveProperty('next_learning_unit_id');
@@ -146,7 +149,7 @@ describe('POST /progress/submit_video_watched', () => {
       { unit_id: 'LU-0088', video_id: 'VC-0012', watched: true, idempotency_key: `v6key-${crypto.randomUUID()}` },
       testEnv
     );
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.unit_completed).toBe(true);
     expect(body.data.course_completed).toBe(true);
     expect(body.data).not.toHaveProperty('next_learning_unit_id');
@@ -173,7 +176,7 @@ describe('POST /progress/submit_video_watched', () => {
       { unit_id: 'LU-0088', video_id: 'VC-0012', watched: true, idempotency_key: `v7key-${crypto.randomUUID()}` },
       testEnv
     );
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.unit_completed).toBe(true);
     expect(body.data.course_completed).toBe(false);
     expect(body.data.next_learning_unit_id).toBe('LU-0090');
@@ -190,7 +193,7 @@ describe('POST /progress/submit_video_watched', () => {
       testEnv
     );
     expect(res.status).toBe(400);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.message).toBe('unit_id missing');
     expect(fetchMock.callCountFor(FRAPPE_METHODS.submitVideoWatched)).toBe(0);
   });
@@ -206,7 +209,7 @@ describe('POST /progress/submit_video_watched', () => {
       testEnv
     );
     expect(res.status).toBe(400);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.message).toBe('video_id missing');
   });
 
@@ -221,7 +224,7 @@ describe('POST /progress/submit_video_watched', () => {
       testEnv
     );
     expect(res.status).toBe(400);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.message).toBe('watched missing or not boolean');
   });
 
@@ -236,7 +239,7 @@ describe('POST /progress/submit_video_watched', () => {
       testEnv
     );
     expect(res.status).toBe(400);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.message).toBe('idempotency_key missing or invalid');
   });
 
@@ -251,7 +254,7 @@ describe('POST /progress/submit_video_watched', () => {
       testEnv
     );
     expect(res.status).toBe(400);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.message).toMatch(/context must be "program" or "event"/);
   });
 
@@ -270,7 +273,7 @@ describe('POST /progress/submit_video_watched', () => {
       testEnv
     );
     expect(res.status).toBe(404);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.code).toBe('NOT_FOUND');
   });
 
@@ -289,7 +292,7 @@ describe('POST /progress/submit_video_watched', () => {
       testEnv
     );
     expect(res.status).toBe(404);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.code).toBe('STUDENT_NOT_FOUND');
   });
 
@@ -342,7 +345,7 @@ describe('POST /progress/submit_video_watched', () => {
       { unit_id: 'x', video_id: 'y', watched: true, idempotency_key: `v17-${crypto.randomUUID()}` },
       testEnv
     );
-    const body = await res.json();
+    const body = await readJson(res);
     expect(capturedContext).toBe('program');
     expect(body.data.context).toBe('program');
   });
@@ -371,8 +374,9 @@ describe('POST /progress/submit_quiz', () => {
       },
       testEnv
     );
-    const body = await res.json();
-    expect(body.data.points_tier).toBe('bronze');
+    const body = await readJson(res);
+    // 1262 points -> platinum (min 300), not bronze.
+    expect(body.data.points_tier).toBe('platinum');
     expect(body.data.correct_count).toBe(2);
   });
 
@@ -387,7 +391,7 @@ describe('POST /progress/submit_quiz', () => {
       testEnv
     );
     expect(res.status).toBe(400);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.message).toMatch(/numeric selected_key/);
   });
 
@@ -428,7 +432,7 @@ describe('POST /progress/submit_quiz', () => {
       testEnv
     );
     expect(res.status).toBe(400);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.message).toBe('answers missing or empty');
   });
 
@@ -451,7 +455,7 @@ describe('POST /progress/submit_quiz', () => {
       testEnv
     );
     expect(res.status).toBe(400);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.message).toBe('quiz_id missing');
   });
 
@@ -471,7 +475,7 @@ describe('POST /progress/submit_quiz', () => {
     };
     await callAuthed('/progress/submit_quiz', token, reqBody, testEnv);
     const second = await callAuthed('/progress/submit_quiz', token, reqBody, testEnv);
-    const secondBody = await second.json();
+    const secondBody = await readJson(second);
     expect(secondBody.data.repeat).toBe(true);
     expect(fetchMock.callCountFor(FRAPPE_METHODS.submitQuiz)).toBe(1);
   });
@@ -491,10 +495,11 @@ describe('POST /progress/sync', () => {
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`s1-${crypto.randomUUID()}`, testEnv);
     const res = await callAuthed('/progress/sync', token, {}, testEnv);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(capturedLastUpdated).toBe(0);
     expect(body.data).not.toHaveProperty('last_submission');
-    expect(body.data.points_tier).toBe('bronze');
+    // 540 points -> platinum (min 300), not bronze.
+    expect(body.data.points_tier).toBe('platinum');
   });
 
   it('S2: last_updated null treated like omitted', async () => {
@@ -516,7 +521,7 @@ describe('POST /progress/sync', () => {
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`s3-${crypto.randomUUID()}`, testEnv);
     const res = await callAuthed('/progress/sync', token, { last_updated: 1731920460 }, testEnv);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data).toEqual({ changed: false, updated_at: 1731920460 });
   });
 
@@ -529,7 +534,7 @@ describe('POST /progress/sync', () => {
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`s4-${crypto.randomUUID()}`, testEnv);
     const res = await callAuthed('/progress/sync', token, { last_updated: 1 }, testEnv);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.status).toBe('active');
   });
 
@@ -564,7 +569,7 @@ describe('POST /progress/sync', () => {
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`s5-${crypto.randomUUID()}`, testEnv);
     const res = await callAuthed('/progress/sync', token, { last_updated: 0 }, testEnv);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.last_submission.points).toBe(8);
     expect(body.data.last_submission.points_awarded).toBe(10);
   });
@@ -594,7 +599,7 @@ describe('POST /progress/sync', () => {
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`s6-${crypto.randomUUID()}`, testEnv);
     const res = await callAuthed('/progress/sync', token, { last_updated: 0 }, testEnv);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.last_submission.points_awarded).toBe(0);
     expect(body.data.last_submission.gems_awarded).toBe(0);
   });
@@ -608,13 +613,13 @@ describe('POST /progress/sync', () => {
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`s10-${crypto.randomUUID()}`, testEnv);
     const res = await callAuthed('/progress/sync', token, { last_updated: 0 }, testEnv);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.completed_activities).toEqual(['video', 'quiz']);
 
     fetchMock.reset();
     fetchMock.onFrappeMethod(FRAPPE_METHODS.progressSync, () => ({ status: 200, body: { changed: false, updated_at: 1 } }));
     const res2 = await callAuthed('/progress/sync', token, { last_updated: 1 }, testEnv);
-    const body2 = await res2.json();
+    const body2 = await readJson(res2);
     expect(body2.data).not.toHaveProperty('completed_activities');
   });
 
@@ -624,7 +629,7 @@ describe('POST /progress/sync', () => {
     const token = await makeStudentToken(`s12-${crypto.randomUUID()}`, testEnv);
     const res = await callAuthed('/progress/sync', token, { last_updated: '1730764800' }, testEnv);
     expect(res.status).toBe(400);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.message).toMatch(/last_updated must be an integer/);
   });
 
@@ -647,8 +652,9 @@ describe('POST /progress/last_submission', () => {
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`l1-${crypto.randomUUID()}`, testEnv);
     const res = await callAuthed('/progress/last_submission', token, { last_updated: 1730764800 }, testEnv);
-    const body = await res.json();
-    expect(body.data).toEqual({ has_update: false, points: 1262, points_tier: 'bronze', gems: 340 });
+    const body = await readJson(res);
+    // 1262 points -> platinum, not bronze.
+    expect(body.data).toEqual({ has_update: false, points: 1262, points_tier: 'platinum', gems: 340 });
     expect(body.data).not.toHaveProperty('last_submission');
   });
 
@@ -658,7 +664,7 @@ describe('POST /progress/last_submission', () => {
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`l3-${crypto.randomUUID()}`, testEnv);
     const res = await callAuthed('/progress/last_submission', token, {}, testEnv);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.points_tier).toBe('bronze');
   });
 
@@ -668,7 +674,7 @@ describe('POST /progress/last_submission', () => {
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`l4-${crypto.randomUUID()}`, testEnv);
     const res = await callAuthed('/progress/last_submission', token, {}, testEnv);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data).not.toHaveProperty('last_submission');
   });
 
@@ -681,7 +687,7 @@ describe('POST /progress/last_submission', () => {
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`l5-${crypto.randomUUID()}`, testEnv);
     const res = await callAuthed('/progress/last_submission', token, {}, testEnv);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data).not.toHaveProperty('current_learning_unit');
     expect(body.data).not.toHaveProperty('last_activity_type');
     expect(body.data).not.toHaveProperty('status');

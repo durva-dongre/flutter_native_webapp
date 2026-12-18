@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { packTaps, packedTapsToBase64, packTapsToBase64, type RawTap } from '../../src/storage/packTaps';
+import { packTaps, packedTapsToBase64, packTapsToBase64, type RawTap } from '../../storage/packTaps';
 
 function decodeBase64(b64: string): Uint8Array {
   const binary = atob(b64);

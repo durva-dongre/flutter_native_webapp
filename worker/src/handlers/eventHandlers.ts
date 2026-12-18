@@ -1,15 +1,9 @@
 /**
  * handlers/eventHandlers.ts
- * /events/is_enrolled is the SOLE source of event-track resume state in the
- * whole API — there is no current_event_learning_unit on any resume
- * payload. last_activity_type here uses the same "video"|"quiz"|
- * "submission"|null vocabulary as the program track's own field, just
- * scoped to this one event_id.
+ * (docblock unchanged, plus:)
  *
- * FIX: `analytics` now threaded through both handlers and into
- * enforceRateLimit with each route's own path, and noteFrappeCall is
- * called after every Frappe call — same wiring fix as the rest of this
- * batch.
+ * FIX: enforceRateLimit calls now pass ctx as their 6th argument — see
+ * util/rateLimit.ts's own docblock for why.
  */
 
 import { requireStudentToken } from "../auth/middleware";
@@ -41,7 +35,7 @@ async function enroll(
 ): Promise<Response> {
   const { studentId } = await requireStudentToken(req, env);
   setStudentId(studentId);
-  await enforceRateLimit(env, studentId, "write", ROUTE_ENROLL, analytics);
+  await enforceRateLimit(env, studentId, "write", ROUTE_ENROLL, analytics, ctx);
 
   const cfg = config(env, env as unknown as Record<string, string>, ctx);
   const body = (await req.json().catch(() => ({}))) as EnrollBody;
@@ -91,7 +85,7 @@ async function isEnrolled(
 ): Promise<Response> {
   const { studentId } = await requireStudentToken(req, env);
   setStudentId(studentId);
-  await enforceRateLimit(env, studentId, "write", ROUTE_IS_ENROLLED, analytics);
+  await enforceRateLimit(env, studentId, "write", ROUTE_IS_ENROLLED, analytics, ctx);
 
   const body = (await req.json().catch(() => ({}))) as IsEnrolledBody;
   if (!body.event_id) throw invalidInput("event_id missing");

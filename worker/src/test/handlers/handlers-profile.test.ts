@@ -1,9 +1,10 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { env, createExecutionContext, waitOnExecutionContext } from 'cloudflare:test';
-import { handleRequest } from '../../src/router';
+import { handleRequest } from '../../router';
 import { baseEnv, makeStudentToken, FRAPPE_FIXTURES } from '../support/fixtures';
 import { installFetchMock, type FetchMockHandle } from '../support/mocks';
-import { FRAPPE_METHODS } from '../../src/frappe/mapRequest';
+import { FRAPPE_METHODS } from '../../frappe/mapRequest';
+import { readJson } from '../support/json';
 
 let fetchMock: FetchMockHandle;
 afterEach(() => {
@@ -33,7 +34,7 @@ describe('POST /profile/get_profile', () => {
     );
     await waitOnExecutionContext(ctx);
     expect(res.status).toBe(200);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data).toEqual(FRAPPE_FIXTURES.getProfile);
   });
 
@@ -56,7 +57,7 @@ describe('POST /profile/get_profile', () => {
       ctx
     );
     await waitOnExecutionContext(ctx);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.school_id).toBeNull();
     expect(body.data.school_name).toBeNull();
   });
@@ -72,7 +73,7 @@ describe('POST /profile/get_profile', () => {
     );
     await waitOnExecutionContext(ctx);
     expect(res.status).toBe(401);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.message).toMatch(/missing bearer token/);
   });
 
@@ -96,7 +97,7 @@ describe('POST /profile/get_profile', () => {
     );
     await waitOnExecutionContext(ctx);
     expect(res.status).toBe(404);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.code).toBe('STUDENT_NOT_FOUND');
   });
 
@@ -139,7 +140,7 @@ describe('POST /profile/get_profile', () => {
       ctx
     );
     await waitOnExecutionContext(ctx);
-    const point = writeDataPoint.mock.calls[0][0];
+    const point = writeDataPoint.mock.calls[0]![0];
     expect(point.blobs[15]).toBe(FRAPPE_METHODS.getProfile);
   });
 });

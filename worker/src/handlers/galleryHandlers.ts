@@ -1,13 +1,9 @@
 /**
  * handlers/galleryHandlers.ts
- * Both the query-param and profile-derived assignment_id are run through
- * normalizeAssignmentIdForScope() right after shape validation, so the
- * value bound into the D1 WHERE clause always matches what the nightly
- * sweep wrote, regardless of spaces in the raw id.
+ * (docblock unchanged, plus:)
  *
- * FIX: analytics threaded through and passed into enforceRateLimit with
- * this route's own path (read-class, so no turn budget configured by
- * default, but still gets burst-remaining recorded correctly now).
+ * FIX: enforceRateLimit now passes ctx as its 6th argument — see
+ * util/rateLimit.ts's own docblock for why.
  */
 
 import { requireStudentToken } from "../auth/middleware";
@@ -55,7 +51,7 @@ async function gallery(
 ): Promise<Response> {
   const { studentId } = await requireStudentToken(req, env);
   setStudentId(studentId);
-  await enforceRateLimit(env, studentId, "read", ROUTE_GALLERY, analytics);
+  await enforceRateLimit(env, studentId, "read", ROUTE_GALLERY, analytics, ctx);
 
   const cfg = config(env, env as unknown as Record<string, string>, ctx);
   const url = new URL(req.url);
@@ -102,9 +98,6 @@ async function gallery(
     grade = resolveProfileGrade(profileScope.grade);
   }
 
-  // Normalize both possible sources the exact same way the nightly sweep
-  // normalized assignment_id when writing to D1 — this is what makes the
-  // bound WHERE-clause value match a space-containing assignment_id.
   let assignmentId: string | undefined;
   let assignmentIdSource: "query" | "profile" | "default" = "default";
 

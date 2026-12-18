@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { r2SignGetDirect, buildMediaUrl, type R2SignEnv } from '../../src/storage/r2';
-import { DEFAULT_CONFIG } from '../../src/config/defaults';
+import { r2SignGetDirect, buildMediaUrl, type R2SignEnv } from '../../storage/r2';
+import { DEFAULT_CONFIG } from '../../config/defaults';
 
 beforeEach(() => {
   vi.useFakeTimers();

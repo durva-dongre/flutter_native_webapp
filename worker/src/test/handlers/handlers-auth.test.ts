@@ -1,10 +1,13 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import { readJson } from '../support/json';
 import { env, createExecutionContext, waitOnExecutionContext } from 'cloudflare:test';
-import { handleRequest } from '../../src/router';
-import { verifySessionToken } from '../../src/auth/sessionToken';
-import { baseEnv, makeMagicLink, makeExpiredMagicLink, makeTamperedMagicLinkCode, makePhoneToken, makeExpiredPhoneToken, FRAPPE_FIXTURES } from '../support/fixtures';
+import { handleRequest } from '../../router';
+import { verifySessionToken } from '../../auth/sessionToken';
+import { baseEnv, makeMagicLink, makeExpiredMagicLink, makeTamperedMagicLinkCode, makePhoneToken, makeExpiredPhoneToken, makeStudentToken, FRAPPE_FIXTURES } from '../support/fixtures';
 import { installFetchMock, type FetchMockHandle } from '../support/mocks';
-import { FRAPPE_METHODS } from '../../src/frappe/mapRequest';
+import { FRAPPE_METHODS } from '../../frappe/mapRequest';
+
+
 
 let fetchMock: FetchMockHandle;
 afterEach(() => {
@@ -34,7 +37,7 @@ describe('POST /auth/redeem', () => {
     const res = await handleRequest(await postJson('/auth/redeem', { code }), testEnv, ctx);
     await waitOnExecutionContext(ctx);
     expect(res.status).toBe(200);
-    const body = await res.json();
+    const body = await readJson(res);
     const phoneClaims = await verifySessionToken(body.data.phone_token, 'phone', testEnv);
     expect(phoneClaims).toEqual({ phone: '919876543210' });
     expect(body.data.active_student_id).toBe('STU-0001');
@@ -56,7 +59,7 @@ describe('POST /auth/redeem', () => {
     const ctx = createExecutionContext();
     const res = await handleRequest(await postJson('/auth/redeem', { code }), testEnv, ctx);
     await waitOnExecutionContext(ctx);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.students).toHaveLength(3);
     expect(body.data.active_student_id).toBe('s1');
   });
@@ -72,7 +75,7 @@ describe('POST /auth/redeem', () => {
     const ctx = createExecutionContext();
     const res = await handleRequest(await postJson('/auth/redeem', { code }), testEnv, ctx);
     await waitOnExecutionContext(ctx);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.students[0].completed_activities).toEqual(['video', 'quiz']);
   });
 
@@ -87,7 +90,7 @@ describe('POST /auth/redeem', () => {
     const ctx = createExecutionContext();
     const res = await handleRequest(await postJson('/auth/redeem', { code }), testEnv, ctx);
     await waitOnExecutionContext(ctx);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.students[0].completed_activities).toEqual([]);
   });
 
@@ -99,7 +102,7 @@ describe('POST /auth/redeem', () => {
     const ctx = createExecutionContext();
     const res = await handleRequest(await postJson('/auth/redeem', { code }), testEnv, ctx);
     await waitOnExecutionContext(ctx);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.dest).toBe('feedback:SUB-0503');
   });
 
@@ -111,7 +114,7 @@ describe('POST /auth/redeem', () => {
     const ctx = createExecutionContext();
     const res = await handleRequest(await postJson('/auth/redeem', { code }), testEnv, ctx);
     await waitOnExecutionContext(ctx);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.dest).toBe('later');
   });
 
@@ -123,7 +126,7 @@ describe('POST /auth/redeem', () => {
     const ctx = createExecutionContext();
     const res = await handleRequest(await postJson('/auth/redeem', { code }), testEnv, ctx);
     await waitOnExecutionContext(ctx);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data).not.toHaveProperty('dest');
   });
 
@@ -134,7 +137,7 @@ describe('POST /auth/redeem', () => {
     const res = await handleRequest(await postJson('/auth/redeem', {}), testEnv, ctx);
     await waitOnExecutionContext(ctx);
     expect(res.status).toBe(400);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.message).toBe('code missing');
     expect(fetchMock.callCountFor(FRAPPE_METHODS.redeemMagicLink)).toBe(0);
   });
@@ -157,7 +160,7 @@ describe('POST /auth/redeem', () => {
     const res = await handleRequest(await postJson('/auth/redeem', { code: tampered }), testEnv, ctx);
     await waitOnExecutionContext(ctx);
     expect(res.status).toBe(401);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.message).toMatch(/does not verify/);
   });
 
@@ -169,7 +172,7 @@ describe('POST /auth/redeem', () => {
     const res = await handleRequest(await postJson('/auth/redeem', { code }), testEnv, ctx);
     await waitOnExecutionContext(ctx);
     expect(res.status).toBe(401);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.message).toMatch(/expired/);
   });
 
@@ -182,7 +185,7 @@ describe('POST /auth/redeem', () => {
     const res = await handleRequest(await postJson('/auth/redeem', { code }), testEnv, ctx);
     await waitOnExecutionContext(ctx);
     expect(res.status).toBe(404);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.code).toBe('STUDENT_NOT_FOUND');
   });
 
@@ -195,7 +198,7 @@ describe('POST /auth/redeem', () => {
     const res = await handleRequest(await postJson('/auth/redeem', { code }), testEnv, ctx);
     await waitOnExecutionContext(ctx);
     expect(res.status).toBe(502);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.code).toBe('UPSTREAM_ERROR');
   });
 
@@ -207,7 +210,7 @@ describe('POST /auth/redeem', () => {
     const ctx = createExecutionContext();
     const res = await handleRequest(await postJson('/auth/redeem', { code }), testEnv, ctx);
     await waitOnExecutionContext(ctx);
-    const body = await res.json();
+    const body = await readJson(res);
 
     const phoneParts = body.data.phone_token.split('.');
     const phonePayload = JSON.parse(atob(phoneParts[1].replace(/-/g, '+').replace(/_/g, '/')));
@@ -233,16 +236,15 @@ describe('POST /auth/select_profile', () => {
     );
     await waitOnExecutionContext(ctx);
     expect(res.status).toBe(200);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.active_student_id).toBe('STU-0002');
     const claims = await verifySessionToken(body.data.token, 'student', testEnv);
     expect(claims).toEqual({ sid: 'STU-0002' });
   });
 
-  it('B2: student token presented instead of phone -> 401', async () => {
+  it('B2: student token presented instead of phone -> 401 (fails signature check, since it was signed under STUDENT_TOKEN_SECRET but verified against PHONE_TOKEN_SECRET, before the kind check is ever reached)', async () => {
     fetchMock = installFetchMock();
     const testEnv = mergedEnv();
-    const { makeStudentToken } = await import('./fixtures');
     const studentToken = await makeStudentToken('STU-0001', testEnv);
     const ctx = createExecutionContext();
     const res = await handleRequest(
@@ -252,8 +254,8 @@ describe('POST /auth/select_profile', () => {
     );
     await waitOnExecutionContext(ctx);
     expect(res.status).toBe(401);
-    const body = await res.json();
-    expect(body.error.message).toMatch(/kind does not match this route/);
+    const body = await readJson(res);
+    expect(body.error.message).toMatch(/signature does not verify/);
   });
 
   it('B3: missing student_id -> 400', async () => {
@@ -268,7 +270,7 @@ describe('POST /auth/select_profile', () => {
     );
     await waitOnExecutionContext(ctx);
     expect(res.status).toBe(400);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.message).toBe('student_id missing');
   });
 
@@ -288,7 +290,7 @@ describe('POST /auth/select_profile', () => {
     );
     await waitOnExecutionContext(ctx);
     expect(res.status).toBe(404);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.message).toBe('student does not belong to this phone');
   });
 
@@ -304,7 +306,7 @@ describe('POST /auth/select_profile', () => {
     );
     await waitOnExecutionContext(ctx);
     expect(res.status).toBe(401);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.message).toMatch(/expired/);
   });
 
@@ -323,7 +325,7 @@ describe('POST /auth/select_profile', () => {
       ctx
     );
     await waitOnExecutionContext(ctx);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.completed_activities).toEqual(['video']);
   });
 
@@ -347,7 +349,8 @@ describe('POST /auth/select_profile', () => {
       ctx
     );
     await waitOnExecutionContext(ctx);
-    const body = await res.json();
+    expect(res.status).toBe(200);
+    const body = await readJson(res);
     expect(body.data.course_completed).toBe(true);
     expect(body.data.current_learning_unit).toBeNull();
     expect(body.data.last_completed_unit).toBe('LU-0120');

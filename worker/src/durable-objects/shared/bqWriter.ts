@@ -2,20 +2,24 @@
  * durable-objects/shared/bqWriter.ts — tabledata.insertAll, a plain JSON REST endpoint
  * callable directly via fetch() with a cached OAuth2 bearer token.
  *
+ * FIX (Cache API on workers.dev): the daily write-budget tracker previously used
+ * `caches.open()`, which throws unconditionally on a bare *.workers.dev subdomain.
+ * Even though BQ_ENABLED="false" currently short-circuits this file entirely in
+ * this environment, fixing it here too prevents the exact same crash from
+ * resurfacing the moment BQ is re-enabled on workers.dev. Replaced with the same
+ * in-memory Map pattern used throughout cache/*.ts (see cache/idempotency.ts).
+ * Durable Objects are isolate-scoped already, so this is a reasonable, best-effort
+ * per-isolate budget — consistent with how this file already treated the cache
+ * (eventually consistent, not exact).
+ *
  * NOTE: there is no R2 dead-letter spill anymore. If the daily byte budget is exceeded,
  * or the insertAll call fails, this throws — the caller (StudentSession/ChatSession's
  * alarm handler) catches it, keeps the buffered rows in memory, and retries on the next
- * alarm (see bqFlushRetryDelayMs). Rows are only lost if the DO itself is evicted before
- * a retry succeeds — an accepted trade now that nothing is spilled to R2.
+ * alarm (see bqFlushRetryDelayMs).
  *
  * BQ_ENABLED is a master kill switch, resolved from [vars] with no code change needed
  * to flip it. When "false" (or any value other than "true"/unset), bqInsertAll() returns
  * immediately with { inserted: 0 } — no OAuth token mint, no budget check, no fetch.
- * Callers (StudentSession.flushToBigQuery / ChatSession.flushToBigQuery) see this as an
- * ordinary successful flush and clear their buffers, exactly as if the rows had been
- * written. This is intentional: disabling BQ should stop accumulation too, not pile rows
- * up in DO memory indefinitely waiting for BQ to come back. Default is enabled (unset or
- * "true") to match prior always-on behavior.
  */
 
 import { resolveAnalyticsConfig, type AnalyticsConfigEnv } from "../../config/analytics";
@@ -26,14 +30,11 @@ interface BqEnv extends AnalyticsConfigEnv {
   BQ_SERVICE_ACCOUNT_JSON: string;
   BQ_PROJECT_ID: string;
   BQ_DATASET: string;
-  /** Master on/off switch for all BQ writes. "false" disables; unset or "true" enables. */
   BQ_ENABLED?: string;
 }
 
 const BQ_INSERTALL_SCOPE = "https://www.googleapis.com/auth/bigquery.insertdata";
 const BQ_API_BASE = "https://bigquery.googleapis.com/bigquery/v2";
-
-const LIVE_BUDGET_NAMESPACE = "bq-write-budget";
 
 function isBqEnabled(env: BqEnv): boolean {
   return env.BQ_ENABLED !== "false";
@@ -44,29 +45,42 @@ function buildInsertAllBody(rows: Record<string, unknown>[]): { body: string; by
   return { body, byteLength: body.length };
 }
 
-async function checkAndReserveWriteBudget(estimatedBytes: number, budget: number): Promise<boolean> {
-  const cache = await caches.open(LIVE_BUDGET_NAMESPACE);
-  const dayKey = new Request(`https://bqbudget.internal/${utcDateString()}`);
+// In-memory daily write-budget tracker, keyed by UTC day string. Replaces the
+// previous Cache-API-backed version (see module docblock).
+interface BudgetEntry {
+  usedBytes: number;
+  expiresAtMs: number;
+}
+const budgetStore = new Map<string, BudgetEntry>();
 
-  const hit = await cache.match(dayKey);
-  const usedBytes = hit ? Number(await hit.text()) : 0;
+function sweepExpiredBudget(nowMs: number): void {
+  if (budgetStore.size < 10) return;
+  for (const [key, entry] of budgetStore) {
+    if (entry.expiresAtMs <= nowMs) budgetStore.delete(key);
+  }
+}
+
+async function checkAndReserveWriteBudget(estimatedBytes: number, budget: number): Promise<boolean> {
+  const nowMs = Date.now();
+  const dayKey = utcDateString();
+
+  sweepExpiredBudget(nowMs);
+
+  const existing = budgetStore.get(dayKey);
+  const usedBytes = existing && existing.expiresAtMs > nowMs ? existing.usedBytes : 0;
   if (usedBytes + estimatedBytes > budget) return false;
 
-  const recheck = await cache.match(dayKey);
-  const recheckUsed = recheck ? Number(await recheck.text()) : usedBytes;
-  if (recheckUsed + estimatedBytes > budget) return false;
-
-  await cache.put(dayKey, new Response(String(recheckUsed + estimatedBytes), { headers: { "Cache-Control": "max-age=86400" } }));
+  budgetStore.set(dayKey, { usedBytes: usedBytes + estimatedBytes, expiresAtMs: nowMs + 86400 * 1000 });
   return true;
 }
 
 async function refundWriteBudget(estimatedBytes: number): Promise<void> {
-  const cache = await caches.open(LIVE_BUDGET_NAMESPACE);
-  const dayKey = new Request(`https://bqbudget.internal/${utcDateString()}`);
-  const hit = await cache.match(dayKey);
-  const usedBytes = hit ? Number(await hit.text()) : 0;
+  const nowMs = Date.now();
+  const dayKey = utcDateString();
+  const existing = budgetStore.get(dayKey);
+  const usedBytes = existing && existing.expiresAtMs > nowMs ? existing.usedBytes : 0;
   const refunded = Math.max(0, usedBytes - estimatedBytes);
-  await cache.put(dayKey, new Response(String(refunded), { headers: { "Cache-Control": "max-age=86400" } }));
+  budgetStore.set(dayKey, { usedBytes: refunded, expiresAtMs: nowMs + 86400 * 1000 });
 }
 
 interface InsertAllRowError {
@@ -108,14 +122,6 @@ async function bqInsertAllCall(env: BqEnv, table: string, body: string, writeTim
   }
 }
 
-/**
- * Inserts rows into BQ. Throws on budget-exhaustion or on any insert failure — the
- * caller is responsible for keeping rows buffered and retrying (no R2 spill here).
- *
- * When BQ_ENABLED is "false", this is a no-op: returns { inserted: 0 } immediately,
- * before the budget check, before minting an OAuth token, before any fetch. Callers
- * treat the return the same as a successful write and clear their buffers.
- */
 export async function bqInsertAll(env: BqEnv, table: string, rows: Record<string, unknown>[]): Promise<{ inserted: number }> {
   if (rows.length === 0) return { inserted: 0 };
 
@@ -138,4 +144,4 @@ export async function bqInsertAll(env: BqEnv, table: string, rows: Record<string
     await refundWriteBudget(estimatedBytes);
     throw err;
   }
-} 
+}

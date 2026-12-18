@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { mintUploadToken, verifyUploadToken } from '../../src/storage/uploadToken';
+import { mintUploadToken, verifyUploadToken } from '../../storage/uploadToken';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -28,8 +28,24 @@ describe('uploadToken', () => {
   it('returns null for a tampered signature segment', async () => {
     const token = await mintUploadToken(payload, 1800, SECRET);
     const [p, sig] = token.split('.');
-    const tampered = sig!.slice(0, -1) + (sig!.slice(-1) === 'A' ? 'B' : 'A');
-    expect(await verifyUploadToken(`${p}.${tampered}`, SECRET)).toBeNull();
+    // Flip the SECOND-to-last character, not the last one. Base64url
+    // encoding of a byte string whose length isn't a multiple of 3 bytes
+    // pads its final character with trailing zero bits that aren't "real"
+    // signature bytes — if that final character happens to land on a value
+    // where flipping it doesn't change the decoded bytes (because the
+    // padding bits absorb the difference), the "tampered" signature
+    // round-trips to the exact same bytes as the original and verification
+    // passes, making this test flaky/wrong rather than the implementation
+    // broken. The second-to-last character is always fully inside real
+    // signature bytes with no padding ambiguity, so flipping it reliably
+    // changes the decoded bytes. Same fix pattern as
+    // makeTamperedMagicLinkCode in support/fixtures.ts.
+    const chars = sig!.split('');
+    const idx = chars.length - 2;
+    const current = chars[idx] as string;
+    chars[idx] = current === 'A' ? 'B' : 'A';
+    const tamperedSig = chars.join('');
+    expect(await verifyUploadToken(`${p}.${tamperedSig}`, SECRET)).toBeNull();
   });
 
   it('returns null when expired', async () => {

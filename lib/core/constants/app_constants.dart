@@ -16,7 +16,7 @@ class AppConstants {
   /// without it uses the production Worker.
   static const String workerBaseUrl = String.fromEnvironment(
     'WORKER_URL',
-    defaultValue: 'https://tapapp-worker.tapapp-middleware.workers.dev',
+    defaultValue: 'https://tapapp-worker.tap-tech.workers.dev',
   );
 
   /// Skips the photo and video upload. Only for a build against the test

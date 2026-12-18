@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { isLevelKnownEmpty, markLevelEmpty, clearLevelEmpty } from '../../src/cache/galleryLevelCache';
-import { getCachedGalleryPage, putCachedGalleryPage, type GalleryCacheKeyParams } from '../../src/cache/galleryPageCache';
-import { getCachedGalleryRow, putCachedGalleryRow, invalidateCachedGalleryRow } from '../../src/cache/galleryRowCache';
-import type { GalleryPage } from '../../src/db/gallery';
+import { isLevelKnownEmpty, markLevelEmpty, clearLevelEmpty } from '../../cache/galleryLevelCache';
+import { getCachedGalleryPage, putCachedGalleryPage, type GalleryCacheKeyParams } from '../../cache/galleryPageCache';
+import { getCachedGalleryRow, putCachedGalleryRow, invalidateCachedGalleryRow } from '../../cache/galleryRowCache';
+import type { GalleryPage } from '../../db/gallery';
 
 beforeEach(() => {
   vi.useFakeTimers();

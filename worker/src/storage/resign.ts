@@ -7,6 +7,13 @@
  * "Success - Flagged" is a completed/scored submission, not a failure — it
  * just never earns the grading bonus.
  *
+ * submission_validity is a separate, free-form field (Submission.
+ * submission_validity, a plain Data field with no fixed option set) carrying
+ * whatever the grading pipeline writes there (e.g. "valid"/"invalid"/
+ * "flagged"). It is distinct from result_status/status and is forwarded
+ * through unchanged, exactly like unit_completed/course_completed/etc below
+ * -- absent/null means Frappe didn't send a value, never an error.
+ *
  * unit_completed / course_completed / next_learning_unit_id / unit_status / context
  * are forwarded unchanged from Frappe whenever present — absent means unchanged.
  *
@@ -17,6 +24,31 @@
  * it, so it was silently dropped by signSubmission before reaching the client. Both
  * interfaces now declare `context`, and both return branches of signSubmission below
  * forward it through unchanged.
+ *
+ * v10 fix -- submission_validity field added: shared/profile/sync.py's
+ * _build_submission_block now also returns "submission_validity" on every
+ * sync/last_submission last_submission block, but RawSubmission/SignedSubmission
+ * never declared it, so it was silently dropped the same way context previously
+ * was. Both interfaces now declare it, and both return branches below forward it
+ * through unchanged.
+ *
+ * v11 fix -- stale_resurface field added: shared/profile/sync.py's
+ * _find_last_submission_row now has a same-IST-day fallback -- when the strict,
+ * epoch-gated lookup finds nothing (last_updated_epoch has already moved past
+ * this submission's own `modified` timestamp for reasons unrelated to it, e.g.
+ * other activity bumping the enrollment's last_activity_at), it resurfaces the
+ * single most recent TERMINAL (Completed or Failed) submission anyway, as long
+ * as it falls on today's IST calendar day. This can happen even when Frappe's
+ * own "changed" flag is false (see progressHandlers.ts's sync() handler, which
+ * was fixed in this same revision to forward last_submission outside the
+ * `changed` gate). Such a resurfaced submission is tagged
+ * "stale_resurface": true on the wire so the client can tell "this is a
+ * same-day catch-up delivery, possibly already seen" apart from a genuinely
+ * fresh event, and avoid re-toasting/re-notifying for it. Both RawSubmission
+ * and SignedSubmission now declare this field, and both return branches of
+ * signSubmission below forward it through unchanged. Absent/undefined means
+ * "not a resurface" -- a normal, fresh delivery -- exactly like every other
+ * optional field in this file.
  */
 
 import type { Env } from "../env";
@@ -49,6 +81,11 @@ export interface RawSubmission {
   assignment_id_link: string;
   status: SubmissionStatus;
   result_status?: ResultStatus;
+  /** Raw value of Submission.submission_validity (a plain Data field with no
+   *  fixed option set in the doctype JSON) -- e.g. "valid"/"invalid"/
+   *  "flagged"/whatever the grading pipeline writes there. Passed through
+   *  unchanged; null/undefined just means Frappe had nothing stored there. */
+  submission_validity?: string | null;
   view_url?: string | null;
   object_key?: string;
   media_location?: "gcs" | "r2";
@@ -67,6 +104,13 @@ export interface RawSubmission {
    *  on every submission-shaped response (list/get/sync/last_submission) via
    *  _submission_wire_shape / _build_submission_block. */
   context?: "program" | "event";
+  /** True iff Frappe resolved this submission via the same-IST-day fallback
+   *  in shared/profile/sync.py::_find_last_submission_row, rather than via
+   *  the strict last_updated_epoch cutoff -- i.e. this delivery may have
+   *  already been shown to the client earlier today. Absent/undefined means
+   *  a normal, freshly-changed delivery. See module-level v11 fix note
+   *  above. */
+  stale_resurface?: boolean;
   attempt_number: number;
   attempts_remaining: number;
   created_at?: string;
@@ -78,6 +122,7 @@ export interface SignedSubmission {
   assignment_id_link: string;
   status: SubmissionStatus;
   result_status?: ResultStatus;
+  submission_validity?: string | null;
   view_url?: string;
   points?: number;
   overall_feedback_translated?: string;
@@ -89,6 +134,8 @@ export interface SignedSubmission {
   next_learning_unit_id?: string | null;
   unit_status?: UnitStatus;
   context?: "program" | "event";
+  /** See RawSubmission.stale_resurface above -- forwarded unchanged. */
+  stale_resurface?: boolean;
   attempt_number: number;
   attempts_remaining: number;
   created_at?: string;
@@ -202,6 +249,8 @@ export async function signSubmission(
       assignment_id_link: raw.assignment_id_link,
       status: raw.status,
       result_status: raw.result_status,
+      submission_validity: raw.submission_validity,
+      points: raw.points,
       points_awarded: raw.points_awarded,
       gems_awarded: raw.gems_awarded,
       unit_completed: raw.unit_completed,
@@ -209,6 +258,7 @@ export async function signSubmission(
       next_learning_unit_id: raw.next_learning_unit_id,
       unit_status: raw.unit_status,
       context: raw.context,
+      stale_resurface: raw.stale_resurface,
       attempt_number: raw.attempt_number,
       attempts_remaining: raw.attempts_remaining,
       created_at: raw.created_at,
@@ -230,6 +280,7 @@ export async function signSubmission(
     assignment_id_link: raw.assignment_id_link,
     status: raw.status,
     result_status: raw.result_status,
+    submission_validity: raw.submission_validity,
     view_url: viewUrl,
     points: raw.points,
     overall_feedback_translated: raw.overall_feedback_translated,
@@ -241,6 +292,7 @@ export async function signSubmission(
     next_learning_unit_id: raw.next_learning_unit_id,
     unit_status: raw.unit_status,
     context: raw.context,
+    stale_resurface: raw.stale_resurface,
     attempt_number: raw.attempt_number,
     attempts_remaining: raw.attempts_remaining,
     created_at: raw.created_at,

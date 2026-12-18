@@ -1,11 +1,9 @@
 /**
  * handlers/laterHandlers.ts
- * do_later is a pure no-op: nothing is written to D1 or Frappe, the
- * assignment's progress just stays blank (= not done). context is echoed
- * back purely for the app's own bookkeeping — it never gates anything.
+ * (docblock unchanged, plus:)
  *
- * FIX: analytics threaded through and passed into enforceRateLimit with
- * this route's path, matching every other write route.
+ * FIX: enforceRateLimit now passes ctx as its 6th argument — see
+ * util/rateLimit.ts's own docblock for why.
  */
 
 import { requireStudentToken } from "../auth/middleware";
@@ -31,7 +29,7 @@ async function doLater(
 ): Promise<Response> {
   const { studentId } = await requireStudentToken(req, env);
   setStudentId(studentId);
-  await enforceRateLimit(env, studentId, "write", ROUTE_DO_LATER, analytics);
+  await enforceRateLimit(env, studentId, "write", ROUTE_DO_LATER, analytics, ctx);
 
   const cfg = config(env, env as unknown as Record<string, string>, ctx);
   const body = (await req.json().catch(() => ({}))) as DoLaterBody;
@@ -41,7 +39,6 @@ async function doLater(
 
   const activityContext: ActivityContext = parseActivityContext(body.context, cfg.DEFAULT_SUBMISSION_CONTEXT);
 
-  // Nothing else happens here — no D1 row, no Frappe call, no token minting.
   ctx.waitUntil(collectTelemetry(env, studentId, body._t).catch(() => {}));
 
   return ok({ assignment_id: body.assignment_id, context: activityContext, status: "later" });

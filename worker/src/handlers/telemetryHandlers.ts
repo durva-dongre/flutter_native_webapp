@@ -3,7 +3,8 @@
  * only when the app's local buffer is non-empty and ~60s passed with no
  * other call to piggyback telemetry on.
  *
- * FIX: analytics threaded through and passed into enforceRateLimit.
+ * FIX: enforceRateLimit now passes ctx as its 6th argument — see
+ * util/rateLimit.ts's own docblock for why.
  */
 
 import { requireStudentToken } from "../auth/middleware";
@@ -21,13 +22,13 @@ interface FlushBody { _t?: unknown; }
 async function flush(
   req: Request,
   env: Env,
-  _ctx: ExecutionContext,
+  ctx: ExecutionContext,
   setStudentId: (sid: string) => void,
   analytics: RequestAnalyticsContext
 ): Promise<Response> {
   const { studentId } = await requireStudentToken(req, env);
   setStudentId(studentId);
-  await enforceRateLimit(env, studentId, "telemetry", ROUTE_FLUSH, analytics);
+  await enforceRateLimit(env, studentId, "telemetry", ROUTE_FLUSH, analytics, ctx);
 
   const body = (await req.json().catch(() => ({}))) as FlushBody;
   if (!body._t || typeof body._t !== "object" || Object.keys(body._t).length === 0) {

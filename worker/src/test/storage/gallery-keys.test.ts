@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { readJson } from '../support/json';
 import {
   resolveAcceptedFormat,
   findAcceptedFormatByExt,
@@ -6,7 +7,7 @@ import {
   parseObjectKey,
   assertObjectKeyMatches,
   mintSubmissionId,
-} from '../../src/storage/keys';
+} from '../../storage/keys';
 
 describe('resolveAcceptedFormat', () => {
   it.each([
@@ -52,72 +53,120 @@ describe('findAcceptedFormatByExt', () => {
   });
 });
 
+// ─────────────────────────────────────────────────────────────────────────
+// buildObjectKey / parseObjectKey round trip
+//
+// NEW SHAPE (see storage/keys.ts module docblock):
+//   submissions/tapapp{submission_id}_{media_type}.{ext}
+// assignmentId/studentId/attempt are accepted-but-ignored on KeyFields for
+// call-site compatibility; they are NOT embedded in the key and NOT
+// recoverable by parseObjectKey (ParsedObjectKey.attempt is always 1,
+// ParsedObjectKey.assignmentId/studentId are always undefined).
+//
+// All submissionId fixtures below use only characters from the real mint
+// alphabet (a-z, 2-7) — the digit "1" and the digit "9" are NOT in that
+// alphabet (only 2-7), so neither may appear in a valid submissionId fixture.
+// ─────────────────────────────────────────────────────────────────────────
+
 describe('buildObjectKey / parseObjectKey round trip', () => {
   it('builds the expected key shape', () => {
     const key = buildObjectKey({
-      assignmentId: 'CAATA3-U01-A01',
-      studentId: 'STU-0001',
-      submissionId: 'k3f9a2b7x1',
-      attempt: 2,
+      submissionId: 'k3f5a2b7x2',
+      submissionType: 'image',
       ext: 'webp',
     });
-    expect(key).toBe('tapapp/CAATA3-U01-A01/STU-0001/k3f9a2b7x1-2.webp');
+    expect(key).toBe('submissions/tapappk3f5a2b7x2_image.webp');
   });
 
-  it('parses that key back into the original fields', () => {
-    const key = 'tapapp/CAATA3-U01-A01/STU-0001/k3f9a2b7x1-2.webp';
-    expect(parseObjectKey(key)).toEqual({
+  it('ignores assignmentId/studentId/attempt when present (call-site compatibility only)', () => {
+    const key = buildObjectKey({
+      submissionId: 'k3f5a2b7x2',
+      submissionType: 'image',
+      ext: 'webp',
       assignmentId: 'CAATA3-U01-A01',
       studentId: 'STU-0001',
-      submissionId: 'k3f9a2b7x1',
       attempt: 2,
-      ext: 'webp',
     });
+    expect(key).toBe('submissions/tapappk3f5a2b7x2_image.webp');
+  });
+
+  it('builds a video key', () => {
+    const key = buildObjectKey({ submissionId: 'abcdef2345', submissionType: 'video', ext: 'mp4' });
+    expect(key).toBe('submissions/tapappabcdef2345_video.mp4');
+  });
+
+  it('parses that key back into submissionId/submissionType/ext, with attempt pinned to 1', () => {
+    const key = 'submissions/tapappk3f5a2b7x2_image.webp';
+    expect(parseObjectKey(key)).toEqual({
+      submissionId: 'k3f5a2b7x2',
+      submissionType: 'image',
+      ext: 'webp',
+      assignmentId: undefined,
+      studentId: undefined,
+      attempt: 1,
+    });
+  });
+
+  it('round trips build -> parse for every accepted submission type', () => {
+    for (const [submissionType, ext] of [
+      ['image', 'webp'],
+      ['video', 'mp4'],
+    ] as const) {
+      const built = buildObjectKey({ submissionId: 'abcdef2345', submissionType, ext });
+      expect(parseObjectKey(built)).toEqual({
+        submissionId: 'abcdef2345',
+        submissionType,
+        ext,
+        assignmentId: undefined,
+        studentId: undefined,
+        attempt: 1,
+      });
+    }
   });
 });
 
 describe('parseObjectKey rejections', () => {
   it('rejects the wrong first segment', () => {
-    expect(() => parseObjectKey('wrong/CAATA3-U01-A01/STU-0001/k3f9a2b7x1-2.webp')).toThrow(
+    expect(() => parseObjectKey('wrong/tapappk3f5a2b7x2_image.webp')).toThrow(
       /object_key does not match the expected shape/
     );
   });
 
-  it('rejects too few segments', () => {
-    expect(() => parseObjectKey('tapapp/only/three')).toThrow(/object_key does not match the expected shape/);
-  });
-
-  it('rejects too many segments', () => {
-    expect(() => parseObjectKey('tapapp/A/STU-0001/extra/k3f9a2b7x1-2.webp')).toThrow(
+  it('rejects the old 4-segment shape outright (migration is one-way)', () => {
+    expect(() => parseObjectKey('tapapp/CAATA3-U01-A01/STU-0001/k3f5a2b7x2-2.webp')).toThrow(
       /object_key does not match the expected shape/
     );
   });
 
-  it('rejects a filename not matching id-attempt.ext', () => {
-    expect(() => parseObjectKey('tapapp/CAATA3-U01-A01/STU-0001/BADFILENAME')).toThrow(
-      /object_key filename does not match the expected shape/
+  it('rejects a missing media-type segment', () => {
+    expect(() => parseObjectKey('submissions/tapappk3f5a2b7x2.webp')).toThrow(
+      /object_key does not match the expected shape/
+    );
+  });
+
+  it('rejects an unsupported media type', () => {
+    expect(() => parseObjectKey('submissions/tapappk3f5a2b7x2_audio.mp3')).toThrow(
+      /object_key does not match the expected shape/
     );
   });
 
   it('rejects an uppercase submission id', () => {
-    expect(() => parseObjectKey('tapapp/CAATA3-U01-A01/STU-0001/UPPERCASE123-1.webp')).toThrow(
-      /object_key filename does not match the expected shape/
+    expect(() => parseObjectKey('submissions/tapappUPPERCASE123_image.webp')).toThrow(
+      /object_key does not match the expected shape/
     );
   });
 
-  it('rejects attempt 0', () => {
-    expect(() => parseObjectKey('tapapp/CAATA3-U01-A01/STU-0001/k3f9a2b7x1-0.webp')).toThrow(
-      /object_key filename does not match the expected shape/
+  it('rejects a submission id shorter than 6 chars', () => {
+    expect(() => parseObjectKey('submissions/tapappabc_image.webp')).toThrow(
+      /object_key does not match the expected shape/
     );
   });
 });
 
 describe('assertObjectKeyMatches', () => {
   const validFields = {
-    assignmentId: 'CAATA3-U01-A01',
-    studentId: 'STU-0001',
-    submissionId: 'k3f9a2b7x1',
-    attempt: 1,
+    submissionId: 'k3f5a2b7x2',
+    submissionType: 'image' as const,
     ext: 'webp',
   };
 
@@ -126,32 +175,28 @@ describe('assertObjectKeyMatches', () => {
     expect(() => assertObjectKeyMatches(candidate, validFields)).not.toThrow();
   });
 
-  it('rejects a malformed assignment_id before comparing to the candidate', () => {
+  it('passes even when the caller also happens to pass assignmentId/studentId/attempt (ignored, not validated)', () => {
+    const candidate = buildObjectKey(validFields);
     expect(() =>
-      assertObjectKeyMatches('irrelevant', { ...validFields, assignmentId: 'bad!' })
-    ).toThrow(/assignment_id is malformed/);
+      assertObjectKeyMatches(candidate, { ...validFields, assignmentId: 'anything', studentId: 'anything', attempt: 99 } as any)
+    ).not.toThrow();
   });
 
-  it('rejects a malformed student_id', () => {
-    expect(() => assertObjectKeyMatches('irrelevant', { ...validFields, studentId: 'ab' })).toThrow(
-      /student_id is malformed/
-    );
-  });
-
-  it('rejects a malformed submission_id', () => {
+  it('rejects a malformed submission_id before comparing to the candidate', () => {
     expect(() => assertObjectKeyMatches('irrelevant', { ...validFields, submissionId: 'UPPERCASE' })).toThrow(
       /submission_id is malformed/
     );
   });
 
-  it('rejects a malformed attempt', () => {
-    expect(() => assertObjectKeyMatches('irrelevant', { ...validFields, attempt: 100 })).toThrow(
-      /attempt is malformed/
+  it('rejects a candidate built for a different submission type', () => {
+    const candidate = buildObjectKey({ ...validFields, submissionType: 'video', ext: 'mp4' });
+    expect(() => assertObjectKeyMatches(candidate, validFields)).toThrow(
+      /object_key does not match the key request_upload issued/
     );
   });
 
   it('rejects a candidate that does not match the rebuilt expected key', () => {
-    const candidate = buildObjectKey({ ...validFields, attempt: 2 });
+    const candidate = buildObjectKey({ ...validFields, submissionId: 'differentid2' });
     expect(() => assertObjectKeyMatches(candidate, validFields)).toThrow(
       /object_key does not match the key request_upload issued/
     );

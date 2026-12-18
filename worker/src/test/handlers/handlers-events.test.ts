@@ -1,9 +1,10 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { env, createExecutionContext, waitOnExecutionContext } from 'cloudflare:test';
-import { handleRequest } from '../../src/router';
+import { handleRequest } from '../../router';
 import { baseEnv, makeStudentToken } from '../support/fixtures';
 import { installFetchMock, type FetchMockHandle } from '../support/mocks';
-import { FRAPPE_METHODS } from '../../src/frappe/mapRequest';
+import { FRAPPE_METHODS } from '../../frappe/mapRequest';
+import { readJson } from '../support/json';
 
 let fetchMock: FetchMockHandle;
 afterEach(() => {
@@ -37,7 +38,7 @@ describe('POST /events/enroll', () => {
     const token = await makeStudentToken(`e1-${crypto.randomUUID()}`, testEnv);
     const res = await callAuthed('/events/enroll', token, { idempotency_key: 'abcd' }, testEnv);
     expect(res.status).toBe(400);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.error.message).toBe('event_id missing');
   });
 
@@ -57,8 +58,8 @@ describe('POST /events/enroll', () => {
     const reqBody = { event_id: 'EV1', idempotency_key: `e3-${crypto.randomUUID()}` };
     await callAuthed('/events/enroll', token, reqBody, testEnv);
     const second = await callAuthed('/events/enroll', token, reqBody, testEnv);
-    const body = await second.json();
-    expect(body.data.repeat).toBe(true);
+    const body = await readJson(second);
+expect(body.data.repeat).toBe(true);
     expect(fetchMock.callCountFor(FRAPPE_METHODS.enrollEvent)).toBe(1);
   });
 
@@ -69,7 +70,7 @@ describe('POST /events/enroll', () => {
     const studentId = `e4-${crypto.randomUUID()}`;
     const token = await makeStudentToken(studentId, testEnv);
     const res = await callAuthed('/events/enroll', token, { event_id: 'EV1', idempotency_key: `e4-${crypto.randomUUID()}` }, testEnv);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data).toEqual({ event_id: 'EV1', student_id: studentId, enrolled: true, already_enrolled: false, repeat: false });
   });
 });
@@ -92,7 +93,7 @@ describe('POST /events/is_enrolled', () => {
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`e6-${crypto.randomUUID()}`, testEnv);
     const res = await callAuthed('/events/is_enrolled', token, { event_id: 'EV1' }, testEnv);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data).toEqual({ enrolled: true, last_activity_type: 'video', current_event_learning_unit: 'LU-0210' });
   });
 });

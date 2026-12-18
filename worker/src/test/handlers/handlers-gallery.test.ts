@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { env, createExecutionContext, waitOnExecutionContext } from 'cloudflare:test';
-import { handleRequest } from '../../src/router';
+import { handleRequest } from '../../router';
 import { baseEnv, makeStudentToken, makeScopeToken, makeGalleryRow } from '../support/fixtures';
 import { installFetchMock, type FetchMockHandle } from '../support/mocks';
-import { FRAPPE_METHODS } from '../../src/frappe/mapRequest';
-import { upsertGalleryItems } from '../../src/db/gallery';
+import { FRAPPE_METHODS } from '../../frappe/mapRequest';
+import { upsertGalleryItems } from '../../db/gallery';
+import { readJson } from '../support/json';
 
 let fetchMock: FetchMockHandle;
 afterEach(() => {
@@ -109,7 +110,7 @@ describe('GET /gallery scope resolution', () => {
     await upsertGalleryItems(env.DB, [makeGalleryRow({ assignmentId: 'QUERY-ASSIGN', submissionId: 'galleryqa01' })]);
     const token = await makeStudentToken(`gs3-${crypto.randomUUID()}`, testEnv);
     const res = await getGallery(token, '?assignment_id=QUERY-ASSIGN', testEnv);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.assignment_id).toBe('QUERY-ASSIGN');
     expect(body.data.params_source.assignment_id).toBe('query');
   });
@@ -120,7 +121,7 @@ describe('GET /gallery scope resolution', () => {
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`gs4-${crypto.randomUUID()}`, testEnv);
     const res = await getGallery(token, '', testEnv);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.params_source.assignment_id).toBe('default');
   });
 
@@ -136,7 +137,7 @@ describe('GET /gallery scope resolution', () => {
     ]);
     const token = await makeStudentToken(`gs5-${crypto.randomUUID()}`, testEnv);
     const res = await getGallery(token, '', testEnv);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.images.length).toBe(1);
   });
 
@@ -146,7 +147,7 @@ describe('GET /gallery scope resolution', () => {
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`gs6-${crypto.randomUUID()}`, testEnv);
     const res = await getGallery(token, '?grade=9', testEnv);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(body.data.grade).toBe('9');
     expect(body.data.params_source.grade).toBe('query');
   });
@@ -157,7 +158,7 @@ describe('GET /gallery scope resolution', () => {
     const testEnv = mergedEnv();
     const token = await makeStudentToken(`gs7-${crypto.randomUUID()}`, testEnv);
     const res = await getGallery(token, '', testEnv);
-    const body = await res.json();
+    const body = await readJson(res);
     expect(typeof body.data.scope_cache_token).toBe('string');
     expect(body.data.scope_cache_token.length).toBeGreaterThan(0);
   });

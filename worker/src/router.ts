@@ -1,7 +1,9 @@
 import { authHandlers } from "./handlers/authHandlers";
+import { schoolHandlers } from "./handlers/schoolHandlers";
 import { profileHandlers } from "./handlers/profileHandlers";
 import { progressHandlers } from "./handlers/progressHandlers";
 import { submissionHandlers } from "./handlers/submissionHandlers";
+import { uploadProxyHandlers } from "./handlers/uploadProxyHandlers";
 import { galleryHandlers } from "./handlers/galleryHandlers";
 import { chatHandlers } from "./handlers/chatHandlers";
 import { eventHandlers } from "./handlers/eventHandlers";
@@ -14,35 +16,68 @@ import { failFromAppError, fail } from "./util/errors";
 import { AppError, type Env } from "./env";
 
 /**
- * BUGFIX (router-level analytics wiring): previously, every RouteDefinition.handler
- * was typed to accept a 5th `analytics: RequestAnalyticsContext` argument, and this
- * file dutifully constructed one (createAnalyticsContext) and passed it into every
- * handler call — but NOT ONE actual handler function anywhere in handlers/*.ts
- * declared a 5th parameter to receive it. TypeScript's structural typing happily
- * allowed a 4-parameter function to satisfy the 5-parameter RouteDefinition.handler
- * type (extra call-site arguments are simply ignored), so this compiled cleanly while
- * silently dropping the analytics object on every single request.
-
- * The practical effect: `frappeMethodCalled`, `frappeCallCount`, `durableObjectClass`,
- * `rateLimitRemaining`, `turnBudgetUsed`, and `idempotencyRepeat` were ALWAYS written
- * to Analytics Engine as null/unset — an entire analytics-enrichment subsystem was
- * fully wired up on the write side (writeAnalyticsPoint below) and fully inert on the
- * populate side. This also meant the configured per-route turn budgets
- * (ConfigSchema.TURN_BUDGETS) were never actually CHECKED either, since
- * util/rateLimit.ts::enforceRateLimit only runs its turn-budget branch when a caller
- * passes both `routePath` and `analytics` — and no handler was doing that.
+ * CORS FIX (carried over from previous revision): the preflight response's
+ * Access-Control-Allow-Headers list was hardcoded to "content-type, authorization,
+ * x-chat-session" — it never included "x-goog-content-length-range", a header the
+ * Flutter upload client sends on every PUT (carried through from slot.headers,
+ * originally meant for a direct GCS PUT). Once uploads started proxying through
+ * this Worker (handlers/uploadProxyHandlers.ts), the browser's preflight OPTIONS
+ * for that PUT asked "can I send x-goog-content-length-range?" and the static
+ * allow-list said no — so the browser blocked the real PUT before it was ever sent,
+ * surfacing as DioExceptionType.connectionError on the client with no server-side
+ * log at all (the request never left the browser).
  *
- * Fix: every handler in handlers/*.ts is updated to accept `analytics` as its 5th
- * parameter and to use it — passing it (with the route's own path) into
- * enforceRateLimit, and calling analytics.noteFrappeCall / noteDurableObject /
- * noteIdempotencyRepeat around the relevant calls. This file's own plumbing
- * (createAnalyticsContext, the call to def.handler, and writeAnalyticsPoint) was
- * already correct and needs no change — the fix lives in the handlers themselves,
- * matching this router's own already-correct contract.
+ * Fixed two ways, belt-and-suspenders:
+ *   1. x-goog-content-length-range added explicitly to the static allow-list.
+ *   2. corsPreflightResponse now ALSO reflects back whatever the browser's own
+ *      Access-Control-Request-Headers preflight header asked for, verbatim, when
+ *      present — falling back to the static list only if that header is absent.
+ *      This makes the preflight self-healing against any other client-sent header
+ *      we haven't thought to hardcode (the same "reflect what was asked" pattern
+ *      already used for Access-Control-Allow-Origin below, for the same reason:
+ *      auth here is a Bearer token / embedded upload token, never an ambient
+ *      cookie, so reflecting is safe — there's no CSRF surface being opened).
+ *
+ * NEW ROUTE (carried over): POST /profile/update_profile, write-class, backed by
+ * profileHandlers.updateProfile. Registered alongside the existing
+ * /profile/get_profile route for symmetry.
+ *
+ * SCHOOL-LOGIN ROUTES (this revision) — re-wired to match the v5 Frappe-side
+ * design (tap_lms/tap_app/api/school.py) and the corresponding v5 rewrite of
+ * handlers/schoolHandlers.ts:
+ *   - /auth/school/find_name_in_class, /auth/school/find_name_in_school, and
+ *     /auth/school/register_new remain REMOVED — the handlers they pointed at
+ *     no longer exist, and the Frappe endpoints they called are no longer
+ *     exposed. Leaving these routes registered against handlers that no longer
+ *     exist would be a compile error; leaving them registered against some
+ *     other stand-in would silently resurrect a dead code path.
+ *   - /auth/school/find_class_by_code — unchanged. A 6-character class-code
+ *     lookup; "write" class for the same enumeration/brute-force reasoning as
+ *     api/school.py's own module docstring.
+ *   - /auth/school/get_class_roster — unchanged. Returns the full roster for a
+ *     class, no query; "write" class even though it performs no mutation, same
+ *     rate-limit posture as the routes it replaced.
+ *   - /auth/school/search_students — NEW. Backed by schoolHandlers.searchStudents:
+ *     searches class_id's own roster by name first, and only if that finds
+ *     nothing, falls back to a schoolwide (same-grade) search that excludes
+ *     students already on another active class this academic year. "write"
+ *     class, same posture as find_class_by_code / get_class_roster (a realistic
+ *     repeated-query surface against a single device/IP, even though it's a
+ *     read). THIS ROUTE WAS PREVIOUSLY MISSING FROM THIS FILE — the handler
+ *     existed in schoolHandlers.ts and FRAPPE_METHODS.searchStudents existed in
+ *     mapRequest.ts, but with no entry in ROUTES the path 404'd at the router
+ *     before ever reaching the handler. Fixed by adding the entry below.
+ *   - /auth/school/resolve and /auth/school/confirm — unchanged: "auth" and
+ *     "write" class respectively, same handlers, same rationale as before
+ *     (resolve is guest-accessible and identity-establishing, same as
+ *     /auth/redeem and /auth/select_profile; confirm is a genuine mutation).
+ *     Note resolve()'s own response shape dropped its `classes` list in the v5
+ *     Frappe/handler rewrite — that is a response-body change inside
+ *     schoolHandlers.ts, not a routing change, so nothing here needed to move.
  */
 
 export interface RouteDefinition {
-  method: "GET" | "POST";
+  method: "GET" | "POST" | "PUT";
   path: string;
   routeClass: "write" | "read" | "chat" | "telemetry" | "auth";
   handler: (
@@ -96,18 +131,44 @@ export function createAnalyticsContext(): RequestAnalyticsContext {
   return ctx;
 }
 
-// NOTE: "skip" no longer exists as its own route. /submission/do_later is the single
-// route for "move past this assignment without submitting" — it's a server-side no-op
-// (see handlers/laterHandlers.ts), not a listed/removable item, so there's no
-// later_list or do_later_remove route either.
-//
-// /internal/gallery/* routes are called only by Frappe's nightly
-// gallery_promotion_sweep job, never by the app — all three (index, visibility,
-// known_ids) share the same internal-secret auth and "write" routeClass.
+/** Path prefix for the proxied-upload route. The token (an HMAC-signed,
+ *  base64url two-part string — see storage/uploadToken.ts) is appended as the
+ *  final path segment by requestUpload when it builds upload_url, and is
+ *  extracted back out by uploadProxyHandlers itself from req.url — this
+ *  constant only needs to agree with uploadProxyHandlers.ts and
+ *  submissionHandlers.ts on where the prefix ends. */
+const UPLOAD_PROXY_PATH_PREFIX = "/submission/upload/";
+
 const ROUTES: RouteDefinition[] = [
   { method: "POST", path: "/auth/redeem", routeClass: "auth", handler: authHandlers.redeem },
   { method: "POST", path: "/auth/select_profile", routeClass: "auth", handler: authHandlers.selectProfile },
+
+  // School-login flow — see this file's module docblock, "SCHOOL-LOGIN ROUTES
+  // (this revision)".
+  { method: "POST", path: "/auth/school/resolve", routeClass: "auth", handler: schoolHandlers.resolve },
+  {
+    method: "POST",
+    path: "/auth/school/find_class_by_code",
+    routeClass: "write",
+    handler: schoolHandlers.findClassByCode,
+  },
+  {
+    method: "POST",
+    path: "/auth/school/get_class_roster",
+    routeClass: "write",
+    handler: schoolHandlers.getClassRoster,
+  },
+  // NEW — was missing; see module docblock. Backed by schoolHandlers.searchStudents.
+  {
+    method: "POST",
+    path: "/auth/school/search_students",
+    routeClass: "write",
+    handler: schoolHandlers.searchStudents,
+  },
+  { method: "POST", path: "/auth/school/confirm", routeClass: "write", handler: schoolHandlers.confirm },
+
   { method: "POST", path: "/profile/get_profile", routeClass: "read", handler: profileHandlers.getProfile },
+  { method: "POST", path: "/profile/update_profile", routeClass: "write", handler: profileHandlers.updateProfile },
   { method: "POST", path: "/progress/submit_video_watched", routeClass: "write", handler: progressHandlers.submitVideoWatched },
   { method: "POST", path: "/progress/submit_quiz", routeClass: "write", handler: progressHandlers.submitQuiz },
   { method: "POST", path: "/progress/sync", routeClass: "read", handler: progressHandlers.sync },
@@ -150,10 +211,92 @@ function matchRoute(req: Request): { def: RouteDefinition; path: string } | null
   return def ? { def, path } : null;
 }
 
-export async function handleRequest(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-  const matched = matchRoute(req);
+/** Separate prefix-match carve-out for the one route whose final path segment
+ *  varies per request (the embedded upload token) — see module docblock. */
+function matchUploadProxyRoute(req: Request): { def: RouteDefinition; path: string } | null {
+  if (req.method !== "PUT") return null;
+  const url = new URL(req.url);
+  const path = url.pathname.replace(/\/+$/, "") || "/";
+  if (!path.startsWith(UPLOAD_PROXY_PATH_PREFIX)) return null;
+  const token = path.slice(UPLOAD_PROXY_PATH_PREFIX.length);
+  if (!token) return null;
 
-  if (!matched) return fail("NOT_FOUND", "No such route.", 404);
+  const def: RouteDefinition = {
+    method: "PUT",
+    path: UPLOAD_PROXY_PATH_PREFIX,
+    routeClass: "write",
+    handler: uploadProxyHandlers.uploadProxy,
+  };
+  return { def, path };
+}
+
+// ── CORS ────────────────────────────────────────────────────────────────
+// Wide open for now ("reflect whatever Origin the caller sent") — tighten this to
+// a real allowlist before this matters. Safe to leave open in the meantime only
+// because auth here is a Bearer token in the Authorization header (or, for the
+// upload-proxy route, an embedded signed token), never an ambient cookie, so
+// there's no CSRF surface being opened by reflecting every origin / every
+// requested header.
+function corsHeadersFor(origin: string | null): Record<string, string> {
+  if (!origin) return {};
+  return {
+    "Access-Control-Allow-Origin": origin,
+    Vary: "Origin",
+  };
+}
+
+function withCors(response: Response, origin: string | null): Response {
+  const extra = corsHeadersFor(origin);
+  if (Object.keys(extra).length === 0) return response;
+  const headers = new Headers(response.headers);
+  for (const [k, v] of Object.entries(extra)) headers.set(k, v);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+/**
+ * Static fallback allow-list, used only when the browser's preflight didn't send
+ * Access-Control-Request-Headers at all (rare, but keep a sane default). Includes
+ * x-goog-content-length-range because the Flutter upload client always sends it
+ * (carried through from slot.headers) even though, once proxied through this
+ * Worker, uploadProxyHandlers.ts itself never reads it — GCS's own upload
+ * validation is what originally cared about this header; it's now just inert
+ * metadata as far as the Worker is concerned, but it still has to be ALLOWED
+ * through the preflight or the browser blocks the real PUT before it's sent.
+ */
+const STATIC_ALLOWED_HEADERS = "content-type, authorization, x-chat-session, x-goog-content-length-range";
+
+function corsPreflightResponse(req: Request, origin: string | null): Response {
+  // Reflect back exactly what the browser asked to send, when it told us —
+  // this makes preflight self-healing against any other client-sent header we
+  // haven't hardcoded (e.g. a future GCS/R2 header, or a client lib change),
+  // instead of needing another round of "add this one header" fixes.
+  const requestedHeaders = req.headers.get("Access-Control-Request-Headers");
+  const allowHeaders = requestedHeaders && requestedHeaders.trim() ? requestedHeaders : STATIC_ALLOWED_HEADERS;
+
+  return new Response(null, {
+    status: 204,
+    headers: {
+      ...corsHeadersFor(origin),
+      "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS",
+      "Access-Control-Allow-Headers": allowHeaders,
+      "Access-Control-Max-Age": "86400",
+    },
+  });
+}
+
+export async function handleRequest(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const origin = req.headers.get("Origin");
+
+  // No route is ever registered as OPTIONS, so this must be handled before
+  // matchRoute() — otherwise every browser preflight 404s before the real
+  // request is even attempted.
+  if (req.method === "OPTIONS") {
+    return corsPreflightResponse(req, origin);
+  }
+
+  const matched = matchRoute(req) ?? matchUploadProxyRoute(req);
+
+  if (!matched) return withCors(fail("NOT_FOUND", "No such route.", 404), origin);
   const { def, path } = matched;
 
   const url = new URL(req.url);
@@ -222,9 +365,10 @@ export async function handleRequest(req: Request, env: Env, ctx: ExecutionContex
         responseBodyBytes,
         rateLimitRemaining: analytics.rateLimitRemaining,
         turnBudgetUsed: analytics.turnBudgetUsed,
+        isInternalCaller: false,
       });
     })()
   );
 
-  return response!;
+  return withCors(response!, origin);
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { resolveAnalyticsConfig, DEFAULT_ANALYTICS_CONFIG, type AnalyticsConfigEnv } from '../../src/config/analytics';
+import { resolveAnalyticsConfig, DEFAULT_ANALYTICS_CONFIG, type AnalyticsConfigEnv } from '../../config/analytics';
 
 describe('resolveAnalyticsConfig', () => {
   it.each([

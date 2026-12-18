@@ -8,7 +8,7 @@ import {
   base32Decode,
   dashGroup,
   stripDashes,
-} from '../../src/auth/hmac';
+} from '../../auth/hmac';
 
 describe('hmacSign / hmacVerify', () => {
   it('round-trips with the correct secret', async () => {

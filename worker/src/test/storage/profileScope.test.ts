@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { normalizeScopeValue, getProfileScope } from '../../src/storage/profileScope';
+import { normalizeScopeValue, getProfileScope } from '../../storage/profileScope';
 import { baseEnv } from '../support/fixtures';
 import { installFetchMock, type FetchMockHandle } from '../support/mocks';
-import { FRAPPE_METHODS } from '../../src/frappe/mapRequest';
+import { FRAPPE_METHODS } from '../../frappe/mapRequest';
 
 beforeEach(() => {
   vi.useFakeTimers();

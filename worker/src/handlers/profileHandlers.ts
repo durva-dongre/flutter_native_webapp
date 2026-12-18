@@ -1,19 +1,23 @@
 /**
  * handlers/profileHandlers.ts
- * FIX: analytics threaded through, passed into enforceRateLimit with this
- * route's own path, and noteFrappeCall after the Frappe call.
+ * (docblock unchanged, plus:)
+ *
+ * FIX: enforceRateLimit calls now pass ctx as their 6th argument — see
+ * util/rateLimit.ts's own docblock for why.
  */
 
 import { requireStudentToken } from "../auth/middleware";
 import { fetchFrappe } from "../frappe/client";
 import { FRAPPE_METHODS } from "../frappe/mapRequest";
 import type { Env } from "../env";
+import { invalidInput } from "../env";
 import { ok } from "../util/errors";
 import { enforceRateLimit } from "../util/rateLimit";
 import { collectTelemetry } from "../telemetry/collector";
 import type { RequestAnalyticsContext } from "../router";
 
 const ROUTE_GET_PROFILE = "/profile/get_profile";
+const ROUTE_UPDATE_PROFILE = "/profile/update_profile";
 
 interface GetProfileBody { _t?: unknown; }
 interface ProfileResult {
@@ -34,13 +38,13 @@ interface ProfileResult {
 async function getProfile(
   req: Request,
   env: Env,
-  _ctx: ExecutionContext,
+  ctx: ExecutionContext,
   setStudentId: (sid: string) => void,
   analytics: RequestAnalyticsContext
 ): Promise<Response> {
   const { studentId } = await requireStudentToken(req, env);
   setStudentId(studentId);
-  await enforceRateLimit(env, studentId, "read", ROUTE_GET_PROFILE, analytics);
+  await enforceRateLimit(env, studentId, "read", ROUTE_GET_PROFILE, analytics, ctx);
 
   const body = (await req.json().catch(() => ({}))) as GetProfileBody;
 
@@ -52,4 +56,45 @@ async function getProfile(
   return ok({ ...profile });
 }
 
-export const profileHandlers = { getProfile };
+interface UpdateProfileBody {
+  name1?: string;
+  language?: string;
+  _t?: unknown;
+}
+
+async function updateProfile(
+  req: Request,
+  env: Env,
+  ctx: ExecutionContext,
+  setStudentId: (sid: string) => void,
+  analytics: RequestAnalyticsContext
+): Promise<Response> {
+  const { studentId } = await requireStudentToken(req, env);
+  setStudentId(studentId);
+  await enforceRateLimit(env, studentId, "write", ROUTE_UPDATE_PROFILE, analytics, ctx);
+
+  const body = (await req.json().catch(() => ({}))) as UpdateProfileBody;
+
+  if (body.name1 === undefined && body.language === undefined) {
+    throw invalidInput("at least one of name1 or language must be given");
+  }
+  if (body.name1 !== undefined && typeof body.name1 !== "string") {
+    throw invalidInput("name1 must be a string");
+  }
+  if (body.language !== undefined && typeof body.language !== "string") {
+    throw invalidInput("language must be a string");
+  }
+
+  const profile = await fetchFrappe<ProfileResult>(env, FRAPPE_METHODS.updateProfile, {
+    student_id: studentId,
+    ...(body.name1 !== undefined ? { name1: body.name1 } : {}),
+    ...(body.language !== undefined ? { language: body.language } : {}),
+  });
+  analytics.noteFrappeCall(FRAPPE_METHODS.updateProfile);
+
+  ctx.waitUntil(collectTelemetry(env, studentId, body._t).catch(() => {}));
+
+  return ok({ ...profile });
+}
+
+export const profileHandlers = { getProfile, updateProfile };

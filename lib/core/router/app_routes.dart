@@ -22,6 +22,26 @@ class AppRoutes {
   static const String link = '/l/:code';
   static String linkFor(String code) => '/l/$code';
 
+  /// Signing in through the school. Its own route tree, apart from `/l/<code>`.
+  /// The steps are children of [school] (see `school_routes.dart`).
+  static const String school = '/school';
+
+  /// SL-10: "Namaste! I'm TAP Buddy", the language picker shown either right
+  /// after a school code freshly resolves, or in place of the code screen
+  /// entirely when this device already has a saved school session (see
+  /// `SchoolEntryScreen._init`). A separate route from [school] itself:
+  /// [school] keeps rendering the code-entry screen unchanged for a device
+  /// with nothing saved yet.
+  static const String schoolWelcome = '/school/welcome';
+  /// v5: now the class-CODE step (`SchoolClassCodeScreen`), not a class-list
+  /// grid -- same route constant kept as-is, screen and semantics changed.
+  static const String schoolClassSelect = '/school/class';
+  static const String schoolNameSearch = '/school/search';
+  static const String schoolConfirm = '/school/confirm';
+  /// v5: replaces the old self-registration route (that server endpoint no
+  /// longer exists) -- the terminal "ask your teacher" state.
+  static const String schoolNoMatch = '/school/no-match';
+
   /// A route's page. It needs its own key: without one, the Navigator treats
   /// the next page as the same page with new content, and a dialog or sheet
   /// opened above the old screen stays on top of the new one (the phone Back

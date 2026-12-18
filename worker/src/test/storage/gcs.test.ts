@@ -1,8 +1,8 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { gcsSignUpload, gcsSignRead, confirmUploaded, publicHttpsUrl } from '../../src/storage/gcs';
+import { gcsSignUpload, gcsSignRead, confirmUploaded, publicHttpsUrl } from '../../storage/gcs';
 import { baseEnv, TEST_RSA_PUBLIC_KEY_PEM } from '../support/fixtures';
 import { installFetchMock, mockGcsMetadata, type FetchMockHandle } from '../support/mocks';
-import { DEFAULT_CONFIG } from '../../src/config/defaults';
+import { DEFAULT_CONFIG } from '../../config/defaults';
 
 const testEnv = baseEnv();
 
@@ -17,6 +17,13 @@ function importTestPublicKey(): Promise<CryptoKey> {
     .replace(/\s+/g, '');
   const der = Uint8Array.from(atob(cleaned), (c) => c.charCodeAt(0));
   return crypto.subtle.importKey('spki', der, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+}
+
+function withOAuthMock(fm: FetchMockHandle) {
+  fm.on(
+    (req) => req.url.includes('oauth2.googleapis.com/token'),
+    () => Response.json({ access_token: 'test-access-token', expires_in: 3600 })
+  );
 }
 
 describe('gcsSignUpload', () => {
@@ -91,6 +98,7 @@ describe('gcsSignRead', () => {
 describe('confirmUploaded', () => {
   it('returns exists:false on a 404', async () => {
     fetchMock = installFetchMock();
+    withOAuthMock(fetchMock);
     fetchMock.on(
       (req) => req.url.includes('storage/v1/b/'),
       mockGcsMetadata({ exists: false })
@@ -101,12 +109,14 @@ describe('confirmUploaded', () => {
 
   it('throws on a non-404 non-ok response', async () => {
     fetchMock = installFetchMock();
+    withOAuthMock(fetchMock);
     fetchMock.on((req) => req.url.includes('storage/v1/b/'), () => new Response('err', { status: 500 }));
     await expect(confirmUploaded(testEnv, 'tapapp/A/S/x.webp')).rejects.toThrow(/GCS metadata lookup failed: 500/);
   });
 
   it('maps a happy-path response', async () => {
     fetchMock = installFetchMock();
+    withOAuthMock(fetchMock);
     fetchMock.on(
       (req) => req.url.includes('storage/v1/b/'),
       mockGcsMetadata({ exists: true, sizeBytes: 12345, contentType: 'image/webp', generation: '167', md5Hash: 'abc' })
@@ -117,6 +127,7 @@ describe('confirmUploaded', () => {
 
   it('sizeBytes is null when GCS response omits size', async () => {
     fetchMock = installFetchMock();
+    withOAuthMock(fetchMock);
     fetchMock.on(
       (req) => req.url.includes('storage/v1/b/'),
       () => Response.json({ contentType: 'image/webp' })

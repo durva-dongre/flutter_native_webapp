@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { env } from 'cloudflare:test';
-import { config, assertConfigValid } from '../../src/config/index';
-import { DEFAULT_CONFIG } from '../../src/config/defaults';
-import type { ConfigSchema } from '../../src/config/defaults';
+import { env, createExecutionContext, waitOnExecutionContext } from 'cloudflare:test';
+import { config, assertConfigValid, __resetConfigCacheForTests } from '../../config/index';
+import { DEFAULT_CONFIG } from '../../config/defaults';
+import type { ConfigSchema } from '../../config/defaults';
 
 describe('config() precedence', () => {
   it('returns DEFAULT_CONFIG values when D1 is empty and no varsOverride given', () => {
@@ -18,11 +18,15 @@ describe('config() precedence', () => {
 
   it('D1 override beats varsOverride', async () => {
     await env.DB.prepare(`INSERT INTO app_config (key, value) VALUES ('GALLERY_PAGE_DEFAULT', '40')`).run();
-    // Force a refresh by calling with a waitUntil-capable ctx substitute awaited manually.
-    const fakeCtx = { waitUntil: (p: Promise<unknown>) => p } as unknown as ExecutionContext;
-    config(env, { GALLERY_PAGE_DEFAULT: '30' }, fakeCtx);
-    // allow the async refresh (awaited via waitUntil above) to settle
-    await new Promise((r) => setTimeout(r, 50));
+    // Use a REAL ExecutionContext (not a hand-rolled fake one) so its waitUntil
+    // promise is tracked by the test runner and can be fully drained with
+    // waitOnExecutionContext before this test ends. A fake ctx's waitUntil isn't
+    // tracked by the runner at all, so its promise can survive past this test's
+    // teardown and corrupt a LATER test's isolated storage (see
+    // config/index.ts's own docblock on this exact failure mode).
+    const ctx = createExecutionContext();
+    config(env, { GALLERY_PAGE_DEFAULT: '30' }, ctx);
+    await waitOnExecutionContext(ctx);
     const cfg = config(env, { GALLERY_PAGE_DEFAULT: '30' });
     expect(cfg.GALLERY_PAGE_DEFAULT).toBe(40);
   });
@@ -34,9 +38,9 @@ describe('config() precedence', () => {
 
   it('ignores a D1 row whose key is not in RUNTIME_OVERRIDABLE_KEYS', async () => {
     await env.DB.prepare(`INSERT INTO app_config (key, value) VALUES ('MAGIC_TTL_SECONDS_HOME', '999')`).run();
-    const fakeCtx = { waitUntil: (p: Promise<unknown>) => p } as unknown as ExecutionContext;
-    config(env, {}, fakeCtx);
-    await new Promise((r) => setTimeout(r, 50));
+    const ctx = createExecutionContext();
+    config(env, {}, ctx);
+    await waitOnExecutionContext(ctx);
     const cfg = config(env, {});
     expect(cfg.MAGIC_TTL_SECONDS_HOME).toBe(DEFAULT_CONFIG.MAGIC_TTL_SECONDS_HOME);
   });
@@ -85,10 +89,40 @@ describe('coerce() via varsOverride', () => {
 });
 
 describe('D1 refresh timing', () => {
+  // IMPORTANT: this test deliberately exercises config()'s background D1
+  // refresh path by handing it a DB stub whose query takes a while to
+  // settle, to prove config() returns immediately rather than blocking on
+  // it. An earlier version of this test used a `prepare().all()` stub that
+  // returned a promise which NEVER resolved at all. That left
+  // config/index.ts's module-level `refreshInFlight` permanently pointing
+  // at an unsettleable promise. Every other test file's beforeEach
+  // (test/setup.ts) calls __resetConfigCacheForTests(), which itself awaits
+  // `refreshInFlight` before clearing it — so a truly never-resolving
+  // promise here hung every subsequent test's beforeEach in the WHOLE
+  // PROCESS until each one's individual 10s hook timeout, which is exactly
+  // what was observed when this bug was present: every test in the
+  // assertConfigValid describe block below failed with "Hook timed out in
+  // 10000ms" in beforeEach.
+  //
+  // Fixed by using a GATED promise instead of a permanently-hanging one: it
+  // still doesn't resolve until explicitly released (so the race below
+  // still proves config() returns before the D1 call finishes), and at the
+  // end of this test we both release the gate AND explicitly await the
+  // module's own __resetConfigCacheForTests() (which itself awaits
+  // refreshInFlight) so this test does not return until that promise chain
+  // has fully settled and refreshInFlight is back to null.
   it('background refresh does not block config() from returning', async () => {
+    let releaseHang: () => void = () => {};
+    const hangGate = new Promise<void>((resolve) => {
+      releaseHang = resolve;
+    });
+
     const hangingDb = {
       prepare: () => ({
-        all: () => new Promise(() => {}), // never resolves
+        all: async () => {
+          await hangGate;
+          return { results: [] };
+        },
       }),
     } as unknown as D1Database;
     const fakeCtx = { waitUntil: (p: Promise<unknown>) => p } as unknown as ExecutionContext;
@@ -98,6 +132,9 @@ describe('D1 refresh timing', () => {
       new Promise((resolve) => setTimeout(() => resolve('timeout'), 200)),
     ]);
     expect(result).not.toBe('timeout');
+
+    releaseHang();
+    await __resetConfigCacheForTests();
   });
 });
 
@@ -109,12 +146,28 @@ describe('assertConfigValid', () => {
     ['bad gallery sort', { GALLERY_SORT: 'bogus' as any }, /GALLERY_SORT must be/],
     [
       'row cache exceeds presign expiry',
-      { GALLERY_ROW_CACHE_SECONDS: 999999999, PRESIGN_EXPIRY_SECONDS: 1 },
+      // GALLERY_PAGE_CACHE_SECONDS is ALSO overridden to 1 here:
+      // assertConfigValid checks the page-cache bound BEFORE the row-cache
+      // bound, and the default GALLERY_PAGE_CACHE_SECONDS (1 day) would
+      // otherwise also exceed this test's tiny PRESIGN_EXPIRY_SECONDS,
+      // throwing "GALLERY_PAGE_CACHE_SECONDS must be <= ..." first instead
+      // of the row-cache message this case is actually testing for. Same
+      // fix shape as the "page cache exceeds presign expiry" case below,
+      // which has to do the mirror-image thing for GALLERY_ROW_CACHE_SECONDS.
+      {
+        GALLERY_ROW_CACHE_SECONDS: 999999999,
+        PRESIGN_EXPIRY_SECONDS: 1,
+        GALLERY_PAGE_CACHE_SECONDS: 1,
+      },
       /GALLERY_ROW_CACHE_SECONDS must be <= PRESIGN_EXPIRY_SECONDS/,
     ],
     [
       'page cache exceeds presign expiry',
-      { GALLERY_PAGE_CACHE_SECONDS: 999999999, PRESIGN_EXPIRY_SECONDS: 1 },
+      // GALLERY_ROW_CACHE_SECONDS is also overridden to 1 here: assertConfigValid
+      // checks the row-cache bound BEFORE the page-cache bound, and the default
+      // GALLERY_ROW_CACHE_SECONDS (7 days) would otherwise also exceed this
+      // test's tiny PRESIGN_EXPIRY_SECONDS, throwing the wrong message first.
+      { GALLERY_PAGE_CACHE_SECONDS: 999999999, PRESIGN_EXPIRY_SECONDS: 1, GALLERY_ROW_CACHE_SECONDS: 1 },
       /GALLERY_PAGE_CACHE_SECONDS must be <= PRESIGN_EXPIRY_SECONDS/,
     ],
     [

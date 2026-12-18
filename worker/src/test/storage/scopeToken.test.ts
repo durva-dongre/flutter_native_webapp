@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { mintScopeToken, verifyScopeToken } from '../../src/storage/scopeToken';
-import type { ProfileScope } from '../../src/storage/profileScope';
+import { mintScopeToken, verifyScopeToken } from '../../storage/scopeToken';
+import type { ProfileScope } from '../../storage/profileScope';
 
 beforeEach(() => {
   vi.useFakeTimers();

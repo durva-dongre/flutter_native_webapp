@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { requireStudentToken, requirePhoneToken, extractBearer } from '../../src/auth/middleware';
-import * as sessionTokenModule from '../../src/auth/sessionToken';
+import { requireStudentToken, requirePhoneToken, extractBearer } from '../../auth/middleware';
+import * as sessionTokenModule from '../../auth/sessionToken';
 import { baseEnv, makeStudentToken, makePhoneToken } from '../support/fixtures';
 
 const testEnv = baseEnv();
@@ -22,10 +22,10 @@ describe('requireStudentToken', () => {
     expect(result).toEqual({ studentId: 'STU-0001' });
   });
 
-  it('rejects a valid phone token presented to this route', async () => {
+  it('rejects a valid phone token presented to this route (fails signature verification, since it was signed under PHONE_TOKEN_SECRET but checked against STUDENT_TOKEN_SECRET, before the kind field is ever inspected)', async () => {
     const token = await makePhoneToken('919876543210', testEnv);
     await expect(requireStudentToken(reqWithAuth(`Bearer ${token}`), testEnv)).rejects.toThrow(
-      /kind does not match this route/
+      /token signature does not verify/
     );
   });
 
@@ -50,10 +50,10 @@ describe('requirePhoneToken', () => {
     expect(result).toEqual({ phone: '919876543210' });
   });
 
-  it('rejects a valid student token presented to this route', async () => {
+  it('rejects a valid student token presented to this route (fails signature verification, since it was signed under STUDENT_TOKEN_SECRET but checked against PHONE_TOKEN_SECRET, before the kind field is ever inspected)', async () => {
     const token = await makeStudentToken('STU-0001', testEnv);
     await expect(requirePhoneToken(reqWithAuth(`Bearer ${token}`), testEnv)).rejects.toThrow(
-      /kind does not match this route/
+      /token signature does not verify/
     );
   });
 

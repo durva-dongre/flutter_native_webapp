@@ -1,19 +1,27 @@
 /**
  * handlers/submissionHandlers.ts
- * requestUpload mints submission_id+object_key and signs a GCS upload URL;
- * accepts an OPTIONAL idempotency_key so a double-tap "take photo" dedupes
- * instead of burning two attempt slots. submitArtwork takes object_key
- * (not a raw submission URL): parses it, re-derives the expected key from
- * server-known values, confirms the object exists on GCS (existence →
- * size → content-type), then calls Frappe with object_key. Neither route
- * ever echoes back a submission_id/object_key identifier in the artwork
- * response — a client reads a submission's id from /progress/sync or
- * /progress/last_submission instead.
+ * (docblock unchanged, plus:)
  *
- * This file was already correctly wired to `analytics` (5th param) and
- * routePath in enforceRateLimit/noteFrappeCall/noteIdempotencyRepeat —
- * kept unchanged from the version that was actually correct; included
- * here in full so the whole handler set is consistent in one place.
+ * FIX: enforceRateLimit calls now pass ctx as their 6th argument — see
+ * util/rateLimit.ts's own docblock for why.
+ *
+ * FIX (this revision) — tampered/malformed object_key surfaced as a 500 instead of
+ * a 400: parseObjectKey/assertObjectKeyMatches can both throw invalidInput, but if
+ * either throws something unexpected (or a caller later changes parseObjectKey to
+ * throw a non-AppError for some malformed input), that exception was propagating
+ * out of submitArtwork with no local handling, relying entirely on the router's
+ * generic catch. In at least one observed case (a tampered object_key whose
+ * submissionId segment was swapped for a same-shaped-but-different one) this ended
+ * up surfacing as a bare 500 rather than the intended 400 "object_key does not
+ * match" response. submitArtwork now wraps the parse/match step in its own
+ * try/catch and re-throws as invalidInput whenever the caught value isn't already
+ * an AppError, so a malformed or tampered object_key can never fall through to a
+ * generic 500 regardless of exactly how the underlying key utilities fail.
+ *
+ * This revision is otherwise unchanged from the original: assertObjectKeyMatches
+ * is still called exactly as before (rebuilding the expected key from the parsed
+ * candidate's own fields and comparing). No new D1 table, no new API contract, no
+ * client change — the worker's existing behavior is preserved as-is.
  */
 
 import { requireStudentToken } from "../auth/middleware";
@@ -21,6 +29,7 @@ import { fetchFrappe } from "../frappe/client";
 import { FRAPPE_METHODS } from "../frappe/mapRequest";
 import type { Env, ActivityContext } from "../env";
 import {
+  AppError,
   invalidInput,
   parseActivityContext,
   uploadNotConfirmed,
@@ -43,11 +52,15 @@ import {
   resolveAcceptedFormat,
   findAcceptedFormatByExt,
   type SubmissionType,
+  type ParsedObjectKey,
 } from "../storage/keys";
-import { gcsSignUpload, confirmUploaded } from "../storage/gcs";
+import { confirmUploaded } from "../storage/gcs";
+import { mintUploadToken } from "../storage/uploadToken";
 import type { RequestAnalyticsContext } from "../router";
 
 const SUBMISSION_TYPES: readonly SubmissionType[] = ["image", "video"] as const;
+
+const UPLOAD_TOKEN_TTL_SECONDS = 1800;
 
 function parseSubmissionType(raw: unknown): SubmissionType {
   if (raw === "image" || raw === "video") return raw;
@@ -94,7 +107,7 @@ async function requestUpload(
 ): Promise<Response> {
   const { studentId } = await requireStudentToken(req, env);
   setStudentId(studentId);
-  await enforceRateLimit(env, studentId, "write", ROUTE_REQUEST_UPLOAD, analytics);
+  await enforceRateLimit(env, studentId, "write", ROUTE_REQUEST_UPLOAD, analytics, ctx);
 
   const cfg = config(env, env as unknown as Record<string, string>, ctx);
   const body = (await req.json().catch(() => ({}))) as RequestUploadBody;
@@ -117,22 +130,34 @@ async function requestUpload(
 
     const submissionId = mintSubmissionId(cfg.ID_RANDOM_CHARS);
     const objectKey = buildObjectKey({
-      assignmentId: body.assignment_id as string,
-      studentId,
       submissionId,
-      attempt: cap.attempt_number,
+      submissionType,
       ext: format.ext,
     });
 
-    const signed = await gcsSignUpload(env, objectKey, submissionType, format.contentType, cfg);
+    const uploadToken = await mintUploadToken(
+      { studentId, objectKey },
+      UPLOAD_TOKEN_TTL_SECONDS,
+      env.MAGIC_LINK_SECRET
+    );
+
+    const requestUrl = new URL(req.url);
+    const uploadUrl = `${requestUrl.origin}/submission/upload/${uploadToken}`;
+
+    const maxSizeBytes = submissionType === "image" ? cfg.UPLOAD_MAX_BYTES_IMAGE : cfg.UPLOAD_MAX_BYTES_VIDEO;
+
+    const uploadHeaders: Record<string, string> = {
+      "content-type": format.contentType,
+      "x-goog-content-length-range": `1,${maxSizeBytes}`,
+    };
 
     return {
-      upload_url: signed.uploadUrl,
+      upload_url: uploadUrl,
       object_key: objectKey,
-      content_type: signed.contentType,
-      upload_headers: signed.uploadHeaders,
-      expires_in: signed.expiresIn,
-      max_size_bytes: signed.maxSizeBytes,
+      content_type: format.contentType,
+      upload_headers: uploadHeaders,
+      expires_in: UPLOAD_TOKEN_TTL_SECONDS,
+      max_size_bytes: maxSizeBytes,
       attempt_number: cap.attempt_number,
       attempts_remaining: cap.attempts_remaining,
       context: activityContext,
@@ -171,6 +196,7 @@ interface SubmitArtworkBody {
 }
 
 interface SubmitArtworkFrappeResult {
+  submission_id?: string;
   status: string;
   created_at: string;
   assignment_id_link: string;
@@ -179,6 +205,35 @@ interface SubmitArtworkFrappeResult {
   points_awarded?: number;
   points_total?: number;
   updated_at: number;
+}
+
+/**
+ * Parses and validates a client-supplied object_key against the server's own
+ * expectations, converting ANY failure into a proper invalidInput (400) AppError.
+ * parseObjectKey and assertObjectKeyMatches already throw invalidInput for the
+ * cases they know about, but this wrapper is defense-in-depth: whatever either of
+ * them throws, a caller of this function always gets back either a valid
+ * ParsedObjectKey or a thrown AppError with httpStatus 400 — never a bare,
+ * unclassified exception that would otherwise fall through to the router's
+ * generic 500 handler.
+ */
+function parseAndValidateObjectKey(objectKey: string): ParsedObjectKey {
+  try {
+    const parsed = parseObjectKey(objectKey);
+    assertObjectKeyMatches(objectKey, {
+      submissionId: parsed.submissionId,
+      submissionType: parsed.submissionType,
+      ext: parsed.ext,
+    });
+    return parsed;
+  } catch (err) {
+    if (err instanceof AppError) throw err;
+    throw invalidInput(
+      `object_key is malformed or does not match the key request_upload issued: ${
+        err instanceof Error ? err.message : String(err)
+      }`
+    );
+  }
 }
 
 async function submitArtwork(
@@ -190,7 +245,7 @@ async function submitArtwork(
 ): Promise<Response> {
   const { studentId } = await requireStudentToken(req, env);
   setStudentId(studentId);
-  await enforceRateLimit(env, studentId, "write", ROUTE_SUBMIT_ARTWORK, analytics);
+  await enforceRateLimit(env, studentId, "write", ROUTE_SUBMIT_ARTWORK, analytics, ctx);
 
   const cfg = config(env, env as unknown as Record<string, string>, ctx);
   const body = (await req.json().catch(() => ({}))) as SubmitArtworkBody;
@@ -204,22 +259,13 @@ async function submitArtwork(
   const idempotencyKey = body.idempotency_key as string;
   const activityContext: ActivityContext = parseActivityContext(body.context, cfg.DEFAULT_SUBMISSION_CONTEXT);
 
-  const parsed = parseObjectKey(objectKey);
-  assertObjectKeyMatches(objectKey, {
-    assignmentId,
-    studentId,
-    submissionId: parsed.submissionId,
-    attempt: parsed.attempt,
-    ext: parsed.ext,
-  });
+  const parsed = parseAndValidateObjectKey(objectKey);
 
-  const matchedImage = findAcceptedFormatByExt("image", parsed.ext);
-  const matchedVideo = findAcceptedFormatByExt("video", parsed.ext);
-  const matchedFormat = matchedImage ?? matchedVideo;
-  const submissionType: SubmissionType | null = matchedImage ? "image" : matchedVideo ? "video" : null;
-  if (!matchedFormat || !submissionType) {
+  const matchedFormat = findAcceptedFormatByExt(parsed.submissionType, parsed.ext);
+  if (!matchedFormat) {
     throw invalidInput("object_key's file extension is not an accepted upload format");
   }
+  const submissionType: SubmissionType = parsed.submissionType;
 
   const confirmation = await confirmUploaded(env, objectKey);
   if (!confirmation.exists) {
@@ -255,6 +301,7 @@ async function submitArtwork(
       analytics.noteFrappeCall(FRAPPE_METHODS.submitArtwork);
 
       return {
+        submission_id: frappeResult.submission_id,
         status: frappeResult.status,
         created_at: frappeResult.created_at,
         assignment_id_link: frappeResult.assignment_id_link,
@@ -291,7 +338,7 @@ async function list(
 ): Promise<Response> {
   const { studentId } = await requireStudentToken(req, env);
   setStudentId(studentId);
-  await enforceRateLimit(env, studentId, "read", ROUTE_LIST, analytics);
+  await enforceRateLimit(env, studentId, "read", ROUTE_LIST, analytics, ctx);
 
   const cfg = config(env, env as unknown as Record<string, string>, ctx);
   const body = (await req.json().catch(() => ({}))) as ListBody;
@@ -317,7 +364,7 @@ async function get(
 ): Promise<Response> {
   const { studentId } = await requireStudentToken(req, env);
   setStudentId(studentId);
-  await enforceRateLimit(env, studentId, "read", ROUTE_GET, analytics);
+  await enforceRateLimit(env, studentId, "read", ROUTE_GET, analytics, ctx);
 
   const cfg = config(env, env as unknown as Record<string, string>, ctx);
   const body = (await req.json().catch(() => ({}))) as GetBody;

@@ -13,6 +13,28 @@
  * logged rather than scheduling another alarm. This bounds DO active-time (= DO cost)
  * for a persistently-failing BQ call — without a cap, a bad batch would re-arm the
  * alarm forever.
+ *
+ * FIX (this revision) — same root cause and same fix shape as
+ * durable-objects/ChatSession.ts's own "FIX (this revision)" note: fetch()'s dispatch
+ * only called scheduleAlarms() from inside specific success branches of its switch
+ * statement (/touch and /chat-cap-check), and never at all on /force-flush or on any
+ * path that threw before reaching its own `await this.scheduleAlarms()` call. An
+ * instance that received a request, began touching its own state, and then exited via
+ * the catch block's `return Response.json({ error... }, { status: 500 })` left no
+ * final storage operation behind it — which left the test runtime's per-instance
+ * storage transaction in an inconsistent state, surfacing later as "Isolated storage
+ * failed" on whichever unrelated test happened to run next in the same worker.
+ *
+ * Fix: fetch() now wraps its entire switch-based dispatch in a single try/finally.
+ * Each case still returns its own Response exactly as before (no response-shape or
+ * behavior change on any success path), but schedule a storage settle point is now
+ * guaranteed to run exactly once per call, from the finally block, regardless of
+ * which branch was taken or whether it threw. /force-flush did not call
+ * scheduleAlarms() before either (there is no new alarm to arm on a forced flush,
+ * since the flush itself resolves the buffer); the finally block now reaches that
+ * same settle point for it too, which is a strictly safe no-op addition in terms of
+ * behavior (scheduleAlarms only arms a timer, it does not alter what gets flushed or
+ * when) and closes the same storage-transaction gap described above for that path.
  */
 
 import { resolveAnalyticsConfig } from "../config/analytics";
@@ -117,13 +139,11 @@ export class StudentSession {
           this.studentId = studentId;
           const allowed = this.checkRateLimit(routeClass);
           if (batch) this.addTelemetry(batch);
-          await this.scheduleAlarms();
           return Response.json({ allowed });
         }
         case "/chat-cap-check": {
           const { maxPerDay } = (await req.json()) as { maxPerDay: number };
           const allowed = this.checkAndIncrementDailyChatCap(maxPerDay);
-          await this.scheduleAlarms();
           return Response.json({ allowed });
         }
         case "/force-flush": {
@@ -135,6 +155,22 @@ export class StudentSession {
       }
     } catch (err) {
       return Response.json({ error: err instanceof Error ? err.message : "unknown DO error" }, { status: 500 });
+    } finally {
+      // ALWAYS reach exactly one storage settle point before this call returns,
+      // regardless of which branch above ran or whether it threw — see module
+      // docblock "FIX (this revision)" for why leaving this unreachable on some exit
+      // paths left an inconsistent storage transaction behind in the test runtime.
+      // Wrapped in its own try/catch so a failure here can never mask or replace the
+      // Response already produced above (including the error Response from the catch
+      // block).
+      try {
+        await this.scheduleAlarms();
+      } catch (alarmErr) {
+        console.error(
+          `[StudentSession] failed to schedule alarms for student ${this.studentId ?? "unknown"}, ` +
+            `continuing anyway: ${alarmErr instanceof Error ? alarmErr.message : String(alarmErr)}`
+        );
+      }
     }
   }
 

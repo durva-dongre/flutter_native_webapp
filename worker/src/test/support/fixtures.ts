@@ -3,15 +3,17 @@
  * whole suite shares. No test file hand-rolls a secret, a token, or a sample
  * Frappe payload — it imports from here.
  *
- * NEVER real credentials. The RSA keypair below is generated solely for this
- * test suite via:
- *   openssl genrsa -out test_key.pem 2048
- *   openssl pkcs8 -topk8 -nocrypt -in test_key.pem -out test_key_pkcs8.pem
+ * NEVER real credentials. The RSA keypair below is generated at test-run time
+ * via crypto.subtle (see rsaKeyGen.ts) rather than hand-typed, specifically to
+ * avoid a prior incident where a hand-transcribed PEM literal was invalid DER
+ * and broke every GCS/BQ-auth test with "Invalid PKCS8 input." Top-level await
+ * is used so every existing `import { TEST_RSA_PRIVATE_KEY_PEM } from
+ * '../support/fixtures'` call site keeps working unchanged.
  */
 
-import type { Env } from '../../src/env';
-import type { ProfileScope } from '../../src/storage/profileScope';
-import type { PromoteRow } from '../../src/db/gallery';
+import type { Env } from '../../env';
+import type { ProfileScope } from '../../storage/profileScope';
+import type { PromoteRow } from '../../db/gallery';
 import {
   base32Decode,
   base32Encode,
@@ -19,61 +21,34 @@ import {
   dashGroup,
   hmacSign,
   stripDashes,
-} from '../../src/auth/hmac';
-import { mintStudentToken, mintPhoneToken } from '../../src/auth/sessionToken';
-import { createMagicLinkV2, type ParsedDest } from '../../src/auth/magicLink';
-import { mintUploadToken } from '../../src/storage/uploadToken';
-import { mintScopeToken } from '../../src/storage/scopeToken';
-import { DEFAULT_CONFIG } from '../../src/config/defaults';
+} from '../../auth/hmac';
+import { mintStudentToken, mintPhoneToken } from '../../auth/sessionToken';
+import { createMagicLinkV2, type ParsedDest } from '../../auth/magicLink';
+import { mintUploadToken } from '../../storage/uploadToken';
+import { mintScopeToken } from '../../storage/scopeToken';
+import { DEFAULT_CONFIG } from '../../config/defaults';
+import { getTestRsaKeypairPem } from './rsaKeyGen';
 
 // ─────────────────────────────────────────────────────────────────────────
 // Cryptographic fixtures
 // ─────────────────────────────────────────────────────────────────────────
 
-// Test-only 2048-bit RSA keypair (PKCS8). Not a real credential.
-export const TEST_RSA_PRIVATE_KEY_PEM = `-----BEGIN PRIVATE KEY-----
-MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7VJTUt9Us8cKj
-MzEfYyjiWA4R4/M2bS1GB4t7NXp98C3SC6dVMvDuictGeurT8jNbvJZHtCSuYEvu
-NMoSfm76oqFvAp8Gy0iz5sxjZmSnXyCdPEovGhLa0VzMaQ8s+CLOyS56YyCFGeJZ
-qgtzJ6GR3eqoYSW9b9UMvkBpZODSctWSNGj3P7jRFDO5VoTwCQAWbFnOjDfH5Ulg
-p2PKSQnSJP3AJLQNFNe7br1XbrhV//eO+t51mIpGSDCUv3E0DDFcWDTH9cXDTTlR
-ZVEiR2BwpZOOkE/Z0/BVnhZYL71oZV34bKgHKFDLJpfWSNFNxZ/Tbc1Qb+oLHLXy
-EF6SLBnXAgMBAAECggEAZ0HwI5oXx6W6rk8CoLh4GrSB1gxXK1V52JmR5/GlJZx5
-t+KT9kjfNQcY+qS1+Pk7nhR7kkmTzVpO8XRclUJzZZyRnN+gqz4ml0u/E6YQX3z+
-QGfsyffeJfK9iOlvOnVR0UZk3H1LW+WlJ/c+XqV8YU4o/e4C4sPzGnTqk5h4P1cL
-rz/16c7ZPvQxNo5HeTmJQyh4NeEFK0QyYFvC9+ftV1C0lXXewV7X6qnTnXJ6g86T
-nVj4svGp2zGhLD1mB2wLFx/nXDPlT5a8gGZG1WhsXwuP53bQnA64QHv6TQzN8bqb
-tD6b7DUxX5ZpuX6VlCj8eYeZ4w+4a3PbVYLwZzZhIQKBgQDqp6EkfCXXRYhPrZ9/
-kz7x7Ckwr7g3Vn3ReOBQ7EjH7Hq6x3Z4CZk3M+2wJvX6/7sDKUC0nYVQr68Fy2sl
-5+oQdQ2RXnF/WnIuwjx7mz+fzj5Kv7TGZf1BrknV+qXeoHk8NjxnIbWnl3Mq0IhX
-PEVfxLGmFFhXcN+CftzgXxLYmQKBgQDMfxpC+2fQ9Dg5Mn0wJnflhP6KQHHJZvUb
-FIoasLA4DEP0wgu4R2r0FQmTHhf6ApNqoXQyFzrE4QwPz3wl5gZMPHybZJRN3Hcf
-zHuPp7PeVz3qIOT1DJHkYW9Bq87a89/sFSYbvP8fXzXBzK13TLb4VC4ETgDG13mu
-0ivxxGDqNwKBgEqjg5RqGqGYSBuyxMB+1eWsRG/8H4jCA/VBQW1m+vn+Y1vH7GCv
-GGuRp2nFi4+LEdmR0qVTkFQwX2pnR+ozuXQTL1ePLXbMOQn7cT2wC0yzkNaJx/wa
-pBxGKDxoKZwyKvzFEMzVj7mT2zPTlZCk6n13KC0Sz04ERx7fzvJHIKixAoGAbcVG
-HhqA+4uG0XKpdbwQXrCHUEhKUHszr6X+UgazzSS2AlAwvzhR2qFjK1wO29LG0U07
-h6CExnALqJCgFvJkv93ir2Fb+RGpKqQmNq0ZQu0kcDVqs+9vYnbJT4Wj5i8n6bxT
-UAhbS6zmcwEm2tYgIQecbZXz+Uo7JqXz9+Z1GHECgYEAwx4nC+/ug1BZ1UJk5F58
-GJKg1SxH0VkT7RLDQ5CZj4ByXRnKx+GuPEoNfI58V/pDzSgXBHeGRO+9d75MaOHm
-6xFjNPZwI0NWbCN5pTYFm1OUbk+AkaWAjAZCZGnYpEFfp7p0f9I8zp5J5VgmJEM0
-0s+Vvb/LUeaSRPhCeYx0a7Q=
------END PRIVATE KEY-----`;
+const _testKeypair = await getTestRsaKeypairPem();
 
-export const TEST_RSA_PUBLIC_KEY_PEM = `-----BEGIN PUBLIC KEY-----
-MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo
-4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u
-+qKhbwKfBstIs+bMY2Zkp18gnTxKLxoS2tFczGkPLPgizskuemMghRniWaoLcyeh
-kd3qqGElvW/VDL5AaWTg0nLVkjRo9z+40RQzuVaE8AkAFmxZzow3x+VJYKdjykkJ
-0iT9wCS0DRTXu269V264Vf/3jvredZiKRkgwlL9xNAwxXFg0x/XFw005UWVRIkdg
-cKWTjpBP2dPwVZ4WWC+9aGVd+GyoByhQyyaX1kjRTcWf023NUG/qCxy18hBekiwZ
-1wIDAQAB
------END PUBLIC KEY-----`;
+/** Real, valid PKCS8 PEM — generated via crypto.subtle.generateKey +
+ *  exportKey, never hand-typed. Not a real credential. */
+export const TEST_RSA_PRIVATE_KEY_PEM = _testKeypair.privateKeyPem;
+
+/** Real, valid SPKI PEM counterpart to TEST_RSA_PRIVATE_KEY_PEM, for tests
+ *  that need to independently verify a signature produced with the private
+ *  key (e.g. gcs.test.ts's V4 signature verification test). */
+export const TEST_RSA_PUBLIC_KEY_PEM = _testKeypair.publicKeyPem;
 
 export const TEST_SECRETS = {
   MAGIC_LINK_SECRET: 'test-magic-link-secret-do-not-use-in-prod-aaa111',
   PHONE_TOKEN_SECRET: 'test-phone-token-secret-do-not-use-in-prod-bbb222',
   STUDENT_TOKEN_SECRET: 'test-student-token-secret-do-not-use-in-prod-ccc333',
+  SCHOOL_TOKEN_SECRET: 'test-school-token-secret-do-not-use-in-prod-fff666',
   GALLERY_SCOPE_TOKEN_SECRET: 'test-gallery-scope-secret-do-not-use-in-prod-ddd444',
   INTERNAL_API_SECRET: 'test-internal-api-secret-do-not-use-in-prod-eee555',
 } as const;
@@ -251,12 +226,25 @@ export async function makeTamperedToken(validToken: string): Promise<string> {
 }
 
 /** Same idea, for a dash-grouped base32 magic-link code: flips one char in
- *  the last group (the tag). */
+ *  the last group (the tag).
+ *
+ *  Uses the SECOND-to-last character rather than the very last one: base32
+ *  encoding of a byte string whose bit length isn't a multiple of 5 pads the
+ *  final character with trailing zero bits that aren't "real" payload (see
+ *  base32Encode/base32Decode in auth/hmac.ts). For a 33-byte magic-link body
+ *  (264 bits = 52*5 + 4), the last of the 53 base32 characters carries only
+ *  1 real bit plus 4 padding bits that base32Decode discards — so when that
+ *  character happens to be 'A' (real nibble 0), swapping it to the next
+ *  different alphabet character ('B') leaves the decoded bytes unchanged
+ *  (both decode to the same real nibble), making the "tampered" code
+ *  identical to the original ~1/16 of the time. The second-to-last
+ *  character is always fully inside the tag with no padding ambiguity, so
+ *  flipping it reliably changes the decoded tag bytes. */
 export function makeTamperedMagicLinkCode(validCode: string): string {
   const stripped = stripDashes(validCode);
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
   const chars = stripped.split('');
-  const idx = chars.length - 1;
+  const idx = chars.length - 2;
   const current = chars[idx] as string;
   let replacement = current;
   for (const c of alphabet) {

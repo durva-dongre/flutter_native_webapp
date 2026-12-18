@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { withIdempotency } from '../../src/cache/idempotency';
+import { withIdempotency } from '../../cache/idempotency';
 
 beforeEach(() => {
   vi.useFakeTimers();

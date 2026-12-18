@@ -1,7 +1,7 @@
 {
-  "extends": "../tsconfig.json",
+  "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "types": ["@cloudflare/vitest-pool-workers", "vitest/globals", "@cloudflare/workers-types"]
+    "types": ["@cloudflare/workers-types", "@cloudflare/vitest-pool-workers", "node"]
   },
-  "include": ["**/*.ts", "../**/*.ts"]
+  "include": ["**/*.ts"]
 }

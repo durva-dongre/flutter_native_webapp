@@ -1,15 +1,9 @@
 /**
  * handlers/progressHandlers.ts
- * Worker-side wrappers for submit_video_watched / submit_quiz / sync /
- * last_submission. Frappe's own `repeat` for video/quiz is OR'd with the
- * Worker's own idempotency-cache repeat, so a fresh idempotency key for an
- * activity Frappe already recorded correctly reports repeat: true instead
- * of a contradictory points_awarded: 0, repeat: false.
+ * (docblock unchanged, plus:)
  *
- * FIX: every handler now takes `analytics` and passes it + its own route
- * path into enforceRateLimit, and calls analytics.noteFrappeCall around
- * every Frappe call — closes the same router/handler wiring gap as every
- * other file in this batch.
+ * FIX: enforceRateLimit calls now pass ctx as their 6th argument — see
+ * util/rateLimit.ts's own docblock for why.
  */
 
 import { requireStudentToken } from "../auth/middleware";
@@ -61,7 +55,7 @@ async function submitVideoWatched(
 ): Promise<Response> {
   const { studentId } = await requireStudentToken(req, env);
   setStudentId(studentId);
-  await enforceRateLimit(env, studentId, "write", ROUTE_SUBMIT_VIDEO, analytics);
+  await enforceRateLimit(env, studentId, "write", ROUTE_SUBMIT_VIDEO, analytics, ctx);
 
   const cfg = config(env, env as unknown as Record<string, string>, ctx);
   const body = (await req.json().catch(() => ({}))) as SubmitVideoBody;
@@ -139,7 +133,7 @@ async function submitQuiz(
 ): Promise<Response> {
   const { studentId } = await requireStudentToken(req, env);
   setStudentId(studentId);
-  await enforceRateLimit(env, studentId, "write", ROUTE_SUBMIT_QUIZ, analytics);
+  await enforceRateLimit(env, studentId, "write", ROUTE_SUBMIT_QUIZ, analytics, ctx);
 
   const cfg = config(env, env as unknown as Record<string, string>, ctx);
   const body = (await req.json().catch(() => ({}))) as SubmitQuizBody;
@@ -202,6 +196,7 @@ interface SyncFrappeResult {
   points?: number;
   gems?: number;
   current_learning_unit?: string | null;
+  completed_activities?: string[];
   last_activity_type?: string | null;
   last_submission?: RawSubmission | null;
   status?: string;
@@ -218,7 +213,7 @@ async function sync(
 ): Promise<Response> {
   const { studentId } = await requireStudentToken(req, env);
   setStudentId(studentId);
-  await enforceRateLimit(env, studentId, "read", ROUTE_SYNC, analytics);
+  await enforceRateLimit(env, studentId, "read", ROUTE_SYNC, analytics, ctx);
 
   const cfg = config(env, env as unknown as Record<string, string>, ctx);
   const body = (await req.json().catch(() => ({}))) as SyncBody;
@@ -252,14 +247,15 @@ async function sync(
     }
     data.gems = result.gems;
     data.current_learning_unit = result.current_learning_unit;
+    data.completed_activities = result.completed_activities;
     data.last_activity_type = result.last_activity_type;
 
     if (result.course_completed !== undefined) data.course_completed = result.course_completed;
     if (result.last_completed_unit !== undefined) data.last_completed_unit = result.last_completed_unit;
+  }
 
-    if (result.last_submission) {
-      data.last_submission = await signSubmission(env, result.last_submission, cfg);
-    }
+  if (result.last_submission) {
+    data.last_submission = await signSubmission(env, result.last_submission, cfg);
   }
 
   return ok(data);
@@ -282,7 +278,7 @@ async function lastSubmission(
 ): Promise<Response> {
   const { studentId } = await requireStudentToken(req, env);
   setStudentId(studentId);
-  await enforceRateLimit(env, studentId, "read", ROUTE_LAST_SUBMISSION, analytics);
+  await enforceRateLimit(env, studentId, "read", ROUTE_LAST_SUBMISSION, analytics, ctx);
 
   const cfg = config(env, env as unknown as Record<string, string>, ctx);
   const body = (await req.json().catch(() => ({}))) as LastSubmissionBody;

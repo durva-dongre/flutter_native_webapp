@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { signSubmission, type RawSubmission } from '../../src/storage/resign';
-import * as gcsModule from '../../src/storage/gcs';
-import * as r2Module from '../../src/storage/r2';
+import { signSubmission, type RawSubmission } from '../../storage/resign';
+import * as gcsModule from '../../storage/gcs';
+import * as r2Module from '../../storage/r2';
 import { baseEnv } from '../support/fixtures';
-import { DEFAULT_CONFIG } from '../../src/config/defaults';
+import { DEFAULT_CONFIG } from '../../config/defaults';
 
 const testEnv = baseEnv();
 const cfg = {

@@ -8,9 +8,9 @@ import {
   setGalleryItemVisibility,
   fetchKnownSubmissionIds,
   type GalleryQuery,
-} from '../../src/db/gallery';
-import * as galleryRowCache from '../../src/cache/galleryRowCache';
-import { DEFAULT_CONFIG } from '../../src/config/defaults';
+} from '../../db/gallery';
+import * as galleryRowCache from '../../cache/galleryRowCache';
+import { DEFAULT_CONFIG } from '../../config/defaults';
 import { baseEnv, makeGalleryRow } from '../support/fixtures';
 
 beforeEach(() => {

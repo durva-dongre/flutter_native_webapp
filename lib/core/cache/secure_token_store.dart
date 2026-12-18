@@ -17,6 +17,14 @@ class SecureTokenStore {
   static const String _studentTokensKey = 'tap_student_tokens';
   static const String _activeStudentKey = 'tap_active_student';
 
+  /// A school resolved on this device (the school token, its classes, and
+  /// when it expires) -- kept separately from the student keys above so a
+  /// shared lab computer can keep reusing the same school across many
+  /// students without retyping the code (see `SchoolAuthRepository`). Not
+  /// touched by [clear]: that wipes a student's own sign-in, not the
+  /// school's.
+  static const String _schoolSessionKey = 'tap_school_session';
+
   final FlutterSecureStorage _storage;
 
   /// Writes one value. Callers must write **one after another**, never with
@@ -102,4 +110,26 @@ class SecureTokenStore {
     _storage.delete(key: _studentTokensKey),
     _storage.delete(key: _activeStudentKey),
   ]);
+
+  /// Saves a resolved school session (school id, token, name, classes and
+  /// when it expires) as one JSON blob, so it survives app restarts on this
+  /// device (see `SchoolAuthRepository.resolveSchool` / `.restoreSession`).
+  Future<void> saveSchoolSession(Map<String, dynamic> session) =>
+      _write(_schoolSessionKey, jsonEncode(session));
+
+  Future<Map<String, dynamic>?> readSchoolSession() async {
+    final raw = await _read(_schoolSessionKey);
+    if (raw == null) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) return Map<String, dynamic>.from(decoded);
+    } catch (_) {
+      // Damaged: treated as "nothing saved".
+    }
+    return null;
+  }
+
+  /// "Wrong school? Use a different code": drops the saved session only, not
+  /// any student's own sign-in.
+  Future<void> clearSchoolSession() => _storage.delete(key: _schoolSessionKey);
 }

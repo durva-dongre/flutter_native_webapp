@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { tierInfo } from '../../src/constants/pointTiers';
+import { tierInfo } from '../../constants/pointTiers';
 
 describe('tierInfo with default tiers', () => {
   it.each([

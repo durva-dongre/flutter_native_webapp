@@ -1,14 +1,32 @@
 /**
- * env.ts  
+ * env.ts
  *
- * What changed: AppError now carries an optional `subCode` -- Frappe's own
- * error_code, preserved as a distinguishable sub-code instead of being
- * discarded or jammed into the `message` field. `forbidden` (403) is now its
- * own error factory/code, separate from `unauthorized` (401) -- both are real,
- * permanent, non-retryable failures and must never be mapped to a "safe to
- * retry" code (that fix lives in frappe/client.ts; this file just adds the
- * pieces it needs).
+ * FIX (bug #14 / #23): SubmissionType is no longer redeclared here — it is imported
+ * from storage/keys.ts, which is now the single source of truth. Previously this file
+ * and storage/keys.ts each declared an independent `type SubmissionType = "image" |
+ * "video"` — structurally identical today, but nothing would have caught them
+ * drifting apart if one were extended (e.g. adding "audio") without the other.
+ *
+ * AppError now carries an optional `subCode` -- Frappe's own error_code, preserved as
+ * a distinguishable sub-code instead of being discarded or jammed into the `message`
+ * field. `forbidden` (403) is its own error factory/code, separate from `unauthorized`
+ * (401) -- both are real, permanent, non-retryable failures and must never be mapped
+ * to a "safe to retry" code (see frappe/client.ts).
+ *
+ * NEW (school-login flow): SCHOOL_TOKEN_SECRET, the signing secret for the "school"
+ * token kind (auth/sessionToken.ts) — a short-TTL, pre-confirm bearer credential
+ * minted by handlers/schoolHandlers.ts::resolve and verified by every other
+ * /auth/school/* route via auth/middleware.ts::requireSchoolToken. Deliberately a
+ * separate secret from STUDENT_TOKEN_SECRET and PHONE_TOKEN_SECRET — the same
+ * reasoning that already applies to keeping those two apart: a leak of one secret
+ * must never let an attacker forge a token of a different kind. SCHOOL_TOKEN_TTL_SECONDS
+ * is this token's configured lifetime, read the same way STUDENT_TOKEN_TTL_SECONDS /
+ * PHONE_TOKEN_TTL_SECONDS already are (optional on Env; config/defaults.ts supplies
+ * the fallback).
  */
+
+import type { SubmissionType } from "./storage/keys";
+export type { SubmissionType };
 
 export interface Env {
   DB: D1Database;
@@ -21,6 +39,9 @@ export interface Env {
   MAGIC_LINK_SECRET: string;
   PHONE_TOKEN_SECRET: string;
   STUDENT_TOKEN_SECRET: string;
+  /** NEW — signing secret for the school-login flow's pre-confirm "school" token
+   *  kind (auth/sessionToken.ts). Independent from every other token secret. */
+  SCHOOL_TOKEN_SECRET: string;
   GALLERY_SCOPE_TOKEN_SECRET: string;
   INTERNAL_API_SECRET: string;
 
@@ -62,6 +83,10 @@ export interface Env {
 
   STUDENT_TOKEN_TTL_SECONDS?: string;
   PHONE_TOKEN_TTL_SECONDS?: string;
+  /** NEW — fallback-overridable TTL (seconds) for the school-login flow's
+   *  pre-confirm "school" token. See config/defaults.ts for the documented
+   *  default (900s / 15 min, mirroring Frappe's own Shared Settings field). */
+  SCHOOL_TOKEN_TTL_SECONDS?: string;
 
   SESSION_IDLE_TIMEOUT_MS?: string;
   SESSION_MAX_LIFETIME_MS?: string;
@@ -85,7 +110,6 @@ export interface Env {
 }
 
 export type RouteClass = "write" | "read" | "chat" | "telemetry" | "auth";
-export type SubmissionType = "image" | "video";
 export type ActivityContext = "program" | "event";
 
 export type ErrorCode =
@@ -143,4 +167,14 @@ export function parseActivityContext(raw: unknown, fallback: ActivityContext): A
   if (raw === undefined || raw === null || raw === "") return fallback;
   if (raw === "program" || raw === "event") return raw;
   throw invalidInput('context must be "program" or "event"');
+}
+
+/**
+ * Shape of the optional `_t` telemetry batch any authenticated request body may carry
+ * (see telemetry/collector.ts). Declared here, once, so every handler and the router's
+ * own uniform piggyback step (router.ts::extractAndForwardTelemetry) agree on the
+ * exact shape rather than each handler inlining its own `{_t?: unknown}` body type.
+ */
+export interface TelemetryCarryingBody {
+  _t?: unknown;
 }

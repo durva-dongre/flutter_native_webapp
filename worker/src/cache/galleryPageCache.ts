@@ -1,18 +1,17 @@
 /**
- * cache/galleryPageCache.ts — keyed from EVERY value that affects the query result, so
- * a cache key missing a dimension can never poison the cache for a different caller.
+ * cache/galleryPageCache.ts — keyed from EVERY value that affects the query result.
  *
- * `generation` is the Worker's own gallery_cache_generation counter (D1 app_config,
- * bumped unconditionally every night by internalHandlers.ts::knownIds). Folding it
- * into the key means every page cached under a prior generation becomes permanently
- * unreachable the moment the counter bumps — no explicit invalidation sweep needed,
- * old entries just expire naturally via their own Cache-Control max-age.
+ * FIX: previously used the Cloudflare Cache API (`caches.open`), which throws
+ * unconditionally on a bare *.workers.dev subdomain. Replaced with the same
+ * in-memory Map pattern used throughout cache/*.ts (see cache/idempotency.ts).
+ *
+ * __resetGalleryPageCacheForTests (test-only, see cache/testHooks.ts): clears
+ * the module-scoped store between test cases, same rationale as the other
+ * cache reset hooks in this directory.
  */
 
 import type { GalleryPage } from "../db/gallery";
 import type { ConfigSchema } from "../config/defaults";
-
-const NAMESPACE = "gallery-page";
 
 export interface GalleryCacheKeyParams {
   scopeMode: "assignment" | "school_grade";
@@ -26,7 +25,21 @@ export interface GalleryCacheKeyParams {
   generation: number;
 }
 
-function cacheKeyFor(params: GalleryCacheKeyParams): Request {
+interface PageEntry {
+  page: GalleryPage;
+  expiresAtMs: number;
+}
+
+const store = new Map<string, PageEntry>();
+
+function sweepExpired(nowMs: number): void {
+  if (store.size < 2000) return;
+  for (const [key, entry] of store) {
+    if (entry.expiresAtMs <= nowMs) store.delete(key);
+  }
+}
+
+function cacheKeyFor(params: GalleryCacheKeyParams): string {
   const parts = [
     params.scopeMode,
     params.assignmentId ?? "-",
@@ -37,14 +50,15 @@ function cacheKeyFor(params: GalleryCacheKeyParams): Request {
     String(params.limit),
     params.cursor === null ? "start" : String(params.cursor),
     String(params.generation),
-  ].map(encodeURIComponent);
-  return new Request(`https://gallery-page.internal/${parts.join("/")}`);
+  ];
+  return parts.join("/");
 }
 
 export async function getCachedGalleryPage(params: GalleryCacheKeyParams): Promise<GalleryPage | null> {
-  const cache = await caches.open(NAMESPACE);
-  const hit = await cache.match(cacheKeyFor(params));
-  return hit ? ((await hit.json()) as GalleryPage) : null;
+  const nowMs = Date.now();
+  const hit = store.get(cacheKeyFor(params));
+  if (!hit || hit.expiresAtMs <= nowMs) return null;
+  return hit.page;
 }
 
 export async function putCachedGalleryPage(
@@ -53,9 +67,12 @@ export async function putCachedGalleryPage(
   cfg: Pick<ConfigSchema, "GALLERY_PAGE_CACHE_SECONDS">
 ): Promise<void> {
   if (cfg.GALLERY_PAGE_CACHE_SECONDS <= 0) return;
-  const cache = await caches.open(NAMESPACE);
-  await cache.put(
-    cacheKeyFor(params),
-    new Response(JSON.stringify(page), { headers: { "Cache-Control": `max-age=${cfg.GALLERY_PAGE_CACHE_SECONDS}` } })
-  );
+  const nowMs = Date.now();
+  sweepExpired(nowMs);
+  store.set(cacheKeyFor(params), { page, expiresAtMs: nowMs + cfg.GALLERY_PAGE_CACHE_SECONDS * 1000 });
+}
+
+/** Test-only: see cache/testHooks.ts. Never called from production code. */
+export function __resetGalleryPageCacheForTests(): void {
+  store.clear();
 }

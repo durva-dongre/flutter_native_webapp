@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { fetchFrappe } from '../../src/frappe/client';
+import { fetchFrappe } from '../../frappe/client';
 import { baseEnv } from '../support/fixtures';
 import { installFetchMock, type FetchMockHandle } from '../support/mocks';
 

@@ -25,6 +25,7 @@ export interface RequestAnalyticsPoint {
   responseBodyBytes: number | null;
   rateLimitRemaining: number | null;
   turnBudgetUsed: number | null;
+  isInternalCaller: boolean;
 }
 
 const MAX_QUERY_STRING_BLOB_CHARS = 300;
@@ -48,7 +49,7 @@ export function sanitizeQueryStringForAnalytics(rawSearch: string): string {
 export function writeAnalyticsPoint(env: Env, point: RequestAnalyticsPoint): void {
   try {
     env.REQUEST_ANALYTICS.writeDataPoint({
-      indexes: [point.studentId ?? "anonymous"],
+      indexes: [point.isInternalCaller ? "internal" : point.studentId ?? "anonymous"],
       blobs: [
         point.path,
         point.routeClass,
@@ -67,9 +68,7 @@ export function writeAnalyticsPoint(env: Env, point: RequestAnalyticsPoint): voi
         point.queryString ?? "",
         point.frappeMethodCalled ?? "",
         point.durableObjectClass ?? "",
-        "",
-        "",
-        "",
+        point.isInternalCaller ? "internal" : "",
       ],
       doubles: [
         point.requestBodyBytes ?? -1,

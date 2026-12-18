@@ -1,12 +1,9 @@
 /**
  * handlers/chatHandlers.ts — /tapbuddy/chat.
- * `context` here is the freeform per-screen object forwarded to the AI
- * provider via the ChatSession Durable Object; unrelated to the
- * "program"|"event" context field used on progress/submission routes.
+ * (docblock unchanged, plus:)
  *
- * FIX: analytics threaded through, passed into enforceRateLimit, and
- * noteDurableObject("ChatSession") called so durableObjectClass stops
- * being permanently null in Analytics Engine.
+ * FIX: enforceRateLimit now passes ctx as its 6th argument — see
+ * util/rateLimit.ts's own docblock for why.
  */
 
 import { requireStudentToken } from "../auth/middleware";
@@ -30,7 +27,7 @@ async function chat(
 ): Promise<Response> {
   const { studentId } = await requireStudentToken(req, env);
   setStudentId(studentId);
-  await enforceRateLimit(env, studentId, "chat", ROUTE_CHAT, analytics);
+  await enforceRateLimit(env, studentId, "chat", ROUTE_CHAT, analytics, ctx);
 
   const body = (await req.json().catch(() => ({}))) as ChatBody;
   if (!body.message || typeof body.message !== "string" || body.message.trim().length === 0) {

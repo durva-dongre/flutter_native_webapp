@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { env } from 'cloudflare:test';
-import { parseDest, formatDest, createMagicLinkV2, verifyMagicLinkV2 } from '../../src/auth/magicLink';
-import { DEFAULT_CONFIG } from '../../src/config/defaults';
+import { parseDest, formatDest, createMagicLinkV2, verifyMagicLinkV2 } from '../../auth/magicLink';
+import { DEFAULT_CONFIG } from '../../config/defaults';
 import { baseEnv, makeMagicLink, makeExpiredMagicLink, makeTamperedMagicLinkCode, base32Encode, dashGroup, stripDashes } from '../support/fixtures';
-import { hmacSign } from '../../src/auth/hmac';
+import { hmacSign } from '../../auth/hmac';
 
 const testEnv = baseEnv();
 
@@ -115,7 +115,12 @@ describe('verifyMagicLinkV2 failure paths', () => {
   });
 
   it('rejects a non-base32 code', async () => {
-    await expect(verifyMagicLinkV2(testEnv.MAGIC_LINK_SECRET, 'not-a-real-code')).rejects.toThrow(/base32 format/);
+    // '0', '1', '8', '9' and '!' are all outside the base32 alphabet
+    // (A-Z, 2-7), so this fails the /^[A-Za-z2-7]+$/ shape check immediately —
+    // unlike a same-length, alphabet-valid string (e.g. "not-a-real-code",
+    // whose letters are all valid base32 characters), which instead gets past
+    // that check and fails later with "too short to be valid".
+    await expect(verifyMagicLinkV2(testEnv.MAGIC_LINK_SECRET, 'NOT-A-REAL-018!9')).rejects.toThrow(/base32 format/);
   });
 
   it('rejects a too-short code', async () => {
