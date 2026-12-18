@@ -61,3 +61,4 @@ app.*.map.json
 
 # Firebase CLI local deploy cache (regenerated on every deploy)
 .firebase/
+.env

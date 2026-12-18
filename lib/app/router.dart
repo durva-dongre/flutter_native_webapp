@@ -8,6 +8,7 @@ import '../features/error/presentation/error_screen.dart';
 import '../features/auth/presentation/open_link_screen.dart';
 import '../features/auth/presentation/link_sign_in_screen.dart';
 import '../features/auth/presentation/profile_select_screen.dart';
+import '../features/auth_school/presentation/school_navigation.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/classroom/presentation/class_screen.dart';
 import '../features/gallery/presentation/gallery_screen.dart';
@@ -79,6 +80,13 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // The magic link opens on its own: it signs the student in itself.
       if (target.startsWith('/l/')) return null;
+
+      // The school sign-in is its own self-contained flow, like the magic
+      // link: it is never redirected away mid-step, whatever the login state.
+      if (target == AppRoutes.school ||
+          target.startsWith('${AppRoutes.school}/')) {
+        return null;
+      }
 
       if (activeProfileAsync.isLoading &&
           !activeProfileAsync.hasValue &&
@@ -155,6 +163,15 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ),
       ),
+      // BUG FIX: schoolRoute (the whole /school/* tree -- welcome, class,
+      // search, confirm, no-match) was defined in school_navigation.dart but
+      // never actually added to this routes list, so go_router had no route
+      // registered for any /school/* path at all. Hitting /school/welcome
+      // (or any step) showed a blank page with no "no routes for location"
+      // banner because the redirect above explicitly lets every /school/*
+      // target fall through with `return null` before go_router ever gets a
+      // chance to say the route doesn't exist -- it just renders nothing.
+      schoolRoute,
       GoRoute(
         path: AppRoutes.welcome,
         pageBuilder: (context, state) => AppRoutes.page(

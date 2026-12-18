@@ -296,7 +296,9 @@
   "classToastPoints": "+{points} points",
   "@classToastPoints": {
     "placeholders": {
-      "points": { "type": "int" }
+      "points": {
+        "type": "int"
+      }
     }
   },
   "classNotQuite": "Oh no champ 😭",
@@ -896,9 +898,85 @@
       }
     }
   },
-  "classChooseAction": "Choose an action",
+    "classChooseAction": "Choose an action",
   "classCameraOption": "Camera",
   "classVideoOption": "Video",
   "classPhotosOption": "Photos",
-  "chatIMadeThis": "I made this"
+  "chatIMadeThis": "I made this",
+  "schoolFieldRequired": "This field is required.",
+  "schoolEntryTitle": "Sign in through your school",
+  "schoolEntryPrompt": "Enter your school code.",
+  "schoolIdHint": "School code",
+  "schoolClassTitle": "Enter your class code",
+  "schoolClassPrompt": "Your teacher has it. It has 6 characters.",
+  "schoolClassConfirmPrompt": "Is this your class?",
+  "schoolClassConfirmYes": "Yes, that's my class",
+  "schoolSearchTitle": "Find your name",
+  "schoolSearchPrompt": "Then select your name.",
+  "schoolNameHint": "Your first name",
+  "schoolSearchButton": "Search",
+  "schoolConfirmTitle": "Is this you?",
+  "schoolConfirmPrompt": "Select your name below.",
+  "schoolConfirmYes": "Yes, this is me",
+  "schoolConfirmNo": "Not me",
+  "schoolBackToClass": "Back to classes",
+  "schoolAlreadyInClass": "This student is already signed in to another class. Please ask your teacher for help.",
+  "schoolSearchWholeSchool": "Not in this class? Search the whole school",
+  "schoolNoMatchAnywhere": "We couldn't find that name anywhere at this school.",
+  "schoolConfirmPromptWide": "We found this at your school, not in your class yet.",
+  "schoolSwitchSchool": "Wrong school? Use a different code",
+  "schoolDivisionLabel": "Division {division}",
+  "@schoolDivisionLabel": {
+    "placeholders": {
+      "division": {
+        "type": "String"
+      }
+    }
+  },
+  "schoolAskTeacher": "Ask your teacher for help",
+  "schoolNoMatchTitle": "We couldn't find you",
+  "schoolNoMatchBody": "We couldn't find your name anywhere at this school. Please ask your teacher for help.",
+  "schoolTryAnotherName": "Try another name",
+  "schoolThisIsMe": "This is me",
+  "schoolJoinAsNewStudent": "Not you? New to this class? Join {className} as a new student",
+  "@schoolJoinAsNewStudent": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "schoolLanguageTitle": "Namaste! I'm TAP Buddy",
+  "schoolLanguagePrompt": "Choose your language to start",
+  "schoolStart": "Start",
+  "schoolHearAgain": "Hear again",
+  "schoolTeacherSignIn": "Teacher? Sign in",
+  "schoolRateLimitedTitle": "Let's take a short break",
+  "schoolRateLimitedBody": "Too many tries on this computer.",
+  "schoolRateLimitedBody2": "Not sure of the code? Ask your teacher.",
+  "schoolRateLimitedReady": "You can try again now",
+  "schoolClassCodeNotFound": "We couldn't find that code. Check with your teacher.",
+  "schoolTryAgain": "Try again",
+  "schoolTryAgainIn": "Try again in {clock}",
+  "@schoolTryAgainIn": {
+    "placeholders": {
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "schoolTryAgainInLabel": "Try again in",
+  "schoolTypeAtLeastTwoLetters": "Type at least 2 letters",
+  "schoolNoOneCalled": "No one called \"{query}\" in {className}.",
+  "@schoolNoOneCalled": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      },
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "schoolDidYouMean": "Did you mean one of these?"
 }

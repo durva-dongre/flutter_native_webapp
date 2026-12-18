@@ -1,14 +1,29 @@
 {
-  "name": "tapapp-proxy",
+  "name": "tapapp-worker",
   "version": "1.0.0",
   "private": true,
-  "type": "module",
+  "description": "TapApp Worker middleware — single Cloudflare Worker fronting Frappe, GCS, R2, BigQuery, and the AI provider.",
+  "main": "src/index.ts",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "node --test"
+    "tail": "wrangler tail",
+    "typecheck": "tsc --noEmit -p src/test/tsconfig.json",
+    "test": "vitest run"
   },
   "devDependencies": {
-    "wrangler": "^3.0.0"
+    "@cloudflare/vitest-pool-workers": "^0.8.71",
+    "@cloudflare/workers-types": "^4.20241022.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^5.7.3",
+    "vitest": "^2.1.4",
+    "wrangler": "^3.90.0"
+  },
+  "allowScripts": {
+    "esbuild@0.25.4": true,
+    "esbuild@0.17.19": true,
+    "esbuild@0.21.5": true,
+    "workerd@1.20250906.0": true,
+    "workerd@1.20250718.0": true
   }
 }

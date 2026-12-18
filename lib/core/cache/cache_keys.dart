@@ -46,4 +46,13 @@ class CacheKeys {
 
   static String welcomeSeen(String learnerId) =>
       _k('activity:$learnerId:welcome_seen');
+
+  // --- Added for the v5 school sign-in redesign (school_auth_repository.dart) ---
+
+  /// A class's full roster (`get_class_roster`), cached on-device so the
+  /// name-search step can filter it instantly, offline, before calling
+  /// `search_students` on the server. Scoped to one class -- a lab computer
+  /// moves between classes, and each gets its own cached list rather than
+  /// one shared one that could show the wrong roster.
+  static String classRoster(String classId) => _k('school_roster:$classId');
 }

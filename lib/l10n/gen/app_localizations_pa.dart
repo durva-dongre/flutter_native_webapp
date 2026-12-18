@@ -1174,4 +1174,154 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get chatIMadeThis => 'I made this';
+
+  @override
+  String get schoolFieldRequired => 'This field is required.';
+
+  @override
+  String get schoolEntryTitle => 'Sign in through your school';
+
+  @override
+  String get schoolEntryPrompt => 'Enter your school code.';
+
+  @override
+  String get schoolIdHint => 'School code';
+
+  @override
+  String get schoolClassTitle => 'Enter your class code';
+
+  @override
+  String get schoolClassPrompt => 'Your teacher has it. It has 6 characters.';
+
+  @override
+  String get schoolClassConfirmPrompt => 'Is this your class?';
+
+  @override
+  String get schoolClassConfirmYes => 'Yes, that\'s my class';
+
+  @override
+  String get schoolSearchTitle => 'Find your name';
+
+  @override
+  String get schoolSearchPrompt => 'Then select your name.';
+
+  @override
+  String get schoolNameHint => 'Your first name';
+
+  @override
+  String get schoolSearchButton => 'Search';
+
+  @override
+  String get schoolConfirmTitle => 'Is this you?';
+
+  @override
+  String get schoolConfirmPrompt => 'Select your name below.';
+
+  @override
+  String get schoolConfirmYes => 'Yes, this is me';
+
+  @override
+  String get schoolConfirmNo => 'Not me';
+
+  @override
+  String get schoolBackToClass => 'Back to classes';
+
+  @override
+  String get schoolAlreadyInClass =>
+      'This student is already signed in to another class. Please ask your teacher for help.';
+
+  @override
+  String get schoolSearchWholeSchool =>
+      'Not in this class? Search the whole school';
+
+  @override
+  String get schoolNoMatchAnywhere =>
+      'We couldn\'t find that name anywhere at this school.';
+
+  @override
+  String get schoolConfirmPromptWide =>
+      'We found this at your school, not in your class yet.';
+
+  @override
+  String get schoolSwitchSchool => 'Wrong school? Use a different code';
+
+  @override
+  String schoolDivisionLabel(String division) {
+    return 'Division $division';
+  }
+
+  @override
+  String get schoolAskTeacher => 'Ask your teacher for help';
+
+  @override
+  String get schoolNoMatchTitle => 'We couldn\'t find you';
+
+  @override
+  String get schoolNoMatchBody =>
+      'We couldn\'t find your name anywhere at this school. Please ask your teacher for help.';
+
+  @override
+  String get schoolTryAnotherName => 'Try another name';
+
+  @override
+  String get schoolThisIsMe => 'This is me';
+
+  @override
+  String schoolJoinAsNewStudent(String className) {
+    return 'Not you? New to this class? Join $className as a new student';
+  }
+
+  @override
+  String get schoolLanguageTitle => 'Namaste! I\'m TAP Buddy';
+
+  @override
+  String get schoolLanguagePrompt => 'Choose your language to start';
+
+  @override
+  String get schoolStart => 'Start';
+
+  @override
+  String get schoolHearAgain => 'Hear again';
+
+  @override
+  String get schoolTeacherSignIn => 'Teacher? Sign in';
+
+  @override
+  String get schoolRateLimitedTitle => 'Let\'s take a short break';
+
+  @override
+  String get schoolRateLimitedBody => 'Too many tries on this computer.';
+
+  @override
+  String get schoolRateLimitedBody2 =>
+      'Not sure of the code? Ask your teacher.';
+
+  @override
+  String get schoolRateLimitedReady => 'You can try again now';
+
+  @override
+  String get schoolClassCodeNotFound =>
+      'We couldn\'t find that code. Check with your teacher.';
+
+  @override
+  String get schoolTryAgain => 'Try again';
+
+  @override
+  String schoolTryAgainIn(String clock) {
+    return 'Try again in $clock';
+  }
+
+  @override
+  String get schoolTryAgainInLabel => 'Try again in';
+
+  @override
+  String get schoolTypeAtLeastTwoLetters => 'Type at least 2 letters';
+
+  @override
+  String schoolNoOneCalled(String query, String className) {
+    return 'No one called \"$query\" in $className.';
+  }
+
+  @override
+  String get schoolDidYouMean => 'Did you mean one of these?';
 }

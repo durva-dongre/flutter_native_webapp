@@ -1,11 +1,58 @@
 name = "tapapp-worker"
-main = "src/worker.js"
-compatibility_date = "2026-07-01"
- 
-[vars]
-FRAPPE_BASE_URL = "https://opened.lol:8081"
-ALLOWED_ORIGINS = "*"
+main = "src/index.ts"
+compatibility_date = "2025-02-04"
+compatibility_flags = ["nodejs_compat"]
 
-kv_namespaces = [
-  { binding = "KV", id = "e3d834d9f35d4954bc25a0a392e8be09" }
-]
+[vars]
+ENVIRONMENT = "production"
+BQ_DATASET = "tapapp_telemetry"
+GCS_AUTHENTICATED_BUCKET = "assignment_submission_tap"
+GCS_PUBLIC_BUCKET = "tap-public-gcs"
+AI_PROVIDER_BASE_URL = "https://api.openai.com"
+AI_PROVIDER_MODEL = "gpt-4o-mini"
+
+R2_SUBMISSIONS_BUCKET_NAME = "tapapp-submissions"
+R2_ACCOUNT_ID = "caf21887946d0c74a130ed0b6a752b97"
+
+BQ_ENABLED = "true"
+BQ_DAILY_BYTE_BUDGET = "10737418240"
+BQ_WRITE_TIMEOUT_MS = "8000"
+BQ_FLUSH_RETRY_DELAY_MS = "60000"
+BQ_MAX_FLUSH_RETRIES = "1"
+
+SESSION_IDLE_TIMEOUT_MS = "900000"
+SESSION_MAX_LIFETIME_MS = "3600000"
+
+CHAT_IDLE_TIMEOUT_MS = "900000"
+CHAT_MAX_HISTORY_TURNS = "2"
+
+MAX_TAPS_PER_ROW = "200"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tapapp-submissions"
+database_id = "e7eac427-d994-4f4b-8770-fd3c95b577d0"
+
+[[durable_objects.bindings]]
+name = "STUDENT_SESSION"
+class_name = "StudentSession"
+
+[[durable_objects.bindings]]
+name = "CHAT_SESSION"
+class_name = "ChatSession"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["StudentSession", "ChatSession"]
+
+[[analytics_engine_datasets]]
+binding = "REQUEST_ANALYTICS"
+dataset = "tapapp_requests"
+
+# ── Secrets ──
+# NEVER set secret values in this file. Push via: wrangler secret put <NAME>
+# Expected: MAGIC_LINK_SECRET, PHONE_TOKEN_SECRET, STUDENT_TOKEN_SECRET,
+# SCHOOL_TOKEN_SECRET, GALLERY_SCOPE_TOKEN_SECRET, INTERNAL_API_SECRET,
+# FRAPPE_BASE_URL, FRAPPE_API_KEY, FRAPPE_API_SECRET, GCS_SERVICE_ACCOUNT_JSON,
+# AI_PROVIDER_API_KEY, BQ_SERVICE_ACCOUNT_JSON, BQ_PROJECT_ID,
+# R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY

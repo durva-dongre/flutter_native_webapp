@@ -2053,6 +2053,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I made this'**
   String get chatIMadeThis;
+
+  /// No description provided for @schoolFieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required.'**
+  String get schoolFieldRequired;
+
+  /// No description provided for @schoolEntryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in through your school'**
+  String get schoolEntryTitle;
+
+  /// No description provided for @schoolEntryPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your school code.'**
+  String get schoolEntryPrompt;
+
+  /// No description provided for @schoolIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'School code'**
+  String get schoolIdHint;
+
+  /// No description provided for @schoolClassTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your class code'**
+  String get schoolClassTitle;
+
+  /// No description provided for @schoolClassPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Your teacher has it. It has 6 characters.'**
+  String get schoolClassPrompt;
+
+  /// No description provided for @schoolClassConfirmPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Is this your class?'**
+  String get schoolClassConfirmPrompt;
+
+  /// No description provided for @schoolClassConfirmYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, that\'s my class'**
+  String get schoolClassConfirmYes;
+
+  /// No description provided for @schoolSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find your name'**
+  String get schoolSearchTitle;
+
+  /// No description provided for @schoolSearchPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Then select your name.'**
+  String get schoolSearchPrompt;
+
+  /// No description provided for @schoolNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first name'**
+  String get schoolNameHint;
+
+  /// No description provided for @schoolSearchButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get schoolSearchButton;
+
+  /// No description provided for @schoolConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Is this you?'**
+  String get schoolConfirmTitle;
+
+  /// No description provided for @schoolConfirmPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Select your name below.'**
+  String get schoolConfirmPrompt;
+
+  /// No description provided for @schoolConfirmYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, this is me'**
+  String get schoolConfirmYes;
+
+  /// No description provided for @schoolConfirmNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Not me'**
+  String get schoolConfirmNo;
+
+  /// No description provided for @schoolBackToClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to classes'**
+  String get schoolBackToClass;
+
+  /// No description provided for @schoolAlreadyInClass.
+  ///
+  /// In en, this message translates to:
+  /// **'This student is already signed in to another class. Please ask your teacher for help.'**
+  String get schoolAlreadyInClass;
+
+  /// No description provided for @schoolSearchWholeSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in this class? Search the whole school'**
+  String get schoolSearchWholeSchool;
+
+  /// No description provided for @schoolNoMatchAnywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find that name anywhere at this school.'**
+  String get schoolNoMatchAnywhere;
+
+  /// No description provided for @schoolConfirmPromptWide.
+  ///
+  /// In en, this message translates to:
+  /// **'We found this at your school, not in your class yet.'**
+  String get schoolConfirmPromptWide;
+
+  /// No description provided for @schoolSwitchSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong school? Use a different code'**
+  String get schoolSwitchSchool;
+
+  /// No description provided for @schoolDivisionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Division {division}'**
+  String schoolDivisionLabel(String division);
+
+  /// No description provided for @schoolAskTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your teacher for help'**
+  String get schoolAskTeacher;
+
+  /// No description provided for @schoolNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find you'**
+  String get schoolNoMatchTitle;
+
+  /// No description provided for @schoolNoMatchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find your name anywhere at this school. Please ask your teacher for help.'**
+  String get schoolNoMatchBody;
+
+  /// No description provided for @schoolTryAnotherName.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another name'**
+  String get schoolTryAnotherName;
+
+  /// No description provided for @schoolThisIsMe.
+  ///
+  /// In en, this message translates to:
+  /// **'This is me'**
+  String get schoolThisIsMe;
+
+  /// No description provided for @schoolJoinAsNewStudent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not you? New to this class? Join {className} as a new student'**
+  String schoolJoinAsNewStudent(String className);
+
+  /// No description provided for @schoolLanguageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Namaste! I\'m TAP Buddy'**
+  String get schoolLanguageTitle;
+
+  /// No description provided for @schoolLanguagePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your language to start'**
+  String get schoolLanguagePrompt;
+
+  /// No description provided for @schoolStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get schoolStart;
+
+  /// No description provided for @schoolHearAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear again'**
+  String get schoolHearAgain;
+
+  /// No description provided for @schoolTeacherSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher? Sign in'**
+  String get schoolTeacherSignIn;
+
+  /// No description provided for @schoolRateLimitedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s take a short break'**
+  String get schoolRateLimitedTitle;
+
+  /// No description provided for @schoolRateLimitedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries on this computer.'**
+  String get schoolRateLimitedBody;
+
+  /// No description provided for @schoolRateLimitedBody2.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure of the code? Ask your teacher.'**
+  String get schoolRateLimitedBody2;
+
+  /// No description provided for @schoolRateLimitedReady.
+  ///
+  /// In en, this message translates to:
+  /// **'You can try again now'**
+  String get schoolRateLimitedReady;
+
+  /// No description provided for @schoolClassCodeNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find that code. Check with your teacher.'**
+  String get schoolClassCodeNotFound;
+
+  /// No description provided for @schoolTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get schoolTryAgain;
+
+  /// No description provided for @schoolTryAgainIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again in {clock}'**
+  String schoolTryAgainIn(String clock);
+
+  /// No description provided for @schoolTryAgainInLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again in'**
+  String get schoolTryAgainInLabel;
+
+  /// No description provided for @schoolTypeAtLeastTwoLetters.
+  ///
+  /// In en, this message translates to:
+  /// **'Type at least 2 letters'**
+  String get schoolTypeAtLeastTwoLetters;
+
+  /// No description provided for @schoolNoOneCalled.
+  ///
+  /// In en, this message translates to:
+  /// **'No one called \"{query}\" in {className}.'**
+  String schoolNoOneCalled(String query, String className);
+
+  /// No description provided for @schoolDidYouMean.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you mean one of these?'**
+  String get schoolDidYouMean;
 }
 
 class _AppLocalizationsDelegate
