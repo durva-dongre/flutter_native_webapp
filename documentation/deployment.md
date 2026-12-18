@@ -11,6 +11,10 @@ scripts/build_web.sh
 firebase deploy --only hosting
 ```
 
+### Link preview address
+
+The preview image shown when the app link is shared (WhatsApp and others) needs a full address. `web/index.html` has `https://tapapp-app-tap.web.app`. If the app moves, build with `APP_URL=https://<new-host> scripts/build_web.sh`. The script replaces the address in the build.
+
 ### Flutter version
 
 Build releases with the Flutter version in `pubspec.yaml` (now 3.47.1). `flutter pub get` fails if you use another version.

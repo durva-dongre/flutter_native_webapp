@@ -8,6 +8,8 @@
 # WORKER_URL picks the Worker the app talks to, for example the dev Worker.
 # Without it the build uses the production Worker. It must be an https origin
 # with no path. Plain http is allowed only for localhost (a local `wrangler dev`).
+# APP_URL is the public address of the app (https origin, no path). It goes into
+# the link-preview tags (og:image) in index.html. Default: the address in web/index.html.
 # SKIP_UPLOAD=1 skips the photo upload (test Worker only, see below).
 # DRY_RUN=1 checks the settings and prints the command without building.
 #
@@ -27,6 +29,15 @@ if [ -n "${WORKER_URL:-}" ]; then
     exit 2
   fi
   worker_define=(--dart-define=WORKER_URL="$worker_url")
+fi
+
+# Link-preview address: web/index.html holds the default, APP_URL replaces it after the build.
+default_app_url="https://tapapp-app-tap.web.app"
+app_url="${APP_URL:-$default_app_url}"
+app_url="${app_url%/}"
+if ! [[ "$app_url" =~ ^https://[A-Za-z0-9.-]+(:[0-9]+)?$ ]]; then
+  echo "APP_URL must be an https:// origin with no path. Got: $app_url" >&2
+  exit 2
 fi
 
 # SKIP_UPLOAD=1 skips the file upload. The test Worker's upload address is fake,
@@ -64,5 +75,11 @@ flutter build web --release --no-web-resources-cdn \
   ${skip_define[@]+"${skip_define[@]}"} \
   "$@"
 
+if [ "$app_url" != "$default_app_url" ]; then
+  grep -q "$default_app_url" build/web/index.html || { echo "Default app URL not found in build/web/index.html" >&2; exit 1; }
+  sed -i "s|$default_app_url|$app_url|g" build/web/index.html
+fi
+
 echo "Built $built, commit $commit, Flutter $flutter_version (engine $engine)"
 echo "Worker: ${worker_url:-default (production)}"
+echo "App URL (link preview): $app_url"
