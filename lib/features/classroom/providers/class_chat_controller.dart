@@ -426,7 +426,11 @@ class ClassChatController extends ChangeNotifier {
         stepId: step.stepId,
         sender: ClassChatSender.bot,
         contentType: ClassChatContentType.text,
-        text: _interpolate(step.displayText ?? ''),
+        // The flow file has English only. The work step's text is an app text, so
+        // it has Hindi (copy sheet M-S-01).
+        text: step.stepId == 'AF-006'
+            ? l.classMakeAndSend
+            : _interpolate(step.displayText ?? ''),
       ),
     );
     _awaitingInput = false;
@@ -999,6 +1003,10 @@ class ClassChatController extends ChangeNotifier {
   /// How much of the photo or video is uploaded, 0 to 1. Null when no upload
   /// runs. The preview bubble shows it as "Sending… 60%" (design M-S-04).
   final uploadProgress = ValueNotifier<double?>(null);
+
+  /// A file is dragged over the page and the work card would take it (desktop,
+  /// Figma S-02): the whole chat column is highlighted.
+  final fileDragOver = ValueNotifier<bool>(false);
 
   /// The Worker said this work was sent before (a CONFLICT): no points card.
   bool _sentBefore = false;
@@ -1736,6 +1744,7 @@ class ClassChatController extends ChangeNotifier {
     }
     _pendingTimers.clear();
     uploadProgress.dispose();
+    fileDragOver.dispose();
     super.dispose();
   }
 }

@@ -12,6 +12,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../shared/media/file_kind.dart';
 import '../../../../shared/media/image_encoder.dart';
 import '../ask_tap_launcher.dart';
+import '../../../../shared/web/file_drop.dart';
 import '../../../../shared/widgets/dashed_upload_box.dart';
 import 'friends_made_row.dart';
 import 'media_source_sheet.dart';
@@ -40,6 +41,10 @@ class ClassSubmissionCard extends StatefulWidget {
   final ClassChatMessage message;
   final ClassChatController controller;
 
+  /// Tests replace this to drag and drop without a browser.
+  @visibleForTesting
+  static var dropListener = listenForFileDrop;
+
   @override
   State<ClassSubmissionCard> createState() => _ClassSubmissionCardState();
 }
@@ -55,6 +60,11 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
   bool _isPicking = false;
   bool _submitted = false;
   bool _pickError = false;
+
+  /// A file is dragged over the page (desktop, Figma S-02).
+  bool _dragOver = false;
+  bool _confirmOpen = false;
+  void Function()? _stopDropListener;
 
   /// The file is not a photo (or video): the red box of design M-S-05.
   bool _wrongFile = false;
@@ -79,9 +89,44 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
     });
   }
 
+  SubmissionKind get _kind => SubmissionKindResolver.fromSubTypes(
+    widget.message.data['subTypes'] as String? ?? '',
+  );
+
+  /// The card takes a dropped file only while its "Add my work" box can be used.
+  bool get _canTakeDrop =>
+      mounted &&
+      _isMediaKind(_kind) &&
+      widget.controller.isAwaitingInput &&
+      !_submitted &&
+      !_isPicking &&
+      !_confirmOpen &&
+      _revealed >= 2 &&
+      AppBreakpoints.isWide(context);
+
+  void _onDragOver(bool over) {
+    if (over && !_canTakeDrop) return;
+    widget.controller.fileDragOver.value = over;
+    if (mounted && _dragOver != over) setState(() => _dragOver = over);
+  }
+
+  Future<void> _onDropped(DroppedFile dropped) async {
+    if (!_canTakeDrop) return;
+    final kind = _kind;
+    await _takeFile(
+      XFile(dropped.url, name: dropped.name, mimeType: dropped.mimeType),
+      allowVideo: kind != SubmissionKind.image,
+      forceVideo: kind == SubmissionKind.video,
+    );
+  }
+
   @override
   void initState() {
     super.initState();
+    _stopDropListener = ClassSubmissionCard.dropListener(
+      onOver: _onDragOver,
+      onDrop: _onDropped,
+    );
     if (_isMediaKind(
       SubmissionKindResolver.fromSubTypes(
         widget.message.data['subTypes'] as String? ?? '',
@@ -109,6 +154,8 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
 
   @override
   void dispose() {
+    _stopDropListener?.call();
+    if (_dragOver) widget.controller.fileDragOver.value = false;
     _revealTimer?.cancel();
     _textController.dispose();
     super.dispose();
@@ -299,10 +346,70 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
       case MediaSource.library:
         await _pickImage(ImageSource.gallery);
     }
+    await _previewPicked(
+      before,
+      allowVideo: allowVideo,
+      forceVideo: forceVideo,
+    );
+  }
+
+  /// A file dropped on the page (desktop, Figma S-02): the same checks and the
+  /// same preview as a file from the chooser.
+  Future<void> _takeFile(
+    XFile file, {
+    required bool allowVideo,
+    required bool forceVideo,
+  }) async {
+    final before = _pickedMedia;
+    setState(() {
+      _isPicking = true;
+      _pickError = false;
+      _wrongFile = false;
+    });
+    try {
+      var video = forceVideo;
+      if (!forceVideo && allowVideo) {
+        video = isRightFile(
+          mimeType: file.mimeType,
+          name: file.name,
+          video: true,
+        );
+      }
+      if (!_isRight(file, video: video)) return;
+      final bytes = video ? null : await _shrink(await file.readAsBytes());
+      if (!mounted) return;
+      setState(() {
+        _pickedMedia = file;
+        _pickedMediaBytes = bytes;
+        _isVideoPick = video;
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() => _pickError = true);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.classFileAccessFailed)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isPicking = false);
+    }
+    await _previewPicked(
+      before,
+      allowVideo: allowVideo,
+      forceVideo: forceVideo,
+    );
+  }
+
+  Future<void> _previewPicked(
+    XFile? before, {
+    required bool allowVideo,
+    required bool forceVideo,
+  }) async {
     // Design M-S-03: look at the new file before it is sent.
     if (mounted && _pickedMedia != null && !identical(_pickedMedia, before)) {
       // Send and Change return true. A close (X, the scrim, Back) drops the file:
       // it was never sent, so "Add my work" must ask for a file again.
+      _confirmOpen = true;
       final keep = await showDialog<bool>(
         context: context,
         builder: (dialog) => _confirmFrame(
@@ -323,6 +430,7 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
           ),
         ),
       );
+      _confirmOpen = false;
       if (keep != true && mounted) {
         setState(() {
           _pickedMedia = null;
@@ -683,108 +791,135 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
             constraints: BoxConstraints(maxWidth: wide ? 800 : double.infinity),
             child: SizedBox(
               width: double.infinity,
-              child: DashedUploadBox(
-                error: _wrongFile,
-                wide: wide,
-                child: Column(
-                  children: [
-                    if (_wrongFile)
-                      wide
-                          ? Container(
-                              width: 56,
-                              height: 56,
-                              decoration: const BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.warning_amber_rounded,
-                                size: 28,
-                                color: Color(0xFFD64B4B),
-                              ),
-                            )
-                          : const Icon(
-                              Icons.warning_amber_rounded,
-                              size: 40,
-                              color: AppTheme.dangerText,
-                            )
-                    else
-                      const UploadBadge(),
-                    const SizedBox(height: 12),
-                    if (_wrongFile) ...[
-                      Text(
-                        forceVideo
-                            ? context.l10n.classNotAVideo
-                            : context.l10n.classNotAPhoto,
-                        textAlign: TextAlign.center,
-                        style: wide
-                            ? AppText.body(color: const Color(0xFFA33636))
-                            : GoogleFonts.inter(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: AppTheme.dangerText,
-                              ),
-                      ),
-                      const SizedBox(height: 10),
-                    ],
-                    // shortcut: no "Drag your work here" and "or" (Figma S-01) until
-                    // drag and drop exists; add them with it.
-                    // Figma S-01: the button fits its label (about 200 wide).
-                    wide
-                        ? UnconstrainedBox(
-                            child: AppPrimaryButton(
-                              label: _submitted
-                                  ? context.l10n.classSent
-                                  : hasMedia
-                                  ? context.l10n.classShareSubmission
-                                  : context.l10n.classAddMyWork,
-                              loading: _isPicking,
-                              desktop: wide,
-                              labelStyle: wide
-                                  ? GoogleFonts.inter(
-                                      fontSize: 18,
-                                      height: 24 / 18,
-                                      fontWeight: FontWeight.w500,
+              child: wide && _dragOver
+                  ? DropHereBox(label: context.l10n.classDropHere)
+                  : DashedUploadBox(
+                      error: _wrongFile,
+                      wide: wide,
+                      minHeight: wide && !_wrongFile ? 316 : 0,
+                      child: Column(
+                        children: [
+                          if (_wrongFile)
+                            wide
+                                ? Container(
+                                    width: 56,
+                                    height: 56,
+                                    decoration: const BoxDecoration(
                                       color: Colors.white,
-                                    )
-                                  : null,
-                              onPressed: !canInteract || _isPicking
-                                  ? null
-                                  : (hasMedia ? onSubmit : openPicker),
-                            ),
-                          )
-                        : AppPrimaryButton(
-                            label: _submitted
-                                ? context.l10n.classSent
-                                : hasMedia
-                                ? context.l10n.classShareSubmission
-                                : context.l10n.classAddMyWork,
-                            loading: _isPicking,
-                            desktop: wide,
-                            labelStyle: wide
-                                ? GoogleFonts.inter(
-                                    fontSize: 18,
-                                    height: 24 / 18,
-                                    fontWeight: FontWeight.w500,
-                                    color: Colors.white,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(
+                                      Icons.warning_amber_rounded,
+                                      size: 28,
+                                      color: Color(0xFFD64B4B),
+                                    ),
                                   )
-                                : null,
-                            onPressed: !canInteract || _isPicking
-                                ? null
-                                : (hasMedia ? onSubmit : openPicker),
+                                : const Icon(
+                                    Icons.warning_amber_rounded,
+                                    size: 40,
+                                    color: AppTheme.dangerText,
+                                  )
+                          else
+                            const UploadBadge(),
+                          const SizedBox(height: 12),
+                          if (_wrongFile) ...[
+                            Text(
+                              forceVideo
+                                  ? context.l10n.classNotAVideo
+                                  : context.l10n.classNotAPhoto,
+                              textAlign: TextAlign.center,
+                              style: wide
+                                  ? AppText.body(color: const Color(0xFFA33636))
+                                  : GoogleFonts.inter(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppTheme.dangerText,
+                                    ),
+                            ),
+                            const SizedBox(height: 10),
+                          ],
+                          if (wide && !_wrongFile) ...[
+                            // Figma S-01: "Drag your work here", then "or", then the button.
+                            Text(
+                              context.l10n.classDragYourWork,
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.inter(
+                                fontSize: 18,
+                                height: 24 / 18,
+                                fontWeight: FontWeight.w500,
+                                color: AppTheme.textColor,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              context.l10n.classOr,
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.inter(
+                                fontSize: 14,
+                                height: 20 / 14,
+                                color: AppTheme.subheadingColor,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                          // Figma S-01: the button fits its label (about 200 wide).
+                          wide
+                              ? UnconstrainedBox(
+                                  child: AppPrimaryButton(
+                                    label: _submitted
+                                        ? context.l10n.classSent
+                                        : hasMedia
+                                        ? context.l10n.classShareSubmission
+                                        : context.l10n.classAddMyWork,
+                                    loading: _isPicking,
+                                    desktop: wide,
+                                    labelStyle: wide
+                                        ? GoogleFonts.inter(
+                                            fontSize: 18,
+                                            height: 24 / 18,
+                                            fontWeight: FontWeight.w500,
+                                            color: Colors.white,
+                                          )
+                                        : null,
+                                    onPressed: !canInteract || _isPicking
+                                        ? null
+                                        : (hasMedia ? onSubmit : openPicker),
+                                  ),
+                                )
+                              : AppPrimaryButton(
+                                  label: _submitted
+                                      ? context.l10n.classSent
+                                      : hasMedia
+                                      ? context.l10n.classShareSubmission
+                                      : context.l10n.classAddMyWork,
+                                  loading: _isPicking,
+                                  desktop: wide,
+                                  labelStyle: wide
+                                      ? GoogleFonts.inter(
+                                          fontSize: 18,
+                                          height: 24 / 18,
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.white,
+                                        )
+                                      : null,
+                                  onPressed: !canInteract || _isPicking
+                                      ? null
+                                      : (hasMedia ? onSubmit : openPicker),
+                                ),
+                          const SizedBox(height: 8),
+                          Text(
+                            forceVideo
+                                ? context.l10n.classVideoNeeded
+                                : allowVideo
+                                ? context.l10n.classPhotoOrVideoNeeded
+                                : context.l10n.classPhotoNeeded,
+                            style: AppText.body(
+                              color: AppTheme.subheadingColor,
+                            ),
                           ),
-                    const SizedBox(height: 8),
-                    Text(
-                      forceVideo
-                          ? context.l10n.classVideoNeeded
-                          : allowVideo
-                          ? context.l10n.classPhotoOrVideoNeeded
-                          : context.l10n.classPhotoNeeded,
-                      style: AppText.body(color: AppTheme.subheadingColor),
+                        ],
+                      ),
                     ),
-                  ],
-                ),
-              ),
             ),
           ),
           // Design M-S-05: "Need help?" is outside the box, like "I'll do it later".

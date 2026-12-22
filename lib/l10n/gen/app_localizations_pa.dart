@@ -1174,4 +1174,16 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get chatIMadeThis => 'I made this';
+
+  @override
+  String get classDragYourWork => 'Drag your work here';
+
+  @override
+  String get classOr => 'or';
+
+  @override
+  String get classDropHere => 'Drop it here 📥';
+
+  @override
+  String get classMakeAndSend => 'Champ, make your project and send it here 👇';
 }

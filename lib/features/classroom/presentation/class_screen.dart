@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_breakpoints.dart';
+import '../../../shared/widgets/dashed_upload_box.dart';
 import 'widgets/class_header_desktop.dart';
 import 'widgets/picture_panel_desktop.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -414,13 +415,33 @@ class _ClassChatViewState extends ConsumerState<ClassChatView> {
                                                   'class-chat-column',
                                                 ),
                                                 color: Colors.white,
-                                                child: _chatScroll(
-                                                  const EdgeInsets.fromLTRB(
-                                                    32,
-                                                    24,
-                                                    32,
-                                                    16,
-                                                  ),
+                                                child: Stack(
+                                                  children: [
+                                                    _chatScroll(
+                                                      const EdgeInsets.fromLTRB(
+                                                        32,
+                                                        24,
+                                                        32,
+                                                        16,
+                                                      ),
+                                                    ),
+                                                    // Figma S-02: a file is dragged over.
+                                                    Positioned.fill(
+                                                      child: ValueListenableBuilder<bool>(
+                                                        valueListenable: widget
+                                                            .controller
+                                                            .fileDragOver,
+                                                        builder: (_, over, _) =>
+                                                            over
+                                                            ? const ChatDropHighlight(
+                                                                key: ValueKey(
+                                                                  'chat-drop-highlight',
+                                                                ),
+                                                              )
+                                                            : const SizedBox.shrink(),
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
                                               ),
                                             ),
