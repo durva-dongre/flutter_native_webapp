@@ -218,5 +218,58 @@
   "classDropHere": "यहाँ छोड़ो 📥",
   "classMakeAndSend": "चैंप, अपना प्रोजेक्ट बनाओ और यहाँ भेजो 👇",
   "classKindVideo": "🎥 वीडियो",
-  "classKindPhotoVideo": "📸 फ़ोटो / 🎥 वीडियो"
+  "classKindPhotoVideo": "📸 फ़ोटो / 🎥 वीडियो",
+  "schoolLanguageTitle": "नमस्ते! मैं हूँ TAP Buddy",
+  "schoolLanguagePrompt": "शुरू करने के लिए अपनी भाषा चुनो",
+  "schoolHearAgain": "ऑडियो सुनो 🔊",
+  "schoolStart": "शुरू करो",
+  "schoolTeacherSignIn": "टीचर हैं? साइन इन करें",
+  "schoolClassTitle": "अपना क्लास कोड डालो",
+  "schoolClassPrompt": "अपने टीचर से 6 नंबर वाला कोड माँगो।",
+  "schoolClassNext": "आगे बढ़ो",
+  "schoolClassForgotCode": "कोड याद नहीं?",
+  "schoolClassConfirmPrompt": "क्या यह तुम्हारी क्लास है?",
+  "schoolClassConfirmCheck": "देखो, क्लास और टीचर का नाम सही है ना?",
+  "schoolClassConfirmYes": "हाँ, यही मेरी क्लास है",
+  "schoolSearchTitle": "तुम्हारा नाम क्या है?",
+  "schoolSearchPrompt": "फिर लिस्ट में से अपना नाम चुनो।",
+  "schoolTypeAtLeastTwoLetters": "नीचे अपने नाम के कम से कम 2 अक्षर लिखो।",
+  "schoolConfirmTitle": "क्या यह तुम हो?",
+  "schoolConfirmPrompt": "आगे बढ़ने के लिए 'हाँ' दबाओ।",
+  "schoolConfirmYes": "हाँ, मैं ही हूँ!",
+  "schoolClassCodeNotFound": "यह कोड नहीं चला। अपने टीचर से पूछो।",
+  "schoolTryAgain": "फिर से कोशिश करो",
+  "schoolRateLimitedTitle": "चलो, थोड़ा आराम करते हैं",
+  "schoolRateLimitedBody": "अरे, इस कंप्यूटर पर बहुत बार कोशिश हो गई!",
+  "schoolTryAgainInLabel": "इतनी देर बाद फिर से कोशिश करो:",
+  "schoolRateLimitedBody2": "कोड पता नहीं? अपने टीचर से पूछो।",
+  "schoolTryAgainIn": "{clock} में फिर से कोशिश करो",
+  "@schoolTryAgainIn": {
+    "placeholders": {
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "schoolNoOneCalled": "{className} में \"{query}\" नाम का कोई नहीं है।",
+  "@schoolNoOneCalled": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      },
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "schoolDidYouMean": "क्या इनमें से कोई नाम तुम्हारा है?",
+  "schoolThisIsMe": "मैं ही हूँ!",
+  "schoolJoinAsNewStudent": "{className} में अपना नाम जोड़ो",
+  "@schoolJoinAsNewStudent": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  }
 }

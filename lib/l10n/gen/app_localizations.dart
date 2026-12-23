@@ -2099,14 +2099,32 @@ abstract class AppLocalizations {
   /// No description provided for @schoolClassPrompt.
   ///
   /// In en, this message translates to:
-  /// **'Your teacher has it. It has 6 characters.'**
+  /// **'Ask your teacher for the 6-digit code.'**
   String get schoolClassPrompt;
+
+  /// No description provided for @schoolClassNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get schoolClassNext;
+
+  /// No description provided for @schoolClassForgotCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot code?'**
+  String get schoolClassForgotCode;
 
   /// No description provided for @schoolClassConfirmPrompt.
   ///
   /// In en, this message translates to:
   /// **'Is this your class?'**
   String get schoolClassConfirmPrompt;
+
+  /// No description provided for @schoolClassConfirmCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check if the class and teacher\'s name are correct.'**
+  String get schoolClassConfirmCheck;
 
   /// No description provided for @schoolClassConfirmYes.
   ///
@@ -2117,13 +2135,13 @@ abstract class AppLocalizations {
   /// No description provided for @schoolSearchTitle.
   ///
   /// In en, this message translates to:
-  /// **'Find your name'**
+  /// **'What is your name?'**
   String get schoolSearchTitle;
 
   /// No description provided for @schoolSearchPrompt.
   ///
   /// In en, this message translates to:
-  /// **'Then select your name.'**
+  /// **'Then select your name from the list.'**
   String get schoolSearchPrompt;
 
   /// No description provided for @schoolNameHint.
@@ -2147,13 +2165,13 @@ abstract class AppLocalizations {
   /// No description provided for @schoolConfirmPrompt.
   ///
   /// In en, this message translates to:
-  /// **'Select your name below.'**
+  /// **'Tap yes to continue.'**
   String get schoolConfirmPrompt;
 
   /// No description provided for @schoolConfirmYes.
   ///
   /// In en, this message translates to:
-  /// **'Yes, this is me'**
+  /// **'Yes, that’s me!'**
   String get schoolConfirmYes;
 
   /// No description provided for @schoolConfirmNo.
@@ -2231,7 +2249,7 @@ abstract class AppLocalizations {
   /// No description provided for @schoolThisIsMe.
   ///
   /// In en, this message translates to:
-  /// **'This is me'**
+  /// **'That’s me!'**
   String get schoolThisIsMe;
 
   /// No description provided for @schoolJoinAsNewStudent.
@@ -2261,7 +2279,7 @@ abstract class AppLocalizations {
   /// No description provided for @schoolHearAgain.
   ///
   /// In en, this message translates to:
-  /// **'Hear again'**
+  /// **'Play audio'**
   String get schoolHearAgain;
 
   /// No description provided for @schoolTeacherSignIn.
@@ -2279,7 +2297,7 @@ abstract class AppLocalizations {
   /// No description provided for @schoolRateLimitedBody.
   ///
   /// In en, this message translates to:
-  /// **'Too many tries on this computer.'**
+  /// **'Whoa, too many tries on this computer!'**
   String get schoolRateLimitedBody;
 
   /// No description provided for @schoolRateLimitedBody2.
@@ -2297,7 +2315,7 @@ abstract class AppLocalizations {
   /// No description provided for @schoolClassCodeNotFound.
   ///
   /// In en, this message translates to:
-  /// **'We couldn\'t find that code. Check with your teacher.'**
+  /// **'That code didn\'t work. Check it with your teacher.'**
   String get schoolClassCodeNotFound;
 
   /// No description provided for @schoolTryAgain.
@@ -2321,7 +2339,7 @@ abstract class AppLocalizations {
   /// No description provided for @schoolTypeAtLeastTwoLetters.
   ///
   /// In en, this message translates to:
-  /// **'Type at least 2 letters'**
+  /// **'Type at least 2 letters of your name below.'**
   String get schoolTypeAtLeastTwoLetters;
 
   /// No description provided for @schoolNoOneCalled.

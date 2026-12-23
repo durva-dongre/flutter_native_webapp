@@ -1197,19 +1197,29 @@ class AppLocalizationsPa extends AppLocalizations {
   String get schoolClassTitle => 'Enter your class code';
 
   @override
-  String get schoolClassPrompt => 'Your teacher has it. It has 6 characters.';
+  String get schoolClassPrompt => 'Ask your teacher for the 6-digit code.';
+
+  @override
+  String get schoolClassNext => 'Next';
+
+  @override
+  String get schoolClassForgotCode => 'Forgot code?';
 
   @override
   String get schoolClassConfirmPrompt => 'Is this your class?';
 
   @override
+  String get schoolClassConfirmCheck =>
+      'Check if the class and teacher\'s name are correct.';
+
+  @override
   String get schoolClassConfirmYes => 'Yes, that\'s my class';
 
   @override
-  String get schoolSearchTitle => 'Find your name';
+  String get schoolSearchTitle => 'What is your name?';
 
   @override
-  String get schoolSearchPrompt => 'Then select your name.';
+  String get schoolSearchPrompt => 'Then select your name from the list.';
 
   @override
   String get schoolNameHint => 'Your first name';
@@ -1221,10 +1231,10 @@ class AppLocalizationsPa extends AppLocalizations {
   String get schoolConfirmTitle => 'Is this you?';
 
   @override
-  String get schoolConfirmPrompt => 'Select your name below.';
+  String get schoolConfirmPrompt => 'Tap yes to continue.';
 
   @override
-  String get schoolConfirmYes => 'Yes, this is me';
+  String get schoolConfirmYes => 'Yes, that’s me!';
 
   @override
   String get schoolConfirmNo => 'Not me';
@@ -1270,7 +1280,7 @@ class AppLocalizationsPa extends AppLocalizations {
   String get schoolTryAnotherName => 'Try another name';
 
   @override
-  String get schoolThisIsMe => 'This is me';
+  String get schoolThisIsMe => 'That’s me!';
 
   @override
   String schoolJoinAsNewStudent(String className) {
@@ -1287,7 +1297,7 @@ class AppLocalizationsPa extends AppLocalizations {
   String get schoolStart => 'Start';
 
   @override
-  String get schoolHearAgain => 'Hear again';
+  String get schoolHearAgain => 'Play audio';
 
   @override
   String get schoolTeacherSignIn => 'Teacher? Sign in';
@@ -1296,7 +1306,7 @@ class AppLocalizationsPa extends AppLocalizations {
   String get schoolRateLimitedTitle => 'Let\'s take a short break';
 
   @override
-  String get schoolRateLimitedBody => 'Too many tries on this computer.';
+  String get schoolRateLimitedBody => 'Whoa, too many tries on this computer!';
 
   @override
   String get schoolRateLimitedBody2 =>
@@ -1307,7 +1317,7 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get schoolClassCodeNotFound =>
-      'We couldn\'t find that code. Check with your teacher.';
+      'That code didn\'t work. Check it with your teacher.';
 
   @override
   String get schoolTryAgain => 'Try again';
@@ -1321,7 +1331,8 @@ class AppLocalizationsPa extends AppLocalizations {
   String get schoolTryAgainInLabel => 'Try again in';
 
   @override
-  String get schoolTypeAtLeastTwoLetters => 'Type at least 2 letters';
+  String get schoolTypeAtLeastTwoLetters =>
+      'Type at least 2 letters of your name below.';
 
   @override
   String schoolNoOneCalled(String query, String className) {
