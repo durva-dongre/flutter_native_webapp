@@ -133,12 +133,23 @@ void main() {
     testWidgets('while restoreSession is in flight, no code field is shown', (
       tester,
     ) async {
-      // The handler itself must stay synchronous (FakeHandler's signature
-      // has no room for a delay), so the "in flight" window is observed by
-      // not pumping past the first frame after pumpWidget -- the repo call
-      // still goes through a real async HTTP round trip even with a
-      // synchronous handler underneath, so one un-settled frame is enough
-      // to catch the gate before it flips.
+      // `initState` calls `_init()`, which awaits `notifier.restoreSession`
+      // before `setState(() => _restoring = false)` ever runs. That await
+      // suspends on the microtask queue, not on real elapsed time -- so with
+      // a FakeWorkerAdapter (no real I/O), ANY call that lets the event loop
+      // turn even once -- including `pump(someDuration)` -- drains that
+      // microtask queue and lets `_init()` finish before the assertion
+      // below runs. A duration-based pump therefore does NOT observe the
+      // in-flight window; it observes the state *after* restoreSession has
+      // already resolved, which is why this test used to fail: the code
+      // field it expected to be absent was already on screen.
+      //
+      // The only way to actually see the pre-resolution frame is to check
+      // the tree built by `pumpWidget` itself, before calling `pump` again
+      // for anything. `pumpWidget` builds and lays out exactly one frame
+      // (the initial one, with `_restoring` still true) and returns without
+      // draining the microtask queue any further than that single frame
+      // requires.
       final adapter = FakeWorkerAdapter((_) => ok(const {}));
       tester.view.physicalSize = const Size(375, 812);
       tester.view.devicePixelRatio = 1;
@@ -163,11 +174,20 @@ void main() {
           overrides: [
             schoolAuthRepositoryProvider.overrideWith((ref) async => repo),
           ],
-          child: MaterialApp.router(routerConfig: router),
+          child: MaterialApp.router(
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
         ),
       );
-      await tester.pump(const Duration(milliseconds: 50));
+
+      // Assert immediately, with no further `pump` of any kind in between:
+      // this is the one and only frame where `_restoring` is still true.
       expect(find.byType(SchoolCodeField), findsNothing);
+
+      // Now let everything resolve and settle, so the test cleans up
+      // without a pending timer/animation error.
       await tester.pumpAndSettle();
     });
   });
