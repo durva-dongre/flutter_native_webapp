@@ -1,11 +1,12 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tapapp/domain/learning_progress/resend_on_open.dart';
 import 'package:tapapp/features/classroom/presentation/class_screen.dart';
+import 'package:tapapp/features/classroom/presentation/widgets/class_results_cards.dart';
 import 'package:tapapp/features/classroom/presentation/widgets/class_submission_card.dart';
 import 'package:tapapp/features/classroom/presentation/widgets/submission_confirm_dialog.dart';
 import 'package:tapapp/l10n/gen/app_localizations.dart';
@@ -17,6 +18,57 @@ import 'support/chat_harness.dart';
 /// file dragged over the page turns the box into "Drop it here" and highlights
 /// the chat column.
 void main() {
+  testWidgets('after rejected work: one upload box that takes a drop', (
+    tester,
+  ) async {
+    late void Function(bool) over;
+    ClassSubmissionCard.dropListener = ({required onOver, required onDrop}) {
+      over = onOver;
+      return () {};
+    };
+    addTearDown(() => ClassSubmissionCard.dropListener = listenForFileDrop);
+
+    final h = (await tester.runAsync(() => ChatHarness.start(notValid: true)))!;
+    addTearDown(() => tester.runAsync(h.close));
+    await tester.runAsync(() => h.until(() => h.has('NOT-VALID')));
+    tester.view.physicalSize = const Size(1440, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [resendOnOpenProvider.overrideWith((ref) => false)],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: ClassChatView(controller: h.controller)),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 2));
+
+    // The connection-error picture is loaded while there is still internet.
+    expect(
+      PaintingBinding.instance.imageCache
+          .statusForKey(
+            AssetBundleImageKey(
+              bundle: rootBundle,
+              name: ClassOfflineCard.art,
+              scale: 1,
+            ),
+          )
+          .tracked,
+      isTrue,
+    );
+    expect(find.textContaining('Add your work'), findsOneWidget);
+    expect(find.text('Drag your work here'), findsOneWidget);
+    expect(find.textContaining('Need help'), findsNothing);
+    expect(find.textContaining('do it later'), findsOneWidget);
+    over(true);
+    await tester.pump();
+    expect(find.textContaining('Drop it here'), findsOneWidget);
+    over(false);
+  });
+
   testWidgets('drag over, then drop a wrong file', (tester) async {
     late void Function(bool) over;
     late void Function(DroppedFile) drop;

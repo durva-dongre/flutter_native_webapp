@@ -93,6 +93,9 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
     widget.message.data['subTypes'] as String? ?? '',
   );
 
+  /// Only the upload box and "I'll do it later", with no task card.
+  bool get _boxOnly => widget.message.data['boxOnly'] == true;
+
   /// The card takes a dropped file only while its "Add my work" box can be used.
   bool get _canTakeDrop =>
       mounted &&
@@ -127,28 +130,9 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
       onOver: _onDragOver,
       onDrop: _onDropped,
     );
-    if (_isMediaKind(
-      SubmissionKindResolver.fromSubTypes(
-        widget.message.data['subTypes'] as String? ?? '',
-      ),
-    )) {
+    if (!_boxOnly && _isMediaKind(_kind)) {
       _revealed = 1;
       _revealNext();
-    }
-    if (widget.message.data['autoPick'] == true) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final kind = SubmissionKindResolver.fromSubTypes(
-          widget.message.data['subTypes'] as String? ?? '',
-        );
-        if (mounted &&
-            _isMediaKind(kind) &&
-            widget.controller.isAwaitingInput) {
-          _chooseFile(
-            allowVideo: kind != SubmissionKind.image,
-            forceVideo: kind == SubmissionKind.video,
-          );
-        }
-      });
     }
   }
 
@@ -599,6 +583,7 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
       ),
     );
     if (!_isMediaKind(kind)) return shell;
+    if (_boxOnly) return _buildInputForKind(kind, canInteract);
     // Figma: the box and the button are their own items under the task card.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -923,21 +908,22 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
             ),
           ),
           // Design M-S-05: "Need help?" is outside the box, like "I'll do it later".
-          const SizedBox(height: 12),
+          if (!_boxOnly || wide) const SizedBox(height: 12),
           if (wide)
             // The "do it later" button comes under "Need help?" after the typing
             // pause (product team, 15 Dec), not beside it.
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AppTonalButton(
-                  label: context.l10n.classNeedHelp,
-                  onPressed: () => openAskTapFor(context, widget.controller),
-                  height: 48,
-                  desktop: true,
-                ),
+                if (!_boxOnly)
+                  AppTonalButton(
+                    label: context.l10n.classNeedHelp,
+                    onPressed: () => openAskTapFor(context, widget.controller),
+                    height: 48,
+                    desktop: true,
+                  ),
                 if (_revealed >= 3 && canInteract && !_isPicking) ...[
-                  const SizedBox(height: 12),
+                  if (!_boxOnly) const SizedBox(height: 12),
                   AppTonalButton(
                     label: context.l10n.classDoLater,
                     trailing: Icons.arrow_forward_rounded,
@@ -950,7 +936,7 @@ class _ClassSubmissionCardState extends State<ClassSubmissionCard> {
                 ],
               ],
             )
-          else
+          else if (!_boxOnly)
             SizedBox(
               width: double.infinity,
               child: AppTonalButton(

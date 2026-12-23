@@ -115,7 +115,6 @@ class ClassChatController extends ChangeNotifier {
 
   /// "Send again" is running: the next send replaces a not-valid one (R-76).
   bool _resending = false;
-  bool _autoPickResend = true;
   final VoidCallback? _onProgressSaved;
 
   LearnerStateModel _learnerState;
@@ -528,7 +527,9 @@ class ClassChatController extends ChangeNotifier {
     _videoRewardOpen = true;
   }
 
-  void _emitAssignmentStep(FlowStepModel step) {
+  /// [boxOnly]: only the upload box and "I'll do it later", after work that was
+  /// not valid (design C25 and M-C25). It goes away with the other status rows.
+  void _emitAssignmentStep(FlowStepModel step, {bool boxOnly = false}) {
     final assignment = _currentAssignment;
     if (assignment == null || assignment.steps.isEmpty) {
       _submissionAcceptedThisUnit = true;
@@ -553,7 +554,7 @@ class ClassChatController extends ChangeNotifier {
     _push(
       ClassChatMessage(
         id: _newId(),
-        stepId: step.stepId,
+        stepId: boxOnly ? 'NOT-VALID' : step.stepId,
         sender: ClassChatSender.bot,
         contentType: ClassChatContentType.submission,
         data: {
@@ -566,9 +567,7 @@ class ClassChatController extends ChangeNotifier {
           'submissionKind': kind.name,
           'stepNumber': 1,
           'stepTotal': 1,
-          // "Send again" came from an "Add my work" tap: open the picker at
-          // once, so the student does not see a second "Add my work" box.
-          'autoPick': _resending && _autoPickResend,
+          if (boxOnly) ...{'boxOnly': true, 'status': true},
         },
       ),
     );
@@ -651,6 +650,8 @@ class ClassChatController extends ChangeNotifier {
     _awaitingInput = false;
     _pendingAssignment = null;
     _pendingAssignmentStep = null;
+    // Rejected work sent later: back to Home, the quiz is already done.
+    if (_resending) return _leaveForLater();
     _submissionPostponed = true;
     _push(
       ClassChatMessage(
@@ -670,6 +671,7 @@ class ClassChatController extends ChangeNotifier {
             sender: ClassChatSender.bot,
             contentType: ClassChatContentType.text,
             text: l.chatLaterReply(firstName(studentName)),
+            data: const {'audio': 'chatLaterReply'},
           ),
         );
         _showQuizStartCheckpoint();
@@ -690,14 +692,28 @@ class ClassChatController extends ChangeNotifier {
   }
 
   /// A bubble from TAP Buddy. [warning] makes it pink (design M-C25).
-  void _say(String text, {bool warning = false, bool status = false}) => _push(
+  /// [audio] is the app text key of its clip (assets/audio/index.json), so the
+  /// bubble can show the speaker icon.
+  void _say(
+    String text, {
+    bool warning = false,
+    bool status = false,
+    String? audio,
+    bool speak = false,
+  }) => _push(
     ClassChatMessage(
       id: _newId(),
       stepId: 'SAY',
       sender: ClassChatSender.bot,
       contentType: ClassChatContentType.text,
       text: text,
-      data: {if (warning) 'warning': true, if (status) 'status': true},
+      data: {
+        if (warning) 'warning': true,
+        if (status) 'status': true,
+        'audio': ?audio,
+        if (speak)
+          'speak': true, // the Worker reads this text aloud (no bundled clip)
+      },
     ),
   );
 
@@ -721,9 +737,13 @@ class ClassChatController extends ChangeNotifier {
     // app checks by itself, so there is no "Check again" button (product #53).
     // TAP Buddy "writes" first, as after the quiz result (PM, feedback.png).
     _scheduleAutoAdvance(stepPause.inMilliseconds, () {
-      _say(l.chatWaitingHi(firstName(studentName)), status: true);
-      _say(l.chatWaitingStill, status: true);
-      _say(l.chatWaitingKeep, status: true);
+      _say(
+        l.chatWaitingHi(firstName(studentName)),
+        status: true,
+        audio: 'chatWaitingHi',
+      );
+      _say(l.chatWaitingStill, status: true, audio: 'chatWaitingStill');
+      _say(l.chatWaitingKeep, status: true, audio: 'chatWaitingKeep');
       _pushCheckpoint(
         stepId: 'WAITING',
         image: null,
@@ -776,9 +796,9 @@ class ClassChatController extends ChangeNotifier {
     _dropStatus();
     final name = firstName(studentName);
     // Design M-C24 and M-C26: three bubbles, then "Yes Yes Yes".
-    _say(l.chatResultsHi(name));
+    _say(l.chatResultsHi(name), audio: 'chatResultsHi');
     _say(_feedbackText(fallback: l.chatValidDefault));
-    _say(l.chatResultsAsk(name));
+    _say(l.chatResultsAsk(name), audio: 'chatResultsAsk');
     _pushCheckpoint(
       stepId: 'RESULTS-ASK',
       image: null,
@@ -862,7 +882,7 @@ class ClassChatController extends ChangeNotifier {
     // work step, not the explanation again. Only the first time.
     if (startWithSendAgain && !_sentAgainOnOpen) {
       _sentAgainOnOpen = true;
-      _sendAgain(autoPick: false);
+      _sendAgain();
       return;
     }
     _dropStatus();
@@ -885,28 +905,27 @@ class ClassChatController extends ChangeNotifier {
           : l.chatWrongSubmissionNoPoints(name),
       warning: true,
       status: true,
+      audio: rules.reviewValid > 0 ? null : 'chatWrongSubmissionNoPoints',
+      speak: rules.reviewValid > 0,
     );
-    _pushCheckpoint(
-      stepId: 'NOT-VALID',
-      image: null,
-      text: '',
-      buttonLabel: l.classAddMyWork,
-      action: 'send_again',
-      secondaryAction: 'not_today',
-      extra: {'resend': true, 'status': true},
-    );
+    final assignment = _currentAssignment;
+    final step = _flow.step('AF-007');
+    if (step == null || assignment == null || assignment.steps.isEmpty) return;
+    _startResend(assignment.assignmentId);
+    _emitAssignmentStep(step, boxOnly: true);
   }
 
-  /// "Send again": a new upload, with a new slot and a new key.
-  ///
-  /// [autoPick]: open the picker at once (the tap was on "Add my work"). From the
-  /// project sheet it stays closed, so the student sees the page first.
-  void _sendAgain({bool autoPick = true}) {
-    final assignmentId = _currentAssignment?.assignmentId ?? '';
-    if (assignmentId.isEmpty || _resending) return; // a second tap
+  /// A new upload of rejected work, with a new slot and a new key.
+  void _startResend(String assignmentId) {
     _workSubmitter.startNewAttempt(assignmentId);
     _resending = true;
-    _autoPickResend = autoPick;
+  }
+
+  /// "Send again" on the project sheet: the whole work step.
+  void _sendAgain() {
+    final assignmentId = _currentAssignment?.assignmentId ?? '';
+    if (assignmentId.isEmpty) return;
+    _startResend(assignmentId);
     _runStep('AF-006');
   }
 
@@ -981,6 +1000,7 @@ class ClassChatController extends ChangeNotifier {
         text: l.chatFileTooBig,
         buttonLabel: l.chatSubmitAgain,
         action: 'submission_retry',
+        extra: {'audio': 'chatProTip'}, // the speaker icon (Figma C25)
       );
       return;
     } catch (e) {
@@ -1142,7 +1162,7 @@ class ClassChatController extends ChangeNotifier {
   void _showQuizStartCheckpoint() {
     // TAP Buddy "writes" first (Figma M-C19 and M-C20, PM quiz_start.png).
     _scheduleAutoAdvance(stepPause.inMilliseconds, () {
-      _say(l.chatStartQuiz(_currentUnit.name));
+      _say(l.chatStartQuiz(_currentUnit.name), speak: true);
       _pushCheckpoint(
         stepId: 'QUIZ-START',
         image: null,
@@ -1237,6 +1257,16 @@ class ClassChatController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The button of this checkpoint was used: it stays in the thread, disabled.
+  void _markDone(String stepId) {
+    final i = _messages.indexWhere((m) => m.stepId == stepId);
+    if (i < 0) return;
+    _messages[i] = _messages[i].copyWith(
+      data: {..._messages[i].data, 'done': true},
+    );
+    notifyListeners();
+  }
+
   /// The student tapped the video.
   bool get videoWatched => _videoWatchedThisUnit;
 
@@ -1248,6 +1278,7 @@ class ClassChatController extends ChangeNotifier {
       case 'video_reward':
         if (!_videoRewardOpen) return; // a second tap
         _videoRewardOpen = false;
+        _markDone('VIDEO-CHECKPOINT');
         _runStep('AF-006');
         return;
       case 'submission':
@@ -1265,9 +1296,6 @@ class ClassChatController extends ChangeNotifier {
         return;
       case 'results_done':
         unawaited(_finishResults());
-        return;
-      case 'send_again':
-        _sendAgain();
         return;
       case 'submission_retry':
         _messages.clear();
@@ -1320,6 +1348,7 @@ class ClassChatController extends ChangeNotifier {
           total,
           _accumulatedQuizPoints,
         ),
+        speak: true,
       );
     } else if (total > 0) {
       _say(
@@ -1329,6 +1358,7 @@ class ClassChatController extends ChangeNotifier {
           total,
           _accumulatedQuizPoints,
         ),
+        speak: true,
       );
     } else {
       _push(
@@ -1434,6 +1464,7 @@ class ClassChatController extends ChangeNotifier {
         _sentBefore
             ? l.chatAlreadySent
             : l.chatSubmissionProud(firstName(studentName)),
+        audio: _sentBefore ? null : 'chatSubmissionProud',
       );
       _scheduleAutoAdvance(
         stepPause.inMilliseconds,

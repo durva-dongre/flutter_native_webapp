@@ -5,6 +5,7 @@ import '../../../../core/theme/app_breakpoints.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/text/emoji_text.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
+import '../../../../shared/widgets/speaker_button.dart';
 
 /// The screen after the video (design M-C05): the points picture, TAP Buddy's
 /// message and Continue. QA bug 6: the picture was a full-width square, the text
@@ -24,7 +25,19 @@ class ClassVideoRewardCard extends StatelessWidget {
 
   /// No button: the chat goes on by itself (product feedback 2026-12).
   final String? buttonLabel;
+
+  /// Null after the tap: the button stays, disabled.
   final VoidCallback? onContinue;
+
+  /// The speaker icon at the top right of the text bubble (Figma M-C05, C05): the
+  /// Worker reads the message aloud.
+  Widget _textWithSpeaker(Widget textWidget) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(child: textWidget),
+      SpeakerButton(speak: text),
+    ],
+  );
 
   /// Figma M-C05: both bubbles are 300 wide, on the left, like every TAP Buddy
   /// bubble. The button below stays 343.
@@ -69,16 +82,18 @@ class ClassVideoRewardCard extends StatelessWidget {
               color: AppTheme.classroomMessageSurface,
               borderRadius: BorderRadius.circular(20),
             ),
-            child: EmojiText(
-              text,
-              style: GoogleFonts.inter(
-                fontSize: 18,
-                height: 27 / 18,
-                color: AppTheme.textColor,
+            child: _textWithSpeaker(
+              EmojiText(
+                text,
+                style: GoogleFonts.inter(
+                  fontSize: 18,
+                  height: 27 / 18,
+                  color: AppTheme.textColor,
+                ),
               ),
             ),
           ),
-          if (onContinue != null && buttonLabel != null) ...[
+          if (buttonLabel != null) ...[
             const SizedBox(height: 16),
             AppPrimaryButton(
               label: buttonLabel!,
@@ -141,18 +156,20 @@ class ClassVideoRewardCard extends StatelessWidget {
                   color: AppTheme.classroomMessageSurface,
                   borderRadius: BorderRadius.circular(18),
                 ),
-                child: EmojiText(
-                  text,
-                  style: GoogleFonts.inter(
-                    fontSize: 16,
-                    height: 1.4,
-                    fontWeight: FontWeight.w400,
-                    color: AppTheme.textColor,
+                child: _textWithSpeaker(
+                  EmojiText(
+                    text,
+                    style: GoogleFonts.inter(
+                      fontSize: 16,
+                      height: 1.4,
+                      fontWeight: FontWeight.w400,
+                      color: AppTheme.textColor,
+                    ),
                   ),
                 ),
               ),
             ),
-            if (onContinue != null && buttonLabel != null) ...[
+            if (buttonLabel != null) ...[
               const SizedBox(height: 14),
               // The Figma button is 343 wide (M-C05): it does not grow on a wide window.
               Center(

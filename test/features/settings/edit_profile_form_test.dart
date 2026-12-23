@@ -112,24 +112,11 @@ void main() {
     ]);
   });
 
-  testWidgets('a new name is sent alone; a blank name cannot be saved', (
-    tester,
-  ) async {
-    final sent = <List<String?>>[];
-    await _pump(tester, onSave: (n, l) async => sent.add([n, l]));
-    await tester.enterText(find.widgetWithText(TextField, 'Aarav'), 'Aarush');
-    await tester.pump();
-    await tester.ensureVisible(find.text('Save and continue'));
-    await tester.tap(find.text('Save and continue'));
-    await tester.pump();
-    expect(sent, [
-      ['Aarush Kumar', null],
-    ]);
-
-    await tester.enterText(find.widgetWithText(TextField, 'Aarush'), '');
-    await tester.enterText(find.widgetWithText(TextField, 'Kumar'), '');
-    await tester.pump();
-    expect(saveButton(tester).onPressed, isNull);
+  testWidgets('the name cannot be changed, only the language', (tester) async {
+    await _pump(tester, onSave: (_, _) async {});
+    for (final field in tester.widgetList<TextField>(find.byType(TextField))) {
+      expect(field.enabled, isFalse);
+    }
   });
 
   testWidgets('a failed save says so and keeps the form open', (tester) async {
@@ -149,14 +136,13 @@ void main() {
     expect(saveButton(tester).onPressed, isNotNull); // can try again
   });
 
-  testWidgets('the sibling question can be answered (local only)', (
-    tester,
-  ) async {
+  testWidgets('the sibling question cannot be answered yet', (tester) async {
     await _pump(tester);
-    expect(find.byKey(const ValueKey('sibling-No-on')), findsOneWidget);
-    await tester.tap(find.text('Yes'));
+    await tester.ensureVisible(find.text('Yes'));
+    await tester.tap(find.text('Yes'), warnIfMissed: false);
     await tester.pump();
-    expect(find.byKey(const ValueKey('sibling-Yes-on')), findsOneWidget);
+    expect(find.byKey(const ValueKey('sibling-No-on')), findsOneWidget);
+    expect(find.byKey(const ValueKey('sibling-Yes-on')), findsNothing);
   });
 
   testWidgets('the language shows its name, not the code (en -> English)', (

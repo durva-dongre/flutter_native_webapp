@@ -106,9 +106,7 @@ Count: 112 (and 6 more that the app does not use, see below)
 | M-S · Class — submission card | `classVideoNeeded` | 1 video needed | `features/classroom/presentation/widgets/class_submission_card.dart` |
 | M-S · Class — submission card | `classPhotoOrVideoNeeded` | 1 photo or video needed | `features/classroom/presentation/widgets/class_submission_card.dart` |
 | M-S · Class — submission card | `classNotAVideo` | Oh no champ! 😞 This is not a video. Try another one 🙂 | `features/classroom/presentation/widgets/class_submission_card.dart` |
-| M-C · Class — chat (TAP Buddy) | `chatWaitingHi` | Hey {name}! 🥳🎉\nThanks for sending me your work. | `features/classroom/providers/class_chat_controller.dart` |
 | M-C · Class — results / offline | `classOfflineTitle` | Hi {name}!\nThe app is not working right now. | `features/classroom/presentation/widgets/class_results_cards.dart` |
-| M-S-06 · Ask TAP Buddy (help) | `askTapHello` | Hello {name}!\nHow may I help you? | `shared/ask_tap/ask_tap_sheet.dart` |
 | M-S-06 · Ask TAP Buddy (help) | `askTapBusy` | I need a short rest 😅 Please ask me again in a little while. | `shared/ask_tap/ask_tap_sheet.dart` |
 | M-S-06 · Ask TAP Buddy (help) | `askTapFailed` | I could not answer right now. Please try again. | `shared/ask_tap/ask_tap_sheet.dart` |
 | M-GA · Gallery / M-GA-03 · Gallery — viewer | `galleryNotHereBody` | Share your work to show it to TAP students. | `features/gallery/presentation/gallery_view.dart, shared/widgets/gallery_viewer.dart` |

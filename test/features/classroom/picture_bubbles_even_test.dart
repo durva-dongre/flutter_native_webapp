@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tapapp/l10n/gen/app_localizations.dart';
 import 'package:tapapp/features/classroom/presentation/widgets/class_results_cards.dart';
 import 'package:tapapp/features/classroom/presentation/widgets/class_video_reward_card.dart';
 import 'package:tapapp/shared/text/emoji_text.dart';
@@ -8,11 +10,15 @@ import 'package:tapapp/shared/text/emoji_text.dart';
 /// the right. Every bubble that holds a picture must have the same grey on both
 /// sides. (The quiz art bubble is checked in quiz_art_bubble_test.dart.)
 void main() {
-  Widget wrap(Widget child) => MaterialApp(
-    home: Scaffold(
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(14),
-        child: child,
+  Widget wrap(Widget child) => ProviderScope(
+    child: MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(14),
+          child: child,
+        ),
       ),
     ),
   );

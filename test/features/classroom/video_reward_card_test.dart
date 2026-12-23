@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tapapp/l10n/gen/app_localizations.dart';
 import 'package:tapapp/features/classroom/presentation/widgets/class_video_reward_card.dart';
 import 'package:tapapp/shared/text/emoji_text.dart';
 
@@ -16,18 +18,22 @@ Future<void> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   await tester.pumpWidget(
-    MaterialApp(
-      home: Scaffold(
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(14),
-          child: ClassVideoRewardCard(
-            image: 'assets/class-screen/10Points.png',
-            text:
-                'Wow! That’s amazing 🤩  Aarav, you just earned 10 points🪙 for '
-                'watching the video 🥳🥳🥳\n\nNow it’s time to do the activity '
-                'submission 🌟',
-            buttonLabel: 'Continue',
-            onContinue: onContinue ?? () {},
+    ProviderScope(
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(14),
+            child: ClassVideoRewardCard(
+              image: 'assets/class-screen/10Points.png',
+              text:
+                  'Wow! That’s amazing 🤩  Aarav, you just earned 10 points🪙 for '
+                  'watching the video 🥳🥳🥳\n\nNow it’s time to do the activity '
+                  'submission 🌟',
+              buttonLabel: 'Continue',
+              onContinue: onContinue ?? () {},
+            ),
           ),
         ),
       ),

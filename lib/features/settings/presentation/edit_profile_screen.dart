@@ -50,9 +50,9 @@ String maskPhone(String phone) {
 }
 
 /// Figma "Edit Profile Form/mobile" (M-ME-03), opened by "Edit profile" on Me.
-// "Save and continue" is on only after a change. It sends the name and/or the
-// language to `/profile/update_profile`. Grade and the sibling question are not
-// part of that route, so they are not saved.
+// "Save and continue" is on only after a change.
+// shortcut: only the language can be changed. The name and the sibling question
+// are read only until the backend takes them.
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({this.wide = false, super.key});
 
@@ -147,7 +147,11 @@ class EditProfileForm extends StatefulWidget {
 
 class _EditProfileFormState extends State<EditProfileForm> {
   static const _secondary = Color(0xFF6E6E7A);
-  bool _sibling = false;
+  static const _readOnlyFill = Color(0xFFEEEEF1);
+  static final _readOnlyBorder = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: AppTheme.borderColor),
+  );
   bool _saving = false;
   late String _name;
   late String _savedLanguage;
@@ -291,8 +295,12 @@ class _EditProfileFormState extends State<EditProfileForm> {
         const SizedBox(height: 4),
         TextField(
           controller: c,
-          style: t18(AppTheme.textColor),
+          enabled: false,
+          style: t18(_secondary),
           decoration: InputDecoration(
+            filled: true,
+            fillColor: _readOnlyFill,
+            disabledBorder: _readOnlyBorder,
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
@@ -310,8 +318,8 @@ class _EditProfileFormState extends State<EditProfileForm> {
         ),
       ],
     );
-    Widget radio(String text, bool on) => InkWell(
-      onTap: () => setState(() => _sibling = text == l.settingsYes),
+    Widget radio(String text, bool on) => Opacity(
+      opacity: 0.5,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -457,9 +465,9 @@ class _EditProfileFormState extends State<EditProfileForm> {
               const SizedBox(height: 4),
               Row(
                 children: [
-                  radio(l.settingsNo, !_sibling),
+                  radio(l.settingsNo, true),
                   const SizedBox(width: 16),
-                  radio(l.settingsYes, _sibling),
+                  radio(l.settingsYes, false),
                 ],
               ),
             ],
@@ -575,8 +583,12 @@ class _EditProfileFormState extends State<EditProfileForm> {
       const SizedBox(height: 4),
       TextField(
         controller: c,
-        style: AppText.body(),
+        enabled: false,
+        style: AppText.body(color: _secondary),
         decoration: InputDecoration(
+          filled: true,
+          fillColor: _readOnlyFill,
+          disabledBorder: _readOnlyBorder,
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 16,
@@ -630,20 +642,16 @@ class _EditProfileFormState extends State<EditProfileForm> {
       const SizedBox(height: 8),
       Row(
         children: [
-          _radio(context.l10n.settingsNo, !_sibling, () {
-            setState(() => _sibling = false);
-          }),
+          _radio(context.l10n.settingsNo, true),
           const SizedBox(width: 24),
-          _radio(context.l10n.settingsYes, _sibling, () {
-            setState(() => _sibling = true);
-          }),
+          _radio(context.l10n.settingsYes, false),
         ],
       ),
     ],
   );
 
-  Widget _radio(String label, bool on, VoidCallback onTap) => InkWell(
-    onTap: onTap,
+  Widget _radio(String label, bool on) => Opacity(
+    opacity: 0.5,
     child: ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),
       child: Row(

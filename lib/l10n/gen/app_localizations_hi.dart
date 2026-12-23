@@ -839,7 +839,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String chatWaitingHi(String name) {
-    return 'Hey $name! 🥳🎉\nThanks for sending me your work.';
+    return 'अरे $name! 🥳🎉\nअपना काम भेजने के लिए शुक्रिया।';
   }
 
   @override
@@ -882,8 +882,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String askTapHello(String name) {
-    return 'Hello $name!\nHow may I help you?';
+    return 'हेलो $name!\nबताओ, मैं कैसे मदद करूँ?';
   }
+
+  @override
+  String get askTapEmoji => 'इमोजी';
 
   @override
   String get askTapHint => 'यहाँ लिखो…';
@@ -1149,6 +1152,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get classHearAgain => 'ऑडियो सुनो 🔊';
 
   @override
+  String get classHearAgainAfter => 'फिर से सुनो 🔊';
+
+  @override
   String get classSpeaking => 'बोल रही है...';
 
   @override
@@ -1173,6 +1179,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get chatIMadeThis => 'मैंने यह बनाया';
+
+  @override
+  String get audioPlay => 'सुनो';
+
+  @override
+  String get audioStop => 'रोको';
 
   @override
   String get classDragYourWork => 'अपना काम यहाँ खींचकर लाओ';

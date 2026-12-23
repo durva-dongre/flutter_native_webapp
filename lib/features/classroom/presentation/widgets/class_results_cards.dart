@@ -23,6 +23,10 @@ class ClassOfflineCard extends StatelessWidget {
   final String name;
   final VoidCallback onRetry;
 
+  /// The sad TAP Buddy. The class screen loads it early: with no internet the
+  /// browser cannot fetch it any more.
+  static const art = 'assets/class-screen/offline-buddy.png';
+
   @override
   Widget build(BuildContext context) {
     // Desktop (Figma C23, 2189:11804): art circle 400, title 22 / 32 semibold,
@@ -41,7 +45,7 @@ class ClassOfflineCard extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: Image.asset(
-              'assets/class-screen/offline-buddy.png',
+              art,
               fit: BoxFit.contain,
               errorBuilder: (_, _, _) => const SizedBox.shrink(),
             ),
@@ -97,7 +101,7 @@ class ClassOfflineCard extends StatelessWidget {
               ),
               padding: const EdgeInsets.symmetric(vertical: 14),
               child: Image.asset(
-                'assets/class-screen/offline-buddy.png',
+                art,
                 fit: BoxFit.contain,
                 errorBuilder: (_, _, _) => const SizedBox.shrink(),
               ),

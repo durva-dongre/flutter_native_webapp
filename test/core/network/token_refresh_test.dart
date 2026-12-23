@@ -152,4 +152,19 @@ void main() {
     );
     expect(adapter.seen, hasLength(1));
   });
+
+  test('a file call (voice) renews an expired token and retries too', () async {
+    await signIn();
+    final adapter = worker();
+
+    final bytes = await clientFor(adapter).postBytes('/tts/speak');
+
+    expect(bytes, isNotEmpty);
+    expect(adapter.seen.map((r) => r.path), [
+      '/tts/speak',
+      '/auth/select_profile',
+      '/tts/speak',
+    ]);
+    expect(await store.readToken(), 'new-tok');
+  });
 }

@@ -1,12 +1,16 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../l10n/l10n.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/theme/app_breakpoints.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../shared/audio/clip_audio.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
+import '../../../../shared/widgets/hear_again_button.dart';
+import '../../../../shared/widgets/speaker_button.dart';
 
 enum ClassSectionCheckpointKind { video, submission, quiz, finalWin, generic }
 
@@ -20,6 +24,8 @@ class ClassSectionCheckpoint extends StatelessWidget {
     this.fillAvailableHeight = false,
     this.secondaryLabel,
     this.onSecondary,
+    this.hearAgain = false,
+    this.audioKey,
   });
 
   final ClassSectionCheckpointKind kind;
@@ -31,6 +37,12 @@ class ClassSectionCheckpoint extends StatelessWidget {
   /// An optional second choice under the button, for example "Not today".
   final String? secondaryLabel;
   final VoidCallback? onSecondary;
+
+  /// The start page (Figma C01, M-C01): a pill under TAP Buddy that reads [text].
+  final bool hearAgain;
+
+  /// The app text key of a bundled clip: a speaker icon under the text.
+  final String? audioKey;
 
   @override
   Widget build(BuildContext context) {
@@ -64,8 +76,13 @@ class ClassSectionCheckpoint extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ClassTapBuddyOrb(size: orbSize),
-              SizedBox(height: fillAvailableHeight ? 24 : 18),
+              ClassTapBuddyOrb(size: orbSize, listen: hearAgain),
+              if (hearAgain) ...[
+                const SizedBox(height: 16),
+                HearAgainButton(speak: text),
+                const SizedBox(height: 16),
+              ] else
+                SizedBox(height: fillAvailableHeight ? 24 : 18),
               Text(
                 text,
                 textAlign: TextAlign.center,
@@ -76,6 +93,7 @@ class ClassSectionCheckpoint extends StatelessWidget {
                   color: AppTheme.textColor,
                 ),
               ),
+              if (audioKey != null) SpeakerButton(audioKey: audioKey!),
               SizedBox(height: fillAvailableHeight ? 16 : 18),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 343),
@@ -129,8 +147,13 @@ extension on ClassSectionCheckpoint {
     child: SingleChildScrollView(
       child: Column(
         children: [
-          const ClassTapBuddyOrb(size: 320),
-          const SizedBox(height: 44),
+          ClassTapBuddyOrb(size: 320, listen: hearAgain),
+          if (hearAgain) ...[
+            const SizedBox(height: 16),
+            HearAgainButton(speak: text, wide: true),
+            const SizedBox(height: 16),
+          ] else
+            const SizedBox(height: 44),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 800),
             child: Text(
@@ -168,16 +191,42 @@ extension on ClassSectionCheckpoint {
 }
 
 /// TAP Buddy's circle (design M-C01): soft purple blobs around a dark circle
-/// with the TAP Buddy avatar and its name. It does not pulse and does not say
-/// "Speaking": there is no audio yet. The speaker icon that plays a clip when
-/// the student taps it comes with task D15 (R-17).
-class ClassTapBuddyOrb extends StatelessWidget {
-  const ClassTapBuddyOrb({super.key, this.size = 136});
+/// with the TAP Buddy avatar and its name. With [listen] (the start page) it says
+/// "Speaking" and the blobs pulse while a voice plays. Without it, it is still:
+/// a pulse that is not tied to a sound would look like speaking (R-17).
+class ClassTapBuddyOrb extends ConsumerStatefulWidget {
+  const ClassTapBuddyOrb({super.key, this.size = 136, this.listen = false});
 
   final double size;
+  final bool listen;
+
+  @override
+  ConsumerState<ClassTapBuddyOrb> createState() => _ClassTapBuddyOrbState();
+}
+
+class _ClassTapBuddyOrbState extends ConsumerState<ClassTapBuddyOrb>
+    with SingleTickerProviderStateMixin {
+  late final _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final size = widget.size;
+    final speaking = widget.listen && ref.watch(clipPlayerProvider) != null;
+    if (speaking && !_pulse.isAnimating) {
+      _pulse.repeat(reverse: true);
+    } else if (!speaking && (_pulse.isAnimating || _pulse.value != 0)) {
+      _pulse.stop();
+      _pulse.value = 0;
+    }
     // Figma M-C01: a 256 orb has a 144 dark circle and a 35 avatar in it.
     final dark = size * 0.5625;
     final avatar = dark * 0.244;
@@ -189,15 +238,18 @@ class ClassTapBuddyOrb extends StatelessWidget {
         children: [
           // Three soft blobs, turned a little against each other.
           for (final (angle, alpha) in [(0.0, 0.34), (0.8, 0.3), (1.6, 0.26)])
-            Transform.rotate(
-              angle: angle,
-              child: Container(
-                width: size,
-                height: size * 0.9,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF9A8BFF).withValues(alpha: alpha),
-                  borderRadius: BorderRadius.all(
-                    Radius.elliptical(size / 2, size * 0.45),
+            ScaleTransition(
+              scale: Tween(begin: 1.0, end: 1.07).animate(_pulse),
+              child: Transform.rotate(
+                angle: angle,
+                child: Container(
+                  width: size,
+                  height: size * 0.9,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF9A8BFF).withValues(alpha: alpha),
+                    borderRadius: BorderRadius.all(
+                      Radius.elliptical(size / 2, size * 0.45),
+                    ),
                   ),
                 ),
               ),
@@ -236,6 +288,14 @@ class ClassTapBuddyOrb extends StatelessWidget {
                     color: Colors.white,
                   ),
                 ),
+                if (speaking)
+                  Text(
+                    context.l10n.classSpeaking,
+                    style: GoogleFonts.inter(
+                      fontSize: math.max(8, size * 0.04),
+                      color: const Color(0xFFB5B5BD),
+                    ),
+                  ),
               ],
             ),
           ),

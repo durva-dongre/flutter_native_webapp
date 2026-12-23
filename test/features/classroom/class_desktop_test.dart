@@ -83,6 +83,11 @@ void main() {
           240,
         );
         expect(
+          t.getSize(find.byKey(const ValueKey('picture-panel'))).height,
+          lessThan(450),
+          reason: 'not as tall as the screen',
+        );
+        expect(
           find.byKey(const ValueKey('panel-bar-0-on')),
           bars > 0 ? findsOneWidget : findsNothing,
         );

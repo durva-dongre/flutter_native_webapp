@@ -147,6 +147,16 @@ class _ClassChatViewState extends ConsumerState<ClassChatView> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    precacheImage(
+      const AssetImage(ClassOfflineCard.art),
+      context,
+      onError: (_, _) {}, // no internet yet: the card shows without the picture
+    );
+  }
+
+  @override
   void dispose() {
     widget.controller.removeListener(_onControllerChanged);
     _scrollController.dispose();
@@ -362,30 +372,29 @@ class _ClassChatViewState extends ConsumerState<ClassChatView> {
                               widget.controller.messages.last.contentType ==
                                   ClassChatContentType.errorRetry) {
                             // Figma C23 (2189:11804): the error fills the white
-                            // 1200 box under the header; no puzzle panel.
-                            return Center(
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  maxWidth: 1200,
-                                ),
+                            // 1200 box under the header; no puzzle panel. The
+                            // whole width scrolls, so the bar is at the window edge.
+                            return SingleChildScrollView(
+                              child: Center(
                                 child: Container(
                                   key: const ValueKey('class-error-box'),
                                   margin: const EdgeInsets.only(top: 12),
                                   width: double.infinity,
+                                  constraints: BoxConstraints(
+                                    maxWidth: 1200,
+                                    minHeight: constraints.maxHeight - 12,
+                                  ),
                                   color: Colors.white,
                                   alignment: Alignment.center,
-                                  child: SingleChildScrollView(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 32,
-                                      vertical: 24,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 32,
+                                    vertical: 24,
+                                  ),
+                                  child: ClassOfflineCard(
+                                    name: firstName(
+                                      widget.controller.studentName,
                                     ),
-                                    child: ClassOfflineCard(
-                                      name: firstName(
-                                        widget.controller.studentName,
-                                      ),
-                                      onRetry:
-                                          widget.controller.retryAfterError,
-                                    ),
+                                    onRetry: widget.controller.retryAfterError,
                                   ),
                                 ),
                               ),

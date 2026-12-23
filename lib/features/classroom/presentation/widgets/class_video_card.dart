@@ -103,7 +103,10 @@ class _ClassVideoCardState extends State<ClassVideoCard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ClassVideoPrompt(text: context.l10n.classWatchVideo),
+        ClassVideoPrompt(
+          text: context.l10n.classWatchVideo,
+          audioKey: 'classWatchVideo',
+        ),
         // Figma C03: the card starts 16 under the bubble.
         SizedBox(height: wide ? 16 : 12),
         // Figma "Video Card/mobile" (M-C03): a white card with a thin line; only

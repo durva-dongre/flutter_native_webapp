@@ -56,6 +56,8 @@ void main() {
       h.controller.continueCheckpoint(
         'video_reward',
       ); // a second tap does nothing
+      final reward = h.thread.firstWhere((m) => m.stepId == 'VIDEO-CHECKPOINT');
+      expect(reward.data['done'], isTrue, reason: 'Continue is disabled');
       await h.until(() => h.has('AF-007'));
       expect(h.thread.where((m) => m.stepId == 'AF-007'), hasLength(1));
       expect(h.has('AF-004'), isTrue, reason: 'the thread was cleared');
@@ -167,19 +169,14 @@ void resubmitTests() {
   setUp(() async => h = await ChatHarness.start(notValid: true));
   tearDown(() async => h.close());
 
-  test('not valid: Add my work, then a new photo is sent', () async {
-    expect(h.has('NOT-VALID'), isTrue);
-    h.controller.continueCheckpoint('send_again');
-    h.controller.continueCheckpoint('send_again'); // a second tap does nothing
-    await h.until(() => h.has('AF-007') && h.controller.isAwaitingInput);
+  test('not valid: the upload box takes a new photo at once', () async {
+    final box = h.thread.firstWhere((m) => m.stepId == 'NOT-VALID');
+    expect(box.data['boxOnly'], isTrue);
+    expect(h.controller.isAwaitingInput, isTrue);
     await h.controller.submitAssignmentAnswer(
       SubmissionAnswer.image('p.jpg', bytes: Uint8List.fromList([9, 9])),
     );
     await h.until(() => h.has('WAITING'));
-    expect(h.has('NOT-VALID'), isFalse, reason: 'the old card stays');
-    expect(
-      h.thread.where((m) => m.stepId == 'AF-007' && m.sender.name == 'bot'),
-      hasLength(1),
-    );
+    expect(h.has('NOT-VALID'), isFalse, reason: 'the old box stays');
   });
 }

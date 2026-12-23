@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tapapp/l10n/gen/app_localizations.dart';
 import 'package:tapapp/features/classroom/models/class_chat_message_model.dart';
 import 'package:tapapp/features/classroom/presentation/widgets/class_message_content.dart';
 import 'package:tapapp/features/classroom/presentation/widgets/class_section_checkpoint.dart';
@@ -31,13 +33,17 @@ void main() {
       data: {'image': ?image, 'buttonLabel': label, 'action': action},
     );
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: SingleChildScrollView(
-            padding: const EdgeInsets.all(16), // as in the chat
-            child: ClassCheckpointCard(
-              message: message,
-              controller: h.controller,
+      ProviderScope(
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(16), // as in the chat
+              child: ClassCheckpointCard(
+                message: message,
+                controller: h.controller,
+              ),
             ),
           ),
         ),
@@ -109,13 +115,17 @@ void main() {
       data: const {'buttonLabel': 'Continue', 'action': 'video_reward'},
     );
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: ClassCheckpointCard(
-              message: message,
-              controller: h.controller,
+      ProviderScope(
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: ClassCheckpointCard(
+                message: message,
+                controller: h.controller,
+              ),
             ),
           ),
         ),
