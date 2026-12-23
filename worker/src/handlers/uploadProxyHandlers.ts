@@ -11,11 +11,11 @@
  */
 
 import type { Env } from "../env";
-import { invalidInput, uploadSizeInvalid, unauthorized } from "../env";
+import { invalidInput, uploadSizeInvalid, unauthorized, upstreamError } from "../env";
 import { config } from "../config/index";
 import { verifyUploadToken } from "../storage/uploadToken";
 import { parseObjectKey, findAcceptedFormatByExt } from "../storage/keys";
-import { gcsSignUpload } from "../storage/gcs";
+import { gcsUploadObject } from "../storage/gcs";
 import type { RequestAnalyticsContext } from "../router";
 
 async function uploadProxy(
@@ -59,21 +59,15 @@ async function uploadProxy(
     throw uploadSizeInvalid(`uploaded file size (${bytes.byteLength} bytes) exceeds the ${maxSizeBytes} byte limit`);
   }
 
-  const signed = await gcsSignUpload(env, payload.objectKey, submissionType, matchedFormat.contentType, cfg);
-
-  const gcsRes = await fetch(signed.uploadUrl, {
-    method: "PUT",
-    headers: signed.uploadHeaders,
-    body: bytes,
-  });
+  const gcsRes = await gcsUploadObject(env, payload.objectKey, matchedFormat.contentType, bytes);
 
   if (!gcsRes.ok) {
     const text = await gcsRes.text().catch(() => "");
-    console.error(`[uploadProxy] upstream GCS PUT failed for ${payload.objectKey}: ${gcsRes.status} ${text.slice(0, 300)}`);
-    throw uploadSizeInvalid(`upstream storage rejected the upload (status ${gcsRes.status})`);
+    console.error(`[uploadProxy] upstream GCS upload failed for ${payload.objectKey}: ${gcsRes.status} ${text.slice(0, 2000)}`);
+    throw upstreamError(`upstream storage rejected the upload (status ${gcsRes.status})`);
   }
 
-  analytics.noteFrappeCall("internal.upload_proxy.gcs_put");
+  analytics.noteFrappeCall("internal.upload_proxy.gcs_upload");
 
   return new Response(JSON.stringify({ ok: true }), {
     status: 200,

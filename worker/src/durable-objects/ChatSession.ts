@@ -19,12 +19,27 @@
  * through to the AI provider unchanged, exactly as a fully-freeform v1 object would
  * have. No `screen` field is treated specially; the Worker never keys behavior off it.
  *
- * AI PROVIDER CALL HARDENING (unchanged from the prior revision):
+ * AI PROVIDER CALL HARDENING:
  *   1. TIMEOUT: callAiProvider is wrapped with an AbortController tied to
  *      AI_PROVIDER_TIMEOUT_MS, mirroring frappe/client.ts's own pattern for its
  *      upstream calls.
- *   2. RETRY ON TRANSIENT FAILURES: disabled by default — AI_PROVIDER_MAX_RETRIES is
- *      0, so a 429/5xx from the provider fails the turn immediately.
+ *   2. RETRY ON TRANSIENT FAILURES (this revision — RAISED FROM 0 TO 1):
+ *      AI_PROVIDER_MAX_RETRIES was previously 0 (no retry at all — a 429/5xx failed
+ *      the turn immediately). Raised to 1 after observing Gemini's OpenAI-compat
+ *      endpoint (generativelanguage.googleapis.com/v1beta/openai) return a transient
+ *      503 "This model is currently experiencing high demand. Spikes in demand are
+ *      usually temporary. Please try again later." under normal load, plus the
+ *      occasional timeout at the default 15s window. Google's own error message
+ *      describes this as a passing condition, so one retry (two attempts total) with
+ *      a short jittered delay resolves it transparently rather than surfacing a
+ *      failure to the student for what is, by the upstream's own description, a
+ *      temporary spike. A 4xx other than 429 (bad request, auth failure, model not
+ *      found) is still never retried regardless of this value — retrying a
+ *      permanently-broken request just doubles the latency of an inevitable failure.
+ *      This also means a single timeout now gets one retry for free, since the
+ *      timeout/network-error catch branch already respects
+ *      `attempt >= AI_PROVIDER_MAX_RETRIES` the same way the !res.ok branch does — no
+ *      separate code path needed for that case.
  *   3. REAL ERROR SURFACED: the real status + truncated response body is logged and
  *      threaded through as the thrown error's message via ProviderCallError, and
  *      /turn returns a JSON body ({ error, providerStatus, providerDetail }) on
@@ -32,7 +47,7 @@
  *   4. MODEL: env.AI_PROVIDER_MODEL should be a current, fast model name with no
  *      "models/" prefix for the OpenAI-compatible endpoint.
  *
- * FIX (this revision) — a DO-internal unhandled rejection was corrupting the test
+ * FIX (prior revision) — a DO-internal unhandled rejection was corrupting the test
  * runner's isolated-storage bookkeeping for LATER, unrelated test files:
  *
  * Root cause: handleTurn awaited callAiProvider inside fetch()'s own try block, and
@@ -82,15 +97,18 @@ interface ProviderMessage {
 /** Hard cap on a single AI provider call. Chosen comfortably above typical Flash-Lite
  *  latency (~2s per the model's own docs) but well short of leaving a student's chat
  *  hanging for tens of seconds with no feedback. */
-const AI_PROVIDER_TIMEOUT_MS = 15_000;
+const AI_PROVIDER_TIMEOUT_MS = 25_000;
 
 /** Retry budget for the AI provider call, for responses that are plausibly transient
- *  (429 rate limit, or any 5xx). Set to 0: no retry — a 429/5xx fails the turn
- *  immediately. Raise to 1+ to retry that many additional times after a short
- *  jittered delay. A 4xx other than 429 (bad request, auth failure, model not found)
- *  is never retried regardless of this value — retrying a permanently-broken request
- *  just doubles the latency of an inevitable failure. */
-const AI_PROVIDER_MAX_RETRIES = 0;
+ *  (429 rate limit, or any 5xx). Raised from 0 to 1 (this revision) — see module
+ *  docblock "AI PROVIDER CALL HARDENING" point 2 for the full rationale: Gemini's
+ *  OpenAI-compat endpoint has been observed returning a transient 503 "high demand"
+ *  under normal load, which Google's own error message describes as usually
+ *  temporary. One retry (two attempts total) after a short jittered delay resolves
+ *  this transparently. A 4xx other than 429 (bad request, auth failure, model not
+ *  found) is never retried regardless of this value — retrying a permanently-broken
+ *  request just doubles the latency of an inevitable failure. */
+const AI_PROVIDER_MAX_RETRIES = 1;
 const AI_PROVIDER_RETRY_BASE_DELAY_MS = 400;
 
 function isRetryableStatus(status: number): boolean {
@@ -159,7 +177,7 @@ export class ChatSession {
       // only reached on the success path (inside the try block, after handleTurn),
       // which meant a failed turn exited via the catch block's `return` without this
       // DO instance's storage ever being touched again after the initial read — see
-      // module docblock "FIX (this revision)" for why that left an inconsistent
+      // module docblock "FIX (prior revision)" for why that left an inconsistent
       // storage transaction open in the test runtime specifically. Scheduling the
       // alarm is itself a no-op in terms of behavior change on the success path (it
       // ran there before too); the only change is that it now ALSO runs on the

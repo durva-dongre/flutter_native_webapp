@@ -42,6 +42,21 @@
  * (15 minutes — short by design, since this is a pre-confirm bearer credential that
  * gets replaced by a real student session token the moment confirm/register_new
  * succeeds; see auth/sessionToken.ts's own module docblock).
+ *
+ * TTS (this revision) — added the runtime-tunable half of the TTS feature
+ * (handlers/ttsHandlers.ts, storage/tts.ts): TTS_SAMPLE_RATE, TTS_BITRATE,
+ * TTS_TIMEOUT_MS, TTS_ALLOWED_LANGUAGES, TTS_ALLOWED_VOICES_BY_LANGUAGE,
+ * TTS_MAX_TEXT_CHARS. These are business/operational knobs Ops may want to tune
+ * without a redeploy (e.g. widen the allowed-language list, raise the max text
+ * length), so they go through the normal D1-overridable ConfigSchema exactly like
+ * every other runtime knob in this file.
+ *
+ * Deliberately NOT here: the TTS model name and default voice (TTS_MODEL,
+ * TTS_DEFAULT_VOICE) and the Gnani API key/base URL. Those live directly on Env
+ * (worker/src/env.ts) and are set as plain wrangler.toml [vars] (model/voice/base
+ * URL) or a real secret (the API key) — see storage/tts.ts's own module docblock for
+ * the full reasoning. They are deploy-time, per-environment constants, not a runtime
+ * business knob that needs D1-override support or hot-reload without a redeploy.
  */
 
 export type RouteClass = "write" | "read" | "chat" | "telemetry" | "auth";
@@ -154,6 +169,31 @@ export interface ConfigSchema {
    *  using RATE_LIMITS[routeClass] exactly as before this field was added. Same
    *  per-path/fallback-to-shared-default shape TURN_BUDGETS already uses. */
   ROUTE_RATE_LIMITS: Readonly<Record<string, RateLimitRule>>;
+
+  /** TTS audio_config.sample_rate sent to Gnani (Hz) — 8000, 16000, 22050, 24000,
+   *  44100 or 48000 per Gnani's own accepted values. Part of the fixed MP3 encode
+   *  profile this endpoint always asks for; see storage/tts.ts. */
+  TTS_SAMPLE_RATE: number;
+  /** TTS audio_config.bitrate sent to Gnani for mp3 — one of "32k", "64k", "96k",
+   *  "128k", "192k" per Gnani's own accepted values. */
+  TTS_BITRATE: string;
+  /** Hard timeout (ms) on the call to Gnani's TTS endpoint before this Worker gives
+   *  up and surfaces an UPSTREAM_ERROR, mirroring frappe/client.ts's own
+   *  FRAPPE_TIMEOUT_MS pattern. */
+  TTS_TIMEOUT_MS: number;
+  /** Allow-list of language codes (e.g. "hi-IN") this endpoint accepts. A caller
+   *  sending anything outside this list gets INVALID_INPUT rather than silently
+   *  minting a new, never-reused R2 object for a typo'd code. */
+  TTS_ALLOWED_LANGUAGES: readonly string[];
+  /** Per-language allow-list of voice names. A language with no entry here falls
+   *  back to allowing only env.TTS_DEFAULT_VOICE for that language — see
+   *  storage/tts.ts::validateTtsRequest. */
+  TTS_ALLOWED_VOICES_BY_LANGUAGE: Readonly<Record<string, readonly string[]>>;
+  /** Hard cap on input text length (characters) accepted by /tts/speak and
+   *  /tts/speak_url, independent of whatever limit Gnani itself enforces
+   *  server-side — this is this Worker's own first line of defense against an
+   *  absurdly long body before it's ever sent upstream. */
+  TTS_MAX_TEXT_CHARS: number;
 }
 
 export const RUNTIME_OVERRIDABLE_KEYS: ReadonlySet<keyof ConfigSchema> = new Set([
@@ -183,6 +223,13 @@ export const RUNTIME_OVERRIDABLE_KEYS: ReadonlySet<keyof ConfigSchema> = new Set
   // app_config row can tune this TTL with no deploy, exactly like its two
   // siblings immediately above.
   "SCHOOL_TOKEN_TTL_SECONDS",
+  // TTS (this revision): runtime-tunable half of the TTS feature — see module
+  // docblock "TTS (this revision)" for why TTS_MODEL/TTS_DEFAULT_VOICE are
+  // deliberately NOT in this list (they live on Env/wrangler.toml instead).
+  "TTS_SAMPLE_RATE",
+  "TTS_BITRATE",
+  "TTS_ALLOWED_LANGUAGES",
+  "TTS_MAX_TEXT_CHARS",
 ]);
 
 const ONE_DAY_SECONDS = 24 * 60 * 60;
@@ -300,4 +347,17 @@ export const DEFAULT_CONFIG: ConfigSchema = {
     // even accounting for a retry or two.
     "/profile/update_profile": { max: 5, windowSeconds: 60 },
   },
+
+  // TTS — see module docblock "TTS (this revision)". model/default voice are NOT
+  // here; they live on Env, set via wrangler.toml [vars] (TTS_MODEL,
+  // TTS_DEFAULT_VOICE).
+  TTS_SAMPLE_RATE: 24000,
+  TTS_BITRATE: "128k",
+  TTS_TIMEOUT_MS: 15000,
+  TTS_ALLOWED_LANGUAGES: ["hi-IN", "en-IN", "kn-IN", "ta-IN", "te-IN", "mr-IN"],
+  TTS_ALLOWED_VOICES_BY_LANGUAGE: {
+    "hi-IN": ["Lakshmi", "Shivani"],
+    "en-IN": ["Lakshmi"],
+  },
+  TTS_MAX_TEXT_CHARS: 2000,
 };

@@ -4,6 +4,16 @@
  *
  * FIX: enforceRateLimit calls now pass ctx as their 6th argument — see
  * util/rateLimit.ts's own docblock for why.
+ *
+ * MASKED PHONE (this revision): ProfileResult now also carries `phone` —
+ * the student's own phone number, already masked for display (first 2 +
+ * last 2 digits, everything else asterisked; see
+ * tap_lms/shared/profile/student.py::mask_phone_for_display, which is
+ * where this masking actually happens). The Worker performs no masking
+ * of its own here: fetchFrappe's response already has `phone` in this
+ * exact display-ready shape, and both getProfile and updateProfile below
+ * just spread it straight through to the client, same as every other
+ * field in ProfileResult.
  */
 
 import { requireStudentToken } from "../auth/middleware";
@@ -33,6 +43,11 @@ interface ProfileResult {
   state_name: string;
   district_name: string;
   school_name: string;
+  /** Already masked for display by the Frappe side (first 2 + last 2
+   *  digits, rest asterisked) — see tap_lms/shared/profile/student.py::
+   *  mask_phone_for_display. The Worker never sees or handles the raw
+   *  phone number here and performs no masking of its own. */
+  phone: string | null;
 }
 
 async function getProfile(

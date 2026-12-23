@@ -87,9 +87,11 @@ async function signV4Url(params: V4SignParams): Promise<string> {
   const hashedCanonicalRequest = await sha256Hex(canonicalRequest);
   const stringToSign = ["GOOG4-RSA-SHA256", amz, credentialScope, hashedCanonicalRequest].join("\n");
 
+
   const key = await importRsaPrivateKey(params.sa.private_key);
   const sigBuf = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(stringToSign));
   const signatureHex = toHex(sigBuf);
+
 
   return `https://${HOST}${canonicalUri}?${canonicalQuery}&X-Goog-Signature=${signatureHex}`;
 }
@@ -187,6 +189,29 @@ export async function confirmUploaded(
     generation: meta.generation ?? null,
     md5Hash: meta.md5Hash ?? null,
   };
+}
+
+/** Server-side upload for the upload proxy. The Worker holds the credentials and the
+ *  bytes, so it authenticates with an OAuth token (as confirmUploaded does) instead
+ *  of signing a URL for itself. The caller enforces the size limit. */
+export async function gcsUploadObject(
+  env: { GCS_SERVICE_ACCOUNT_JSON: string; GCS_AUTHENTICATED_BUCKET: string },
+  objectKey: string,
+  contentType: string,
+  bytes: ArrayBuffer
+): Promise<Response> {
+  const sa = parseServiceAccountJson(env.GCS_SERVICE_ACCOUNT_JSON);
+  const token = await getGoogleAccessTokenCached(sa, "https://www.googleapis.com/auth/devstorage.read_write");
+
+  const url = `https://storage.googleapis.com/upload/storage/v1/b/${encodeURIComponent(
+    env.GCS_AUTHENTICATED_BUCKET
+  )}/o?uploadType=media&name=${encodeURIComponent(objectKey)}`;
+
+  return fetch(url, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": contentType },
+    body: bytes,
+  });
 }
 
 export function publicHttpsUrl(bucket: string, objectKey: string): string {

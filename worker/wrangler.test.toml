@@ -8,10 +8,10 @@ ENVIRONMENT = "production"
 BQ_DATASET = "tapapp_telemetry"
 GCS_AUTHENTICATED_BUCKET = "assignment_submission_tap"
 GCS_PUBLIC_BUCKET = "tap-public-gcs"
-AI_PROVIDER_BASE_URL = "https://api.openai.com"
-AI_PROVIDER_MODEL = "gpt-4o-mini"
+AI_PROVIDER_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+AI_PROVIDER_MODEL = "gemini-flash-lite-latest"
 
-R2_SUBMISSIONS_BUCKET_NAME = "tapapp-submissions"
+R2_SUBMISSIONS_BUCKET_NAME = "tap-submissions"
 R2_ACCOUNT_ID = "caf21887946d0c74a130ed0b6a752b97"
 
 BQ_ENABLED = "true"
@@ -27,6 +27,21 @@ CHAT_IDLE_TIMEOUT_MS = "900000"
 CHAT_MAX_HISTORY_TURNS = "2"
 
 MAX_TAPS_PER_ROW = "200"
+
+# ── Text-to-speech (Gnani/Vachana) ──
+# Non-secret, deploy-time constants — which Gnani endpoint, model, and default voice
+# to use. GNANI_API_KEY itself is a real secret (see "Secrets" section below) and
+# must never appear in this file.
+GNANI_TTS_BASE_URL = "https://api.vachana.ai/api/v1/tts/inference" 
+TTS_MODEL = "timbre-v3.0"
+TTS_DEFAULT_VOICE = "Lakshmi"
+
+# TTS audio cache bucket. Lives on an EXTERNAL Cloudflare account — same situation as
+# R2_SUBMISSIONS_BUCKET_NAME/R2_ACCOUNT_ID above — so this is NOT a [[r2_buckets]]
+# binding. Points at a separate TEST bucket name so test runs never share cached
+# clips or quota with production.
+TTS_AUDIO_BUCKET_NAME = "tapapp-tts-audio"
+TTS_R2_ACCOUNT_ID = "caf21887946d0c74a130ed0b6a752b97"
 
 [[d1_databases]]
 binding = "DB"
@@ -55,4 +70,5 @@ dataset = "tapapp_requests"
 # SCHOOL_TOKEN_SECRET, GALLERY_SCOPE_TOKEN_SECRET, INTERNAL_API_SECRET,
 # FRAPPE_BASE_URL, FRAPPE_API_KEY, FRAPPE_API_SECRET, GCS_SERVICE_ACCOUNT_JSON,
 # AI_PROVIDER_API_KEY, BQ_SERVICE_ACCOUNT_JSON, BQ_PROJECT_ID,
-# R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY
+# R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, GNANI_API_KEY,
+# TTS_R2_ACCESS_KEY_ID, TTS_R2_SECRET_ACCESS_KEY

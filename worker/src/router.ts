@@ -11,6 +11,7 @@ import { telemetryHandlers } from "./handlers/telemetryHandlers";
 import { laterHandlers } from "./handlers/laterHandlers";
 import { internalHandlers } from "./handlers/internalHandlers";
 import { configHandlers } from "./handlers/configHandlers";
+import { ttsHandlers } from "./handlers/ttsHandlers";
 import { writeAnalyticsPoint, sanitizeQueryStringForAnalytics } from "./analytics/engine";
 import { failFromAppError, fail } from "./util/errors";
 import { AppError, type Env } from "./env";
@@ -42,7 +43,7 @@ import { AppError, type Env } from "./env";
  * profileHandlers.updateProfile. Registered alongside the existing
  * /profile/get_profile route for symmetry.
  *
- * SCHOOL-LOGIN ROUTES (this revision) — re-wired to match the v5 Frappe-side
+ * SCHOOL-LOGIN ROUTES (carried over) — re-wired to match the v5 Frappe-side
  * design (tap_lms/tap_app/api/school.py) and the corresponding v5 rewrite of
  * handlers/schoolHandlers.ts:
  *   - /auth/school/find_name_in_class, /auth/school/find_name_in_school, and
@@ -57,23 +58,28 @@ import { AppError, type Env } from "./env";
  *   - /auth/school/get_class_roster — unchanged. Returns the full roster for a
  *     class, no query; "write" class even though it performs no mutation, same
  *     rate-limit posture as the routes it replaced.
- *   - /auth/school/search_students — NEW. Backed by schoolHandlers.searchStudents:
+ *   - /auth/school/search_students — backed by schoolHandlers.searchStudents:
  *     searches class_id's own roster by name first, and only if that finds
  *     nothing, falls back to a schoolwide (same-grade) search that excludes
  *     students already on another active class this academic year. "write"
  *     class, same posture as find_class_by_code / get_class_roster (a realistic
  *     repeated-query surface against a single device/IP, even though it's a
- *     read). THIS ROUTE WAS PREVIOUSLY MISSING FROM THIS FILE — the handler
- *     existed in schoolHandlers.ts and FRAPPE_METHODS.searchStudents existed in
- *     mapRequest.ts, but with no entry in ROUTES the path 404'd at the router
- *     before ever reaching the handler. Fixed by adding the entry below.
+ *     read).
  *   - /auth/school/resolve and /auth/school/confirm — unchanged: "auth" and
  *     "write" class respectively, same handlers, same rationale as before
  *     (resolve is guest-accessible and identity-establishing, same as
  *     /auth/redeem and /auth/select_profile; confirm is a genuine mutation).
- *     Note resolve()'s own response shape dropped its `classes` list in the v5
- *     Frappe/handler rewrite — that is a response-body change inside
- *     schoolHandlers.ts, not a routing change, so nothing here needed to move.
+ *
+ * TTS ROUTES (this revision):
+ *   - POST /tts/speak — returns synthesized MP3 bytes directly (audio/mpeg body),
+ *     generating and R2-caching on a miss, serving straight from R2 on a hit. "read"
+ *     class: no Frappe write happens here, and the cache makes repeat calls for the
+ *     same text essentially free, so it fits the same rate-limit posture as other
+ *     read routes (e.g. /gallery) rather than the tighter "write" bucket.
+ *   - POST /tts/speak_url — same inputs, but returns JSON metadata (object key,
+ *     cache hit/miss, size) instead of streaming bytes; useful for pre-warming a
+ *     batch of phrases or checking cache status without pulling audio inline.
+ *   See handlers/ttsHandlers.ts and storage/tts.ts for the full implementation.
  */
 
 export interface RouteDefinition {
@@ -143,8 +149,7 @@ const ROUTES: RouteDefinition[] = [
   { method: "POST", path: "/auth/redeem", routeClass: "auth", handler: authHandlers.redeem },
   { method: "POST", path: "/auth/select_profile", routeClass: "auth", handler: authHandlers.selectProfile },
 
-  // School-login flow — see this file's module docblock, "SCHOOL-LOGIN ROUTES
-  // (this revision)".
+  // School-login flow — see this file's module docblock, "SCHOOL-LOGIN ROUTES".
   { method: "POST", path: "/auth/school/resolve", routeClass: "auth", handler: schoolHandlers.resolve },
   {
     method: "POST",
@@ -158,7 +163,6 @@ const ROUTES: RouteDefinition[] = [
     routeClass: "write",
     handler: schoolHandlers.getClassRoster,
   },
-  // NEW — was missing; see module docblock. Backed by schoolHandlers.searchStudents.
   {
     method: "POST",
     path: "/auth/school/search_students",
@@ -184,6 +188,11 @@ const ROUTES: RouteDefinition[] = [
   { method: "POST", path: "/tapbuddy/chat", routeClass: "chat", handler: chatHandlers.chat },
   { method: "POST", path: "/events/enroll", routeClass: "write", handler: eventHandlers.enroll },
   { method: "POST", path: "/events/is_enrolled", routeClass: "write", handler: eventHandlers.isEnrolled },
+
+  // Text-to-speech — see module docblock "TTS ROUTES (this revision)".
+  { method: "POST", path: "/tts/speak", routeClass: "read", handler: ttsHandlers.speak },
+  { method: "POST", path: "/tts/speak_url", routeClass: "read", handler: ttsHandlers.speakMeta },
+
   {
     method: "POST",
     path: "/internal/gallery/index",

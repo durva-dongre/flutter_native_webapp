@@ -38,6 +38,55 @@ describe('POST /profile/get_profile', () => {
     expect(body.data).toEqual(FRAPPE_FIXTURES.getProfile);
   });
 
+  it('P1b: masked phone is forwarded through unchanged', async () => {
+    fetchMock = installFetchMock();
+    fetchMock.onFrappeMethod(FRAPPE_METHODS.getProfile, () => ({
+      status: 200,
+      body: { ...FRAPPE_FIXTURES.getProfile, phone: '91******34' },
+    }));
+    const testEnv = mergedEnv();
+    const token = await makeStudentToken('STU-0001', testEnv);
+    const ctx = createExecutionContext();
+    const res = await handleRequest(
+      new Request('https://worker.test/profile/get_profile', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+        body: '{}',
+      }),
+      testEnv,
+      ctx
+    );
+    await waitOnExecutionContext(ctx);
+    expect(res.status).toBe(200);
+    const body = await readJson(res);
+    // The Worker performs no masking of its own — whatever Frappe already
+    // sent (masked) is passed straight through, verbatim.
+    expect(body.data.phone).toBe('91******34');
+  });
+
+  it('P1c: null phone (no phone on file) is preserved as null, not dropped', async () => {
+    fetchMock = installFetchMock();
+    fetchMock.onFrappeMethod(FRAPPE_METHODS.getProfile, () => ({
+      status: 200,
+      body: { ...FRAPPE_FIXTURES.getProfile, phone: null },
+    }));
+    const testEnv = mergedEnv();
+    const token = await makeStudentToken('STU-0001', testEnv);
+    const ctx = createExecutionContext();
+    const res = await handleRequest(
+      new Request('https://worker.test/profile/get_profile', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+        body: '{}',
+      }),
+      testEnv,
+      ctx
+    );
+    await waitOnExecutionContext(ctx);
+    const body = await readJson(res);
+    expect(body.data.phone).toBeNull();
+  });
+
   it('P2: incomplete profile preserves explicit nulls', async () => {
     fetchMock = installFetchMock();
     fetchMock.onFrappeMethod(FRAPPE_METHODS.getProfile, () => ({

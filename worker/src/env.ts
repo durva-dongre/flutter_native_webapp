@@ -23,6 +23,29 @@
  * is this token's configured lifetime, read the same way STUDENT_TOKEN_TTL_SECONDS /
  * PHONE_TOKEN_TTL_SECONDS already are (optional on Env; config/defaults.ts supplies
  * the fallback).
+ *
+ * NEW (TTS): text-to-speech via Gnani/Vachana, cached in R2. NOTE — the TTS R2
+ * bucket, like R2_SUBMISSIONS_BUCKET_NAME above it, lives on an EXTERNAL Cloudflare
+ * account (not the account this Worker is deployed to), so it is NOT a
+ * `[[r2_buckets]]` binding (R2Bucket) — bindings only resolve buckets on the Worker's
+ * own account. Instead, storage/tts.ts talks to it over R2's S3-compatible REST API,
+ * signed with SigV4, the exact same approach storage/r2.ts already uses for
+ * R2_SUBMISSIONS_BUCKET_NAME. That means TTS needs the same three-part shape
+ * R2_SUBMISSIONS_BUCKET_NAME/R2_ACCOUNT_ID/R2_ACCESS_KEY_ID+R2_SECRET_ACCESS_KEY
+ * already has, just under its own TTS_-prefixed names:
+ *   - TTS_AUDIO_BUCKET_NAME, TTS_R2_ACCOUNT_ID — plain [vars] (not sensitive on
+ *     their own, same as R2_SUBMISSIONS_BUCKET_NAME/R2_ACCOUNT_ID already aren't).
+ *   - TTS_R2_ACCESS_KEY_ID, TTS_R2_SECRET_ACCESS_KEY — SECRETS. These may be set to
+ *     the exact same values as R2_ACCESS_KEY_ID/R2_SECRET_ACCESS_KEY if the TTS
+ *     bucket lives under the same R2 API token as submissions, or to a distinct pair
+ *     if it should be scoped separately (recommended if the TTS bucket lives on a
+ *     third, different external account than submissions does).
+ *   - GNANI_API_KEY — SECRET, Gnani/Vachana's X-API-Key-ID credential.
+ *   - GNANI_TTS_BASE_URL, TTS_MODEL, TTS_DEFAULT_VOICE — plain [vars]; deploy-time,
+ *     per-environment constants (which endpoint/model/voice to call), not a runtime
+ *     business knob — see storage/tts.ts's own module docblock for the full
+ *     reasoning on why these are vars rather than D1-overridable ConfigSchema
+ *     fields.
  */
 
 import type { SubmissionType } from "./storage/keys";
@@ -35,6 +58,38 @@ export interface Env {
   R2_SECRET_ACCESS_KEY: string;
   R2_ACCOUNT_ID: string;
   R2_SUBMISSIONS_BUCKET_NAME: string;
+
+  // ── Text-to-speech (Gnani/Vachana), R2-cached on an external account ──
+  // See module docblock "NEW (TTS)" above for the full reasoning on why this is a
+  // signed-REST-call setup (storage/tts.ts) rather than a `[[r2_buckets]]` binding.
+
+  /** SECRET — Gnani/Vachana's X-API-Key-ID credential. `wrangler secret put
+   *  GNANI_API_KEY`. Never a [vars] entry, never D1-overridable. */
+  GNANI_API_KEY: string;
+  /** Plain var — Gnani's TTS REST endpoint, e.g.
+   *  "https://api.vachana.ai/api/v1/tts/inference". */
+  GNANI_TTS_BASE_URL: string;
+  /** Plain var — which Timbre model to synthesize with (e.g. "timbre-v3.0").
+   *  Configurable per-environment in wrangler.toml [vars] without a code change. */
+  TTS_MODEL: string;
+  /** Plain var — voice used when the caller doesn't specify one (e.g. "Lakshmi").
+   *  Configurable per-environment in wrangler.toml [vars] without a code change. */
+  TTS_DEFAULT_VOICE: string;
+
+  /** Plain var — name of the R2 bucket TTS clips are cached in. Lives on an
+   *  EXTERNAL Cloudflare account (same situation as R2_SUBMISSIONS_BUCKET_NAME) —
+   *  reached via signed REST calls, never a binding. */
+  TTS_AUDIO_BUCKET_NAME: string;
+  /** Plain var — the Cloudflare account ID that OWNS the TTS R2 bucket (NOT this
+   *  Worker's own account, and not necessarily the same as R2_ACCOUNT_ID either,
+   *  though it may be if both buckets live on the same external account). */
+  TTS_R2_ACCOUNT_ID: string;
+  /** SECRET — R2 API token access key id with read+write access to the TTS bucket.
+   *  May be set to the same value as R2_ACCESS_KEY_ID if reusing the submissions
+   *  bucket's token, or a distinct one scoped only to the TTS bucket. */
+  TTS_R2_ACCESS_KEY_ID: string;
+  /** SECRET — paired with TTS_R2_ACCESS_KEY_ID above. */
+  TTS_R2_SECRET_ACCESS_KEY: string;
 
   MAGIC_LINK_SECRET: string;
   PHONE_TOKEN_SECRET: string;
@@ -87,6 +142,15 @@ export interface Env {
    *  pre-confirm "school" token. See config/defaults.ts for the documented
    *  default (900s / 15 min, mirroring Frappe's own Shared Settings field). */
   SCHOOL_TOKEN_TTL_SECONDS?: string;
+
+  // TTS runtime knobs — D1-overridable via config/index.ts (see config/defaults.ts).
+  // TTS_MODEL / TTS_DEFAULT_VOICE / TTS_AUDIO_BUCKET_NAME / TTS_R2_ACCOUNT_ID are
+  // intentionally NOT here: they're required, non-optional fields above (vars),
+  // not D1-overridable ConfigSchema fields.
+  TTS_SAMPLE_RATE?: string;
+  TTS_BITRATE?: string;
+  TTS_ALLOWED_LANGUAGES?: string;
+  TTS_MAX_TEXT_CHARS?: string;
 
   SESSION_IDLE_TIMEOUT_MS?: string;
   SESSION_MAX_LIFETIME_MS?: string;

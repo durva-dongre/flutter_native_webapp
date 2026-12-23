@@ -1,7 +1,7 @@
 /**
- * test/fixtures.ts — every piece of deterministic, non-secret test data the
- * whole suite shares. No test file hand-rolls a secret, a token, or a sample
- * Frappe payload — it imports from here.
+ * test/support/fixtures.ts — every piece of deterministic, non-secret test
+ * data the whole suite shares. No test file hand-rolls a secret, a token, or
+ * a sample Frappe payload — it imports from here.
  *
  * NEVER real credentials. The RSA keypair below is generated at test-run time
  * via crypto.subtle (see rsaKeyGen.ts) rather than hand-typed, specifically to
@@ -9,6 +9,14 @@
  * and broke every GCS/BQ-auth test with "Invalid PKCS8 input." Top-level await
  * is used so every existing `import { TEST_RSA_PRIVATE_KEY_PEM } from
  * '../support/fixtures'` call site keeps working unchanged.
+ *
+ * MASKED PHONE (this revision): FRAPPE_FIXTURES.getProfile now carries a
+ * `phone` field — already masked for display (first 2 + last 2 digits, rest
+ * asterisked), matching what tap_lms/shared/profile/student.py::
+ * mask_phone_for_display actually produces and what
+ * worker/src/handlers/profileHandlers.ts's ProfileResult type now declares.
+ * This is a representative sample value only — the fixture carries no real
+ * phone number, masked or otherwise.
  */
 
 import type { Env } from '../../env';
@@ -329,6 +337,11 @@ export const FRAPPE_FIXTURES = {
     state_name: 'Maharashtra',
     district_name: 'Pune',
     school_name: 'Zilla Parishad School',
+    // NEW: already masked for display on the Frappe/shared side (first 2 +
+    // last 2 digits, rest asterisked) — see
+    // tap_lms/shared/profile/student.py::mask_phone_for_display. A
+    // representative sample value only, not a real phone number.
+    phone: '98******10',
   },
   submitVideoWatched: { points_awarded: 10, points_total: 870, updated_at: 1731920460 },
   submitQuiz: {
