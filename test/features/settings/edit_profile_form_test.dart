@@ -112,24 +112,11 @@ void main() {
     ]);
   });
 
-  testWidgets('a new name is sent alone; a blank name cannot be saved', (
-    tester,
-  ) async {
-    final sent = <List<String?>>[];
-    await _pump(tester, onSave: (n, l) async => sent.add([n, l]));
-    await tester.enterText(find.widgetWithText(TextField, 'Aarav'), 'Aarush');
-    await tester.pump();
-    await tester.ensureVisible(find.text('Save and continue'));
-    await tester.tap(find.text('Save and continue'));
-    await tester.pump();
-    expect(sent, [
-      ['Aarush Kumar', null],
-    ]);
-
-    await tester.enterText(find.widgetWithText(TextField, 'Aarush'), '');
-    await tester.enterText(find.widgetWithText(TextField, 'Kumar'), '');
-    await tester.pump();
-    expect(saveButton(tester).onPressed, isNull);
+  testWidgets('the name cannot be changed, only the language', (tester) async {
+    await _pump(tester, onSave: (_, _) async {});
+    for (final field in tester.widgetList<TextField>(find.byType(TextField))) {
+      expect(field.enabled, isFalse);
+    }
   });
 
   testWidgets('a failed save says so and keeps the form open', (tester) async {
@@ -149,14 +136,13 @@ void main() {
     expect(saveButton(tester).onPressed, isNotNull); // can try again
   });
 
-  testWidgets('the sibling question can be answered (local only)', (
-    tester,
-  ) async {
+  testWidgets('the sibling question cannot be answered yet', (tester) async {
     await _pump(tester);
-    expect(find.byKey(const ValueKey('sibling-No-on')), findsOneWidget);
-    await tester.tap(find.text('Yes'));
+    await tester.ensureVisible(find.text('Yes'));
+    await tester.tap(find.text('Yes'), warnIfMissed: false);
     await tester.pump();
-    expect(find.byKey(const ValueKey('sibling-Yes-on')), findsOneWidget);
+    expect(find.byKey(const ValueKey('sibling-No-on')), findsOneWidget);
+    expect(find.byKey(const ValueKey('sibling-Yes-on')), findsNothing);
   });
 
   testWidgets('the language shows its name, not the code (en -> English)', (
@@ -181,12 +167,31 @@ void main() {
     expect(maskPhone('+91 98765 43221'), '91XXXXXXXX21'); // digits only
     expect(maskPhone(''), '••••••••••'); // the Worker sends none: stay hidden
     expect(maskPhone('1234'), '••••'); // too short to show any digit
+    expect(maskPhone('98******68'), '98XXXXXX68'); // masked by the Worker
   });
 
   testWidgets('a phone number is shown masked', (tester) async {
     await _pump(tester, phone: '9876543221');
     expect(find.text('98XXXXXX21'), findsOneWidget);
     expect(find.text('9876543221'), findsNothing);
+  });
+
+  testWidgets('a phone number that arrives late keeps the picked language', (
+    tester,
+  ) async {
+    await _pump(tester, language: 'en', onSave: (_, _) async {});
+    await tester.tap(find.byKey(const ValueKey('edit-language')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('हिन्दी'));
+    await tester.pumpAndSettle();
+    await _pump(
+      tester,
+      language: 'en',
+      phone: '98******68',
+      onSave: (_, _) async {},
+    );
+    expect(find.text('98XXXXXX68'), findsOneWidget);
+    expect(find.text('Hindi'), findsOneWidget);
   });
 
   testWidgets('a profile that loads after the form opens is the saved one', (

@@ -48,24 +48,6 @@ void main() {
     expect(find.text('Let us start the quiz'), findsOneWidget);
   });
 
-  test('no screen in lib/ shows "Speaking" or "Play audio" before D15', () {
-    final found = <String>[];
-    for (final f in Directory('lib').listSync(recursive: true)) {
-      if (f is! File || !f.path.endsWith('.dart')) continue;
-      // The translation files already hold the two texts for the sheet
-      // ("classHearAgain", "classSpeaking"), but no screen may use them yet.
-      if (f.path.contains('/l10n/gen/')) continue;
-      final text = f.readAsStringSync();
-      if (text.contains("'Speaking'") ||
-          text.contains("'Play audio'") ||
-          text.contains('classSpeaking') ||
-          text.contains('classHearAgain')) {
-        found.add(f.path);
-      }
-    }
-    expect(found, isEmpty);
-  });
-
   test('the class screens have no speaker icon that does nothing (R-54)', () {
     final found = <String>[];
     for (final f in Directory(

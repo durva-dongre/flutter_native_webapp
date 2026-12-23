@@ -33,6 +33,7 @@ The Flutter app calls the Worker URL defined in `lib/core/constants/app_constant
 | See what is done and what is open | [To do](todo.md) and [Known gaps](known-gaps.md) |
 | Understand the WhatsApp link login | [WhatsApp link login](whatsapp-link-login.md) |
 | Plan v1.1 (desktop and audio) | [v1.1 scope](v1.1-scope.md) |
+| Audio (speaker icon) | [Audio](audio.md) |
 | See where the Figma and the app differ | [Figma UI gaps](figma-ui-gaps.md) |
 | Check what must be ready for production | [Production readiness](production-readiness.md) |
 | See texts that are in the copy sheet but not in the app | [Texts not in the app](texts-not-in-app.md) |

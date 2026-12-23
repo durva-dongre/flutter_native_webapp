@@ -656,7 +656,6 @@ class _StartBubble extends StatelessWidget {
         width: wide ? null : 140,
         height: 48,
         padding: wide ? const EdgeInsets.symmetric(horizontal: 24) : null,
-        alignment: Alignment.center,
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(wide ? 14 : 12),
@@ -665,13 +664,17 @@ class _StartBubble extends StatelessWidget {
             width: wide ? 2 : 1.5,
           ),
         ),
-        child: Text(
-          label ?? context.l10n.meStartActivity,
-          style: wide
-              ? AppText.label(
-                  color: _accent,
-                ).copyWith(fontSize: 18, height: 24 / 18)
-              : AppText.label(color: _accent),
+        // widthFactor: on desktop the box is as wide as its label.
+        child: Center(
+          widthFactor: 1,
+          child: Text(
+            label ?? context.l10n.meStartActivity,
+            style: wide
+                ? AppText.label(
+                    color: _accent,
+                  ).copyWith(fontSize: 18, height: 24 / 18)
+                : AppText.label(color: _accent),
+          ),
         ),
       ),
       CustomPaint(size: const Size(18, 8), painter: _PointerPainter()),

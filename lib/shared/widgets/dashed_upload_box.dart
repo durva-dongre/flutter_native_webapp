@@ -11,6 +11,7 @@ class DashedUploadBox extends StatelessWidget {
     this.error = false,
     this.wide = false,
     this.neutral = false,
+    this.minHeight = 0,
   });
 
   final Widget child;
@@ -23,11 +24,17 @@ class DashedUploadBox extends StatelessWidget {
   /// 20, white, 32 above and below.
   final bool neutral;
 
+  /// Desktop S-01 and S-02: the box is 316 high, so it does not jump when a file
+  /// is dragged over it.
+  final double minHeight;
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
       painter: _DashedBorderPainter(error: error, wide: wide, neutral: neutral),
       child: Container(
+        constraints: BoxConstraints(minHeight: minHeight),
+        alignment: minHeight > 0 ? Alignment.center : null,
         decoration: BoxDecoration(
           color: error
               ? (wide ? const Color(0xFFFAE6E6) : const Color(0xFFFBE9E7))
@@ -73,20 +80,24 @@ class _DashedBorderPainter extends CustomPainter {
     required this.error,
     required this.wide,
     required this.neutral,
+    this.color,
   });
 
   final bool error;
   final bool wide;
   final bool neutral;
+  final Color? color;
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = error
-          ? (wide ? const Color(0xFFD64B4B) : AppTheme.dangerText)
-          : neutral
-          ? const Color(0xFFC3C3CC)
-          : (wide ? const Color(0xFFB9B9F2) : const Color(0xFFB9B3F0))
+      ..color =
+          color ??
+          (error
+              ? (wide ? const Color(0xFFD64B4B) : AppTheme.dangerText)
+              : neutral
+              ? const Color(0xFFC3C3CC)
+              : (wide ? const Color(0xFFB9B9F2) : const Color(0xFFB9B3F0)))
       ..style = PaintingStyle.stroke
       ..strokeWidth = wide && !neutral ? 2 : 1.5;
     final path = Path()
@@ -105,5 +116,85 @@ class _DashedBorderPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _DashedBorderPainter old) =>
-      old.error != error || old.wide != wide || old.neutral != neutral;
+      old.error != error ||
+      old.wide != wide ||
+      old.neutral != neutral ||
+      old.color != color;
+}
+
+/// Desktop, a file dragged over the page (Figma S-02 "Submission Drop Zone",
+/// Drag-over): a solid frame, a white badge and "Drop it here".
+class DropHereBox extends StatelessWidget {
+  const DropHereBox({super.key, required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(minHeight: 316),
+    alignment: Alignment.center,
+    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+    decoration: BoxDecoration(
+      color: const Color(0xFFE8E8FB),
+      border: Border.all(color: AppTheme.buttonColor, width: 2),
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 56,
+          height: 56,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+          ),
+          child: const Icon(
+            Icons.upload_rounded,
+            size: 28,
+            color: AppTheme.buttonColor,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 22,
+            height: 32 / 22,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF3E3EA8),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Desktop, a file dragged over the page (Figma S-02 "Chat drop highlight"): the
+/// whole chat column gets a dashed accent frame and a light accent fill. It lets
+/// taps through.
+class ChatDropHighlight extends StatelessWidget {
+  const ChatDropHighlight({super.key});
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: CustomPaint(
+      painter: _DashedBorderPainter(
+        error: false,
+        wide: true,
+        neutral: false,
+        color: AppTheme.buttonColor,
+      ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: const Color(0x145B5BD6), // #5B5BD6 at 8%
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: const SizedBox.expand(),
+      ),
+    ),
+  );
 }

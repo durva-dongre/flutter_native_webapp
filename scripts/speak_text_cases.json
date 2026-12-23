@@ -1,0 +1,8 @@
+[
+  {"in": "*अरे Ravi!!!*💔\nयह सही नहीं है 🥺", "out": "अरे Ravi!!! यह सही नहीं है।"},
+  {"in": "Pro tip 💡 take a photo", "out": "Pro tip take a photo."},
+  {"in": "Done.\n\nNext", "out": "Done. Next."},
+  {"in": "Hi Champ 👋🤩,\nI looked", "out": "Hi Champ, I looked."},
+  {"in": "Wow! 🥳🥳🥳\n\nNow it’s time", "out": "Wow! Now it’s time."},
+  {"in": "चैंप 👋🤩,\nमैंने देखा", "out": "चैंप, मैंने देखा।"}
+]

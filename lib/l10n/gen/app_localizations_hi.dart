@@ -453,10 +453,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get classKindPhoto => '📸 फ़ोटो';
 
   @override
-  String get classKindVideo => '🎥 Video';
+  String get classKindVideo => '🎥 वीडियो';
 
   @override
-  String get classKindPhotoVideo => '📸 Photo / 🎥 Video';
+  String get classKindPhotoVideo => '📸 फ़ोटो / 🎥 वीडियो';
 
   @override
   String get classHowToSubmit => 'How to submit';
@@ -839,7 +839,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String chatWaitingHi(String name) {
-    return 'Hey $name! 🥳🎉\nThanks for sending me your work.';
+    return 'अरे $name! 🥳🎉\nअपना काम भेजने के लिए शुक्रिया।';
   }
 
   @override
@@ -882,8 +882,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String askTapHello(String name) {
-    return 'Hello $name!\nHow may I help you?';
+    return 'हेलो $name!\nबताओ, मैं कैसे मदद करूँ?';
   }
+
+  @override
+  String get askTapEmoji => 'इमोजी';
 
   @override
   String get askTapHint => 'यहाँ लिखो…';
@@ -1149,6 +1152,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get classHearAgain => 'ऑडियो सुनो 🔊';
 
   @override
+  String get classHearAgainAfter => 'फिर से सुनो 🔊';
+
+  @override
   String get classSpeaking => 'बोल रही है...';
 
   @override
@@ -1323,4 +1329,22 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get schoolDidYouMean => 'Did you mean one of these?';
+
+  @override
+  String get audioPlay => 'सुनो';
+
+  @override
+  String get audioStop => 'रोको';
+
+  @override
+  String get classDragYourWork => 'अपना काम यहाँ खींचकर लाओ';
+
+  @override
+  String get classOr => 'या';
+
+  @override
+  String get classDropHere => 'यहाँ छोड़ो 📥';
+
+  @override
+  String get classMakeAndSend => 'चैंप, अपना प्रोजेक्ट बनाओ और यहाँ भेजो 👇';
 }

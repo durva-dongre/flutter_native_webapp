@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
@@ -73,6 +74,49 @@ class HttpClient {
     Map<String, dynamic>? query,
     String? bearer,
   }) => _sendApi('GET', path, query: query, bearer: bearer);
+
+  /// Calls a route that answers a file (the voice route answers MP3). An error
+  /// answer is the usual JSON envelope and throws an [ApiException].
+  /// An expired student token is renewed once, like [postApi].
+  Future<Uint8List> postBytes(String path, {Map<String, dynamic>? body}) async {
+    try {
+      return await _postBytesOnce(path, body);
+    } on ApiException catch (e) {
+      if (e.code != 'UNAUTHORIZED' ||
+          path.startsWith('/auth/') ||
+          !await _renewStudentToken()) {
+        rethrow;
+      }
+      return _postBytesOnce(path, body);
+    }
+  }
+
+  Future<Uint8List> _postBytesOnce(
+    String path,
+    Map<String, dynamic>? body,
+  ) async {
+    final response = await _dio.post<List<int>>(
+      path,
+      data: body,
+      options: Options(
+        responseType: ResponseType.bytes,
+        validateStatus: (_) => true,
+      ),
+    );
+    final status = response.statusCode;
+    final bytes = Uint8List.fromList(response.data ?? const []);
+    if (status == 200 && bytes.isNotEmpty) return bytes;
+    final error = _decodeEnvelope(
+      utf8.decode(bytes, allowMalformed: true),
+    )?['error'];
+    throw ApiException(
+      error is Map
+          ? (error['code'] as String?) ?? 'SERVER_ERROR'
+          : 'SERVER_ERROR',
+      error is Map ? (error['message'] as String?) ?? '' : 'unexpected reply',
+      status: status,
+    );
+  }
 
   Future<Map<String, dynamic>> _sendApi(
     String method,

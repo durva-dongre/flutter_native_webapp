@@ -1,0 +1,124 @@
+{
+ "askTapHello": {
+  "en": {
+   "hash": "1ab277b21599f0f7",
+   "source": "Hello {name}!\nHow may I help you?",
+   "text": "Hello Champ! How may I help you?"
+  }
+ },
+ "chatLaterReply": {
+  "en": {
+   "hash": "00273248d02a8abf",
+   "source": "No problem, {name}! Let's do the quiz first 🧠 You can send your work after.",
+   "text": "No problem, Champ! Let's do the quiz first You can send your work after."
+  },
+  "hi": {
+   "hash": "4fcb0a4c27ac00af",
+   "source": "कोई बात नहीं, {name}! चलो, पहले क्विज़ करते हैं 🧠 काम बाद में भेज देना।",
+   "text": "कोई बात नहीं, चैंप! चलो, पहले क्विज़ करते हैं काम बाद में भेज देना।"
+  }
+ },
+ "chatProTip": {
+  "en": {
+   "hash": "f6dc5726e7e46736",
+   "source": "Pro tip: Take the photo in good lighting and make sure your whole work is in it 📸.\n\nI can’t wait to see what you made! 🤩 You can do this! 💪",
+   "text": "Pro tip: Take the photo in good lighting and make sure your whole work is in it. I can’t wait to see what you made! You can do this!"
+  },
+  "hi": {
+   "hash": "5ac50b54d77cd017",
+   "source": "एक बात याद रखना: फ़ोटो अच्छी रोशनी में खींचो और ध्यान रखो कि तुम्हारा पूरा काम उसमें दिखे 📸।\nमुझे तुम्हारा काम देखने का बहुत मन है! 🤩 चलो, लग जाओ काम पर! 💪",
+   "text": "एक बात याद रखना: फ़ोटो अच्छी रोशनी में खींचो और ध्यान रखो कि तुम्हारा पूरा काम उसमें दिखे। मुझे तुम्हारा काम देखने का बहुत मन है! चलो, लग जाओ काम पर!"
+  }
+ },
+ "chatResultsAsk": {
+  "en": {
+   "hash": "ad3b3e9c4a5f2d4a",
+   "source": "Great job {name}!\nDo you want to know the total points you collected so far?",
+   "text": "Great job Champ! Do you want to know the total points you collected so far?"
+  },
+  "hi": {
+   "hash": "ef1ef1671918f62a",
+   "source": "शाबाश {name}!\nअब तक तुम्हारे कितने पॉइंट्स हो गए, देखना है?",
+   "text": "शाबाश चैंप! अब तक तुम्हारे कितने पॉइंट्स हो गए, देखना है?"
+  }
+ },
+ "chatResultsHi": {
+  "en": {
+   "hash": "a1f59412c79033b0",
+   "source": "Hi {name} 👋🤩,\nI looked at the work you sent me!\nHere is what I think 👀",
+   "text": "Hi Champ, I looked at the work you sent me! Here is what I think."
+  },
+  "hi": {
+   "hash": "9b36c039d8643d96",
+   "source": "हेलो {name} 👋🤩,\nमैंने तुम्हारा भेजा हुआ काम देख लिया!\nदेखो, मैंने क्या सोचा 👀",
+   "text": "हेलो चैंप, मैंने तुम्हारा भेजा हुआ काम देख लिया! देखो, मैंने क्या सोचा।"
+  }
+ },
+ "chatSubmissionProud": {
+  "en": {
+   "hash": "17496774a9edcfad",
+   "source": "I am so proud of you {name}🤩👑",
+   "text": "I am so proud of you Champ."
+  },
+  "hi": {
+   "hash": "39d24426ef0cbcf0",
+   "source": "{name}, मुझे तुम पर बहुत गर्व है🤩👑",
+   "text": "चैंप, मुझे तुम पर बहुत गर्व है।"
+  }
+ },
+ "chatWaitingHi": {
+  "en": {
+   "hash": "e15c6c19a12b8cd1",
+   "source": "Hey {name}! 🥳🎉\nThanks for sending me your work.",
+   "text": "Hey Champ! Thanks for sending me your work."
+  }
+ },
+ "chatWaitingKeep": {
+  "en": {
+   "hash": "b85f9e2141658895",
+   "source": "Keep completing the activities and share your work to win more! 💎\n\nI will meet you again ✌️\n\nByeeee 👋👋",
+   "text": "Keep completing the activities and share your work to win more! I will meet you again. Byeeee."
+  },
+  "hi": {
+   "hash": "6705ee0694d20fd4",
+   "source": "ऐसे ही सीखते रहो, अपना काम भेजते रहो और ज़्यादा इनाम जीतो! 💎\nफिर मिलेंगे ✌️\nबाय-बाय 👋👋",
+   "text": "ऐसे ही सीखते रहो, अपना काम भेजते रहो और ज़्यादा इनाम जीतो! फिर मिलेंगे। बाय-बाय।"
+  }
+ },
+ "chatWaitingStill": {
+  "en": {
+   "hash": "068b4920a207de64",
+   "source": "I am still checking it and will share my thoughts with you real soon! 🌟",
+   "text": "I am still checking it and will share my thoughts with you real soon!"
+  },
+  "hi": {
+   "hash": "02e9cb1614db2656",
+   "source": "मैं अभी इसे देख रही हूँ और बहुत जल्दी बताऊँगी कि मुझे कैसा लगा! 🌟",
+   "text": "मैं अभी इसे देख रही हूँ और बहुत जल्दी बताऊँगी कि मुझे कैसा लगा!"
+  }
+ },
+ "chatWrongSubmissionNoPoints": {
+  "en": {
+   "hash": "33047cef3fdb4401",
+   "source": "*Oh no {name}!!!*💔\nThis isn’t the right kind of work for this activity 🥺\n\nYou’ll get points only when you send your work as a photo or video 📷\n\nI know you’ll do better next time 💪",
+   "text": "Oh no Champ!!! This isn’t the right kind of work for this activity. You’ll get points only when you send your work as a photo or video. I know you’ll do better next time."
+  },
+  "hi": {
+   "hash": "1dcc2de2cdd8160b",
+   "source": "*अरे {name}!!!*💔\nयह इस एक्टिविटी के लिए सही तरह का काम नहीं है 🥺\n\nफ़ोटो या वीडियो भेजोगे तो पॉइंट्स मिलेंगे 📷\n\nमुझे पता है, अगली बार और अच्छा होगा 💪",
+   "text": "अरे चैंप!!! यह इस एक्टिविटी के लिए सही तरह का काम नहीं है। फ़ोटो या वीडियो भेजोगे तो पॉइंट्स मिलेंगे। मुझे पता है, अगली बार और अच्छा होगा।"
+  }
+ },
+ "classWatchVideo": {
+  "en": {
+   "hash": "0de9eb926e7d8ee8",
+   "source": "Watch the video 📹 below to earn *10 points* 🪙👇👇👇",
+   "text": "Watch the video below to earn 10 points."
+  },
+  "hi": {
+   "hash": "4cf978778165aab2",
+   "source": "*10 पॉइंट्स* 🪙 जीतने के लिए नीचे दिया गया वीडियो 📹 देखो👇👇👇",
+   "text": "10 पॉइंट्स जीतने के लिए नीचे दिया गया वीडियो देखो।"
+  }
+ }
+}

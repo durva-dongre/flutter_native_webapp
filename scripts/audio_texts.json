@@ -1,0 +1,28 @@
+{
+  "_note": "App text keys (lib/l10n/app_<lang>.arb) with a speaker icon in Figma (mobile frames M-C03, C05, C19, C20, C24, C25, C25A, C26, C29, S-01, S-06 to S-09). A key with a {placeholder} is skipped by make_audio.py (the Worker fills those later). A language with no text of its own for the key is skipped (R-55). {name} is spoken as the word in name_word (documentation/audio.md).",
+  "keys": [
+    "classWatchVideo",
+    "chatProTip",
+    "chatWaitingStill",
+    "chatWaitingKeep",
+    "chatLaterReply",
+    "chatSubmissionProud",
+    "chatResultsHi",
+    "chatResultsAsk",
+    "chatWaitingHi",
+    "askTapHello",
+    "chatWrongSubmissionNoPoints"
+  ],
+  "with_placeholders_later": [
+    "chatVideoReward",
+    "chatGreatQuizPoints",
+    "chatStartQuiz",
+    "chatWrongSubmission",
+    "chatQuizEnd",
+    "chatQuizEndLow"
+  ],
+  "name_word": {
+    "en": "Champ",
+    "hi": "चैंप"
+  }
+}

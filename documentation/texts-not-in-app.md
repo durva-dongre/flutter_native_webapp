@@ -141,7 +141,6 @@ Found by comparing the sheet with the app texts. Some may exist in the app in a 
 | TXT-0239, TXT-0240 | M-ME-04 Settings | English / हिंदी | Language names. The app has no language picker in v1. |
 | TXT-0075 | M-C27 Total points | YOU WON | It is part of the picture (`you-won.png`), not app text. |
 | TXT-0297 | C01 (Desktop) | Ask TAP Buddy | Desktop only. |
-| TXT-0301, TXT-0302, TXT-0303 | S-01, S-02 (Desktop) | Drag your work here / or / Drop it here 📥 | Desktop only (drag and drop). |
 | TXT-0322, TXT-0329, TXT-0330, TXT-0341 | SL-10 to SL-60 (Desktop) | School, teacher and class lines | Sample content for the class-code sign-in. Desktop only. |
 
 Not counted: 76 rows marked "Sample / dynamic" (course and activity content that comes from the content files and the Worker) and 4 rows marked "Phone's own UI".

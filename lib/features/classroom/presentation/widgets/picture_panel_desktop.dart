@@ -86,6 +86,8 @@ class PicturePanelDesktop extends StatelessWidget {
         border: Border.all(color: AppTheme.borderColor),
       ),
       child: Column(
+        // As tall as what it shows, not the whole screen (Figma).
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(

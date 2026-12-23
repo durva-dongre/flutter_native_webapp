@@ -522,7 +522,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get classPanelPieces1 =>
-      '1 piece open! 🎉\nSend your work to open piece 2';
+      '1 piece open! 🎉\nSend your work to open piece 2';
 
   @override
   String get classPanelPieces2 => '2 of 4 pieces collected — halfway!';
@@ -532,11 +532,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get classPanelOneQuiz =>
-      '1 piece collected! 🎉\nFinish the quiz to get piece 2';
+      '1 piece collected! 🎉\nFinish the quiz to get piece 2';
 
   @override
   String get classPanelTwoSend =>
-      'Halfway there! 2 pieces open\nAdd your work to open piece 3.';
+      'Halfway there! 2 pieces open\nAdd your work to open piece 3.';
 
   @override
   String get classPanelJustOne =>
@@ -887,6 +887,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get askTapEmoji => 'Emoji';
+
+  @override
   String get askTapHint => 'Type here...';
 
   @override
@@ -1150,6 +1153,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get classHearAgain => 'Play audio';
 
   @override
+  String get classHearAgainAfter => 'Hear again';
+
+  @override
   String get classSpeaking => 'Speaking';
 
   @override
@@ -1324,4 +1330,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get schoolDidYouMean => 'Did you mean one of these?';
+
+  @override
+  String get audioPlay => 'Listen';
+
+  @override
+  String get audioStop => 'Stop';
+
+  @override
+  String get classDragYourWork => 'Drag your work here';
+
+  @override
+  String get classOr => 'or';
+
+  @override
+  String get classDropHere => 'Drop it here 📥';
+
+  @override
+  String get classMakeAndSend => 'Champ, make your project and send it here 👇';
 }

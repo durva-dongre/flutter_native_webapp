@@ -7,6 +7,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../domain/gallery/gallery_models.dart' show initialsOf;
+import '../../../domain/progress/progress_provider.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_icon.dart';
 import '../../../shared/widgets/app_primary_button.dart';
@@ -42,17 +43,18 @@ String _languageText(BuildContext context, String code) {
 }
 
 /// Figma "98XXXXXX21": only the first and last 2 digits show. With no number, or
-/// too few digits, nothing shows.
+/// too few digits, nothing shows. The Worker's `98******68` is masked already.
 String maskPhone(String phone) {
+  if (phone.contains('*')) return phone.replaceAll('*', 'X');
   final d = phone.replaceAll(RegExp(r'\D'), '');
   if (d.length < 5) return '•' * (d.length < 4 ? 10 : d.length);
   return '${d.substring(0, 2)}${'X' * (d.length - 4)}${d.substring(d.length - 2)}';
 }
 
 /// Figma "Edit Profile Form/mobile" (M-ME-03), opened by "Edit profile" on Me.
-// "Save and continue" is on only after a change. It sends the name and/or the
-// language to `/profile/update_profile`. Grade and the sibling question are not
-// part of that route, so they are not saved.
+// "Save and continue" is on only after a change.
+// shortcut: only the language can be changed. The name and the sibling question
+// are read only until the backend takes them.
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({this.wide = false, super.key});
 
@@ -87,6 +89,18 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     } catch (e) {
       // The form stays empty: the student can still go back.
       debugPrint('Failed to load profile for Edit profile: $e');
+    }
+    await _loadPhone();
+  }
+
+  /// The masked number comes from the Worker. Without it the field shows dots.
+  Future<void> _loadPhone() async {
+    try {
+      final profile = await ref.read(progressRepositoryProvider).getProfile();
+      if (!mounted || profile.phone.isEmpty) return;
+      setState(() => _phone = profile.phone);
+    } catch (e) {
+      debugPrint('Failed to load the phone number: $e');
     }
   }
 
@@ -147,7 +161,11 @@ class EditProfileForm extends StatefulWidget {
 
 class _EditProfileFormState extends State<EditProfileForm> {
   static const _secondary = Color(0xFF6E6E7A);
-  bool _sibling = false;
+  static const _readOnlyFill = Color(0xFFEEEEF1);
+  static final _readOnlyBorder = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: AppTheme.borderColor),
+  );
   bool _saving = false;
   late String _name;
   late String _savedLanguage;
@@ -165,13 +183,15 @@ class _EditProfileFormState extends State<EditProfileForm> {
   }
 
   // The screen loads the profile after the form opens, then rebuilds it: the
-  // saved name and language are the loaded ones.
-  // shortcut: any parent rebuild resets them, the screen only rebuilds on load.
+  // saved name and language are the loaded ones. A language the student picked
+  // and has not saved yet stays.
   @override
   void didUpdateWidget(EditProfileForm old) {
     super.didUpdateWidget(old);
     _name = _fullName;
-    _savedLanguage = _language = AppConstants.languageCodeFor(widget.language);
+    final saved = AppConstants.languageCodeFor(widget.language);
+    if (_language == _savedLanguage) _language = saved;
+    _savedLanguage = saved;
   }
 
   @override
@@ -291,8 +311,12 @@ class _EditProfileFormState extends State<EditProfileForm> {
         const SizedBox(height: 4),
         TextField(
           controller: c,
-          style: t18(AppTheme.textColor),
+          enabled: false,
+          style: t18(_secondary),
           decoration: InputDecoration(
+            filled: true,
+            fillColor: _readOnlyFill,
+            disabledBorder: _readOnlyBorder,
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
@@ -310,8 +334,8 @@ class _EditProfileFormState extends State<EditProfileForm> {
         ),
       ],
     );
-    Widget radio(String text, bool on) => InkWell(
-      onTap: () => setState(() => _sibling = text == l.settingsYes),
+    Widget radio(String text, bool on) => Opacity(
+      opacity: 0.5,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -457,9 +481,9 @@ class _EditProfileFormState extends State<EditProfileForm> {
               const SizedBox(height: 4),
               Row(
                 children: [
-                  radio(l.settingsNo, !_sibling),
+                  radio(l.settingsNo, true),
                   const SizedBox(width: 16),
-                  radio(l.settingsYes, _sibling),
+                  radio(l.settingsYes, false),
                 ],
               ),
             ],
@@ -575,8 +599,12 @@ class _EditProfileFormState extends State<EditProfileForm> {
       const SizedBox(height: 4),
       TextField(
         controller: c,
-        style: AppText.body(),
+        enabled: false,
+        style: AppText.body(color: _secondary),
         decoration: InputDecoration(
+          filled: true,
+          fillColor: _readOnlyFill,
+          disabledBorder: _readOnlyBorder,
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 16,
@@ -630,20 +658,16 @@ class _EditProfileFormState extends State<EditProfileForm> {
       const SizedBox(height: 8),
       Row(
         children: [
-          _radio(context.l10n.settingsNo, !_sibling, () {
-            setState(() => _sibling = false);
-          }),
+          _radio(context.l10n.settingsNo, true),
           const SizedBox(width: 24),
-          _radio(context.l10n.settingsYes, _sibling, () {
-            setState(() => _sibling = true);
-          }),
+          _radio(context.l10n.settingsYes, false),
         ],
       ),
     ],
   );
 
-  Widget _radio(String label, bool on, VoidCallback onTap) => InkWell(
-    onTap: onTap,
+  Widget _radio(String label, bool on) => Opacity(
+    opacity: 0.5,
     child: ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),
       child: Row(

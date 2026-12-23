@@ -8,9 +8,8 @@ import 'package:tapapp/l10n/gen/app_localizations.dart';
 import 'support/chat_harness.dart';
 
 /// Product team (16 Dec): "Send again" in the "Wrong submission" sheet on the
-/// Journey goes to the "Add your work" page, not to Home. It does what "Add my
-/// work" does in the wrong-submission chat: a new attempt and the work card. The
-/// picker does not open by itself, so the student sees the page first.
+/// Journey goes to the "Add your work" page, not to Home. It starts a new
+/// attempt and shows the whole work card.
 void main() {
   test('from the sheet: straight to the Add your work card', () async {
     final h = await ChatHarness.start(notValid: true, startWithSendAgain: true);
@@ -22,11 +21,7 @@ void main() {
       reason: 'no second wrong-submission chat',
     );
     final card = h.thread.firstWhere((m) => m.stepId == 'AF-007');
-    expect(
-      card.data['autoPick'],
-      isFalse,
-      reason: 'the page first, then a tap',
-    );
+    expect(card.data['boxOnly'], isNull, reason: 'the whole work step');
   });
 
   test('opened any other way: the wrong-submission chat, as before', () async {

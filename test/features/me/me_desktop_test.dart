@@ -69,6 +69,21 @@ void _font(WidgetTester t, Finder f, double size, double line, FontWeight w) {
 }
 
 void main() {
+  testWidgets('the Start Activity bubble is as wide as its label', (t) async {
+    await _pump(t);
+    final bubble = find.ancestor(
+      of: find.text('Start Activity'),
+      matching: find.byType(Container),
+    );
+    // The path comes before the level card, so the bubble is found by its height.
+    final widths = [
+      for (final e in bubble.evaluate())
+        if (e.size!.height == 48) e.size!.width,
+    ];
+    expect(widths, isNotEmpty);
+    expect(widths.first, lessThan(250));
+  });
+
   testWidgets('the layout: 1200 card, 754 + 350 columns, 32 apart', (t) async {
     await _pump(t);
     expect(

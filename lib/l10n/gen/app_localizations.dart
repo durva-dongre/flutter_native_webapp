@@ -1013,7 +1013,7 @@ abstract class AppLocalizations {
   /// No description provided for @classPanelPieces1.
   ///
   /// In en, this message translates to:
-  /// **'1 piece open! 🎉\nSend your work to open piece 2'**
+  /// **'1 piece open! 🎉\nSend your work to open piece 2'**
   String get classPanelPieces1;
 
   /// No description provided for @classPanelPieces2.
@@ -1031,13 +1031,13 @@ abstract class AppLocalizations {
   /// No description provided for @classPanelOneQuiz.
   ///
   /// In en, this message translates to:
-  /// **'1 piece collected! 🎉\nFinish the quiz to get piece 2'**
+  /// **'1 piece collected! 🎉\nFinish the quiz to get piece 2'**
   String get classPanelOneQuiz;
 
   /// No description provided for @classPanelTwoSend.
   ///
   /// In en, this message translates to:
-  /// **'Halfway there! 2 pieces open\nAdd your work to open piece 3.'**
+  /// **'Halfway there! 2 pieces open\nAdd your work to open piece 3.'**
   String get classPanelTwoSend;
 
   /// No description provided for @classPanelJustOne.
@@ -1574,6 +1574,12 @@ abstract class AppLocalizations {
   /// **'Hello {name}!\nHow may I help you?'**
   String askTapHello(String name);
 
+  /// No description provided for @askTapEmoji.
+  ///
+  /// In en, this message translates to:
+  /// **'Emoji'**
+  String get askTapEmoji;
+
   /// No description provided for @askTapHint.
   ///
   /// In en, this message translates to:
@@ -2000,13 +2006,19 @@ abstract class AppLocalizations {
   /// **'+{points} points'**
   String homePointsPill(int points);
 
-  /// NOT IN THE APP YET (design M-C01 and M-D-03, Activity. Audio is later (R-17))
+  /// The pill under TAP Buddy on the start page (Figma C01, M-C01): first label.
   ///
   /// In en, this message translates to:
   /// **'Play audio'**
   String get classHearAgain;
 
-  /// NOT IN THE APP YET (design M-C01 and M-D-03, Activity. Audio is later (R-17))
+  /// The same pill after the first tap (Figma C01, M-C01).
+  ///
+  /// In en, this message translates to:
+  /// **'Hear again'**
+  String get classHearAgainAfter;
+
+  /// Under TAP Buddy in the start page circle while a voice plays (Figma C01, M-C01).
   ///
   /// In en, this message translates to:
   /// **'Speaking'**
@@ -2323,6 +2335,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Did you mean one of these?'**
   String get schoolDidYouMean;
+
+  /// No description provided for @audioPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get audioPlay;
+
+  /// No description provided for @audioStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get audioStop;
+
+  /// No description provided for @classDragYourWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag your work here'**
+  String get classDragYourWork;
+
+  /// No description provided for @classOr.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get classOr;
+
+  /// No description provided for @classDropHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop it here 📥'**
+  String get classDropHere;
+
+  /// No description provided for @classMakeAndSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Champ, make your project and send it here 👇'**
+  String get classMakeAndSend;
 }
 
 class _AppLocalizationsDelegate

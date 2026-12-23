@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tapapp/features/classroom/presentation/widgets/class_video_card.dart';
 import 'package:tapapp/l10n/gen/app_localizations.dart';
@@ -17,12 +18,14 @@ void main() {
     final video = h.thread.firstWhere((m) => m.stepId == 'AF-004');
 
     await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: ClassVideoCard(message: video, controller: h.controller),
+      ProviderScope(
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ClassVideoCard(message: video, controller: h.controller),
+            ),
           ),
         ),
       ),

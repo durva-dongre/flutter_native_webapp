@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_breakpoints.dart';
+import '../../../shared/widgets/dashed_upload_box.dart';
 import 'widgets/class_header_desktop.dart';
 import 'widgets/picture_panel_desktop.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -143,6 +144,16 @@ class _ClassChatViewState extends ConsumerState<ClassChatView> {
       widget.controller.addListener(_onControllerChanged);
       _lastMessageCount = 0;
     }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    precacheImage(
+      const AssetImage(ClassOfflineCard.art),
+      context,
+      onError: (_, _) {}, // no internet yet: the card shows without the picture
+    );
   }
 
   @override
@@ -361,30 +372,29 @@ class _ClassChatViewState extends ConsumerState<ClassChatView> {
                               widget.controller.messages.last.contentType ==
                                   ClassChatContentType.errorRetry) {
                             // Figma C23 (2189:11804): the error fills the white
-                            // 1200 box under the header; no puzzle panel.
-                            return Center(
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  maxWidth: 1200,
-                                ),
+                            // 1200 box under the header; no puzzle panel. The
+                            // whole width scrolls, so the bar is at the window edge.
+                            return SingleChildScrollView(
+                              child: Center(
                                 child: Container(
                                   key: const ValueKey('class-error-box'),
                                   margin: const EdgeInsets.only(top: 12),
                                   width: double.infinity,
+                                  constraints: BoxConstraints(
+                                    maxWidth: 1200,
+                                    minHeight: constraints.maxHeight - 12,
+                                  ),
                                   color: Colors.white,
                                   alignment: Alignment.center,
-                                  child: SingleChildScrollView(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 32,
-                                      vertical: 24,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 32,
+                                    vertical: 24,
+                                  ),
+                                  child: ClassOfflineCard(
+                                    name: firstName(
+                                      widget.controller.studentName,
                                     ),
-                                    child: ClassOfflineCard(
-                                      name: firstName(
-                                        widget.controller.studentName,
-                                      ),
-                                      onRetry:
-                                          widget.controller.retryAfterError,
-                                    ),
+                                    onRetry: widget.controller.retryAfterError,
                                   ),
                                 ),
                               ),
@@ -414,13 +424,33 @@ class _ClassChatViewState extends ConsumerState<ClassChatView> {
                                                   'class-chat-column',
                                                 ),
                                                 color: Colors.white,
-                                                child: _chatScroll(
-                                                  const EdgeInsets.fromLTRB(
-                                                    32,
-                                                    24,
-                                                    32,
-                                                    16,
-                                                  ),
+                                                child: Stack(
+                                                  children: [
+                                                    _chatScroll(
+                                                      const EdgeInsets.fromLTRB(
+                                                        32,
+                                                        24,
+                                                        32,
+                                                        16,
+                                                      ),
+                                                    ),
+                                                    // Figma S-02: a file is dragged over.
+                                                    Positioned.fill(
+                                                      child: ValueListenableBuilder<bool>(
+                                                        valueListenable: widget
+                                                            .controller
+                                                            .fileDragOver,
+                                                        builder: (_, over, _) =>
+                                                            over
+                                                            ? const ChatDropHighlight(
+                                                                key: ValueKey(
+                                                                  'chat-drop-highlight',
+                                                                ),
+                                                              )
+                                                            : const SizedBox.shrink(),
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
                                               ),
                                             ),

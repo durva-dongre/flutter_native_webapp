@@ -16,6 +16,7 @@ import 'class_video_reward_card.dart';
 import 'class_video_card.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../../../shared/widgets/app_icon.dart';
+import '../../../../shared/widgets/speaker_button.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
 import '../../../../shared/widgets/app_tonal_button.dart';
 import '../../../../shared/text/emoji_text.dart';
@@ -42,6 +43,8 @@ class ClassMessageContent extends StatelessWidget {
           text: message.text ?? '',
           isUser: isUser,
           isWarning: message.data['warning'] == true,
+          audioKey: message.data['audio'] as String?,
+          speak: message.data['speak'] == true,
         );
       case ClassChatContentType.checkpoint:
         return ClassCheckpointCard(message: message, controller: controller);
@@ -125,14 +128,6 @@ class ClassCheckpointCard extends StatelessWidget {
         ),
       );
     }
-    if (message.data['resend'] == true) {
-      return ClassResendCard(
-        onAdd: () => controller.continueCheckpoint(action),
-        onLater: () => controller.continueCheckpoint(
-          message.data['secondaryAction'] as String? ?? '',
-        ),
-      );
-    }
     // Figma "Secondary Button/mobile-56": "Quiz" (M-C20), "Yes Yes Yes" (M-C26).
     if (action == 'results_points' || action == 'quiz_start') {
       // Desktop (Figma C20, 2189:11834): 360 x 80 at the left, radius 20, label
@@ -176,7 +171,6 @@ class ClassCheckpointCard extends StatelessWidget {
         action == 'submission' ||
         action == 'submission_retry' ||
         action == 'not_today' ||
-        action == 'send_again' ||
         action == 'quiz') {
       // Desktop (Figma S-08 v2.1, 2189:11455): a chat bubble, the drop zone, and a
       // "Not today" button, all in the chat (not a pop-up). The orb page stays for
@@ -188,7 +182,11 @@ class ClassCheckpointCard extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClassTextBubble(text: message.text ?? '', isUser: false),
+            ClassTextBubble(
+              text: message.text ?? '',
+              isUser: false,
+              audioKey: message.data['audio'] as String?,
+            ),
             const SizedBox(height: 16),
             ClassResendCard(
               addLabel: buttonLabel,
@@ -224,6 +222,8 @@ class ClassCheckpointCard extends StatelessWidget {
         buttonLabel: buttonLabel,
         onPressed: () => controller.continueCheckpoint(action),
         fillAvailableHeight: fillAvailableHeight,
+        audioKey: message.data['audio'] as String?,
+        hearAgain: action == 'video' && fillAvailableHeight,
         secondaryLabel: message.data['secondaryLabel'] as String?,
         onSecondary: () => controller.continueCheckpoint(
           message.data['secondaryAction'] as String? ?? '',
@@ -279,7 +279,9 @@ class ClassCheckpointCard extends StatelessWidget {
         image: image,
         text: message.text ?? '',
         buttonLabel: buttonLabel,
-        onContinue: () => controller.continueCheckpoint(action),
+        onContinue: message.data['done'] == true
+            ? null
+            : () => controller.continueCheckpoint(action),
       );
     }
 
@@ -344,11 +346,20 @@ class ClassTextBubble extends StatelessWidget {
     required this.isUser,
     this.isMuted = false,
     this.isWarning = false,
+    this.audioKey,
+    this.speak = false,
   });
 
   final String text;
   final bool isUser;
   final bool isMuted;
+
+  /// The app text key of the clip. The speaker icon shows when the clip exists in
+  /// the app language (Figma M-C03: top right of the bubble).
+  final String? audioKey;
+
+  /// The Worker reads [text] aloud when the icon is tapped (no bundled clip).
+  final bool speak;
 
   /// A pink bubble: the work was not valid (design M-C25).
   final bool isWarning;
@@ -413,11 +424,20 @@ class ClassTextBubble extends StatelessWidget {
                 : AppTheme.classroomMessageSurface,
             borderRadius: BorderRadius.circular(20),
           ),
-          child: EmojiText(
-            text,
-            style: isMuted
-                ? style.copyWith(fontStyle: FontStyle.italic)
-                : style,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: EmojiText(
+                  text,
+                  style: isMuted
+                      ? style.copyWith(fontStyle: FontStyle.italic)
+                      : style,
+                ),
+              ),
+              if (audioKey != null) SpeakerButton(audioKey: audioKey!),
+              if (speak) SpeakerButton(speak: text),
+            ],
           ),
         ),
       ),
