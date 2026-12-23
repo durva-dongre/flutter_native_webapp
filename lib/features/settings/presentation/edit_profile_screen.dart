@@ -7,6 +7,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../domain/gallery/gallery_models.dart' show initialsOf;
+import '../../../domain/progress/progress_provider.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_icon.dart';
 import '../../../shared/widgets/app_primary_button.dart';
@@ -42,8 +43,9 @@ String _languageText(BuildContext context, String code) {
 }
 
 /// Figma "98XXXXXX21": only the first and last 2 digits show. With no number, or
-/// too few digits, nothing shows.
+/// too few digits, nothing shows. The Worker's `98******68` is masked already.
 String maskPhone(String phone) {
+  if (phone.contains('*')) return phone.replaceAll('*', 'X');
   final d = phone.replaceAll(RegExp(r'\D'), '');
   if (d.length < 5) return '•' * (d.length < 4 ? 10 : d.length);
   return '${d.substring(0, 2)}${'X' * (d.length - 4)}${d.substring(d.length - 2)}';
@@ -87,6 +89,18 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     } catch (e) {
       // The form stays empty: the student can still go back.
       debugPrint('Failed to load profile for Edit profile: $e');
+    }
+    await _loadPhone();
+  }
+
+  /// The masked number comes from the Worker. Without it the field shows dots.
+  Future<void> _loadPhone() async {
+    try {
+      final profile = await ref.read(progressRepositoryProvider).getProfile();
+      if (!mounted || profile.phone.isEmpty) return;
+      setState(() => _phone = profile.phone);
+    } catch (e) {
+      debugPrint('Failed to load the phone number: $e');
     }
   }
 
@@ -169,13 +183,15 @@ class _EditProfileFormState extends State<EditProfileForm> {
   }
 
   // The screen loads the profile after the form opens, then rebuilds it: the
-  // saved name and language are the loaded ones.
-  // shortcut: any parent rebuild resets them, the screen only rebuilds on load.
+  // saved name and language are the loaded ones. A language the student picked
+  // and has not saved yet stays.
   @override
   void didUpdateWidget(EditProfileForm old) {
     super.didUpdateWidget(old);
     _name = _fullName;
-    _savedLanguage = _language = AppConstants.languageCodeFor(widget.language);
+    final saved = AppConstants.languageCodeFor(widget.language);
+    if (_language == _savedLanguage) _language = saved;
+    _savedLanguage = saved;
   }
 
   @override

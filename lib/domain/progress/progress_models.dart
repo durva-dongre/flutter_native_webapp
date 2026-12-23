@@ -174,8 +174,11 @@ class StudentProfile {
     required this.grade,
     this.language,
     this.courseId,
+    this.phone = '',
   });
 
+  /// Already masked by the Worker, like `98******68`. Only `get_profile` sends it.
+  final String phone;
   final String studentId;
   final String name;
   final String grade;
@@ -188,6 +191,7 @@ class StudentProfile {
     grade: (json['grade'] ?? '').toString(),
     language: json['language'] as String?,
     courseId: json['course_id'] as String?,
+    phone: (json['phone'] as String?) ?? '',
   );
 }
 

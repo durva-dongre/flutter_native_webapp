@@ -167,12 +167,31 @@ void main() {
     expect(maskPhone('+91 98765 43221'), '91XXXXXXXX21'); // digits only
     expect(maskPhone(''), '••••••••••'); // the Worker sends none: stay hidden
     expect(maskPhone('1234'), '••••'); // too short to show any digit
+    expect(maskPhone('98******68'), '98XXXXXX68'); // masked by the Worker
   });
 
   testWidgets('a phone number is shown masked', (tester) async {
     await _pump(tester, phone: '9876543221');
     expect(find.text('98XXXXXX21'), findsOneWidget);
     expect(find.text('9876543221'), findsNothing);
+  });
+
+  testWidgets('a phone number that arrives late keeps the picked language', (
+    tester,
+  ) async {
+    await _pump(tester, language: 'en', onSave: (_, _) async {});
+    await tester.tap(find.byKey(const ValueKey('edit-language')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('हिन्दी'));
+    await tester.pumpAndSettle();
+    await _pump(
+      tester,
+      language: 'en',
+      phone: '98******68',
+      onSave: (_, _) async {},
+    );
+    expect(find.text('98XXXXXX68'), findsOneWidget);
+    expect(find.text('Hindi'), findsOneWidget);
   });
 
   testWidgets('a profile that loads after the form opens is the saved one', (
