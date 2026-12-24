@@ -18,6 +18,20 @@
  * reachable by some other caller (e.g. an internal content-authoring tool), following
  * the same pattern as requireSchoolToken / requireInternalSecret elsewhere in this
  * codebase.
+ *
+ * REVISION (this change) — both speak and speakMeta now call
+ * analytics.noteFrappeCall for the upstream TTS/Gnani call that
+ * getOrCreateTtsAudio makes on a cache miss, mirroring exactly how
+ * handlers/schoolHandlers.ts already records every outbound Frappe call it
+ * makes. This endpoint never calls Frappe itself, so there was previously no
+ * record at all in frappeMethodCalled/frappeCallCount (analytics/engine.ts)
+ * of the one external backend call this handler can make — a cache hit
+ * served straight from R2 and a cache miss that round-tripped to Gnani were
+ * indistinguishable in analytics. noteFrappeCall is reused as-is (rather than
+ * adding a new, TTS-specific method to RequestAnalyticsContext) since it's
+ * already the established "note that this handler made an outbound call to
+ * an external backend" hook; it's recorded only on an actual cache miss
+ * (result.cacheHit === false), since a cache hit makes no such call.
  */
 
 import { requireStudentToken } from "../auth/middleware";
@@ -30,6 +44,13 @@ import { collectTelemetry } from "../telemetry/collector";
 import type { RequestAnalyticsContext } from "../router";
 
 const ROUTE_TTS_SPEAK = "/tts/speak";
+
+// Recorded via analytics.noteFrappeCall on a TTS cache miss (see module
+// docblock) — not an actual Frappe method name, just this handler's own
+// label for "an outbound call to Gnani happened," following the same
+// noteFrappeCall(name) call shape schoolHandlers.ts uses for its own
+// outbound calls.
+const TTS_BACKEND_CALL_LABEL = "tts.gnani.synthesize";
 
 interface SpeakBody {
   text?: unknown;
@@ -70,6 +91,9 @@ async function speak(
   const params = validateTtsRequest(body, env, cfg);
 
   const result = await getOrCreateTtsAudio(env, cfg, params);
+  if (!result.cacheHit) {
+    analytics.noteFrappeCall(TTS_BACKEND_CALL_LABEL);
+  }
 
   ctx.waitUntil(collectTelemetry(env, studentId, body._t).catch(() => {}));
 
@@ -110,6 +134,9 @@ async function speakMeta(
 
   const params = validateTtsRequest(body, env, cfg);
   const result = await getOrCreateTtsAudio(env, cfg, params);
+  if (!result.cacheHit) {
+    analytics.noteFrappeCall(TTS_BACKEND_CALL_LABEL);
+  }
 
   ctx.waitUntil(collectTelemetry(env, studentId, body._t).catch(() => {}));
 

@@ -25,9 +25,18 @@ const String schoolCodePrefix = 'SC';
 const int schoolCodeLength = 8;
 
 /// How many characters a class code is (v5: `find_class_by_code`, e.g.
-/// `JI0K9O`) -- letters and digits both, unlike the school code above, which
+/// `JI0K9`) -- letters and digits both, unlike the school code above, which
 /// is numeric only. No fixed prefix: the whole code is typed as-is.
-const int schoolClassCodeLength = 6;
+///
+/// BUG FIX: was 6. The Worker's CLASS_ID_PATTERN
+/// (worker/src/handlers/schoolHandlers.ts) validates class codes against
+/// `^[A-HJ-NP-Z2-9]{5}$` -- exactly 5 characters, matching
+/// tap_lms/tap_lms/doctype/class/class.py's own ALPHABET/CLASS_ID_LENGTH.
+/// With this at 6, a correctly-typed 5-character class code could never
+/// reach submittable length in the UI at all (the "Next"/confirm button only
+/// enables once the typed code reaches [schoolClassCodeLength] characters),
+/// so every real class code was unusable from this screen.
+const int schoolClassCodeLength = 5;
 
 /// `AppPrimaryButton` already supports `tall: true` for the app's normal
 /// 56/64-high button. The school flow asked for something a bit shorter than
@@ -562,10 +571,26 @@ class SchoolOptionRow extends StatelessWidget {
 /// sent them. Deliberately plainer than [SchoolOptionRow] (no Select chip,
 /// nothing to tap): by the time this shows, the class is already resolved,
 /// this is just confirming it before the student goes on to name search.
+///
+/// BUG FIX (ticket 9): the school name was missing on this screen even
+/// though it is known by this point (resolved earlier, held in
+/// `schoolLoginFlowProvider`'s `schoolInfo`). Added [schoolName] so the
+/// caller (`SchoolClassCodeScreen`) can pass it straight in; shown as a
+/// third, separate line under the class/teacher block rather than folded
+/// into the class heading, since it is a different kind of fact (which
+/// school, not which class).
 class SchoolClassConfirmCard extends StatelessWidget {
-  const SchoolClassConfirmCard({required this.schoolClass, super.key});
+  const SchoolClassConfirmCard({
+    required this.schoolClass,
+    this.schoolName,
+    super.key,
+  });
 
   final SchoolClass schoolClass;
+
+  /// The resolved school's display name (`SchoolInfo.schoolName`). Shown
+  /// under the class/teacher block when non-empty.
+  final String? schoolName;
 
   @override
   Widget build(BuildContext context) {
@@ -603,6 +628,17 @@ class SchoolClassConfirmCard extends StatelessWidget {
               textAlign: TextAlign.center,
               style: GoogleFonts.inter(
                 fontSize: 14,
+                color: AppTheme.subheadingColor,
+              ),
+            ),
+          ],
+          if (schoolName != null && schoolName!.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              schoolName!,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.inter(
+                fontSize: 13,
                 color: AppTheme.subheadingColor,
               ),
             ),

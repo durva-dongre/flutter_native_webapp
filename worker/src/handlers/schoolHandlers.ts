@@ -1,7 +1,19 @@
 /**
  * handlers/schoolHandlers.ts
  *
- * REVISION (this change) — resolve() no longer returns a class list.
+ * REVISION (this change) — class codes are now 5 characters, drawn from
+ * an alphabet that excludes visually ambiguous characters (0/O, 1/I),
+ * matching tap_lms/tap_lms/doctype/class/class.py's own ALPHABET/
+ * CLASS_ID_LENGTH. CLASS_ID_PATTERN (new) validates a client-typed
+ * class_id against this shape BEFORE it is ever forwarded to Frappe —
+ * same reasoning as auth/magicLink.ts's own ID_PATTERN: fail fast and
+ * explicitly on a malformed id, rather than forwarding something that
+ * can never match any class and letting Frappe's own not-found error
+ * be the only signal. Applied to findClassByCode, getClassRoster,
+ * searchStudents, and confirm — every handler in this file that takes
+ * a class_id from the request body.
+ *
+ * PRIOR REVISION — resolve() no longer returns a class list.
  * ResolveFrappeResult dropped its `classes: ClassListEntry[]` field (and the
  * now-unused ClassListEntry interface is removed), and the handler no longer
  * includes `classes` in its response. There is no schoolwide "pick your
@@ -49,6 +61,21 @@ const ROUTE_FIND_CLASS_BY_CODE = "/auth/school/find_class_by_code";
 const ROUTE_GET_CLASS_ROSTER = "/auth/school/get_class_roster";
 const ROUTE_SEARCH_STUDENTS = "/auth/school/search_students";
 const ROUTE_CONFIRM = "/auth/school/confirm";
+
+// Matches tap_lms/tap_lms/doctype/class/class.py's own ALPHABET/
+// CLASS_ID_LENGTH exactly: 5 characters, uppercase A-Z and digits 0-9,
+// with 0/O and 1/I excluded (visually ambiguous when typed by hand).
+// Validated here, before any class_id reaches Frappe, same pattern as
+// auth/magicLink.ts's ID_PATTERN — fail fast and explicitly on a
+// malformed code instead of forwarding something that can never match
+// any class.
+const CLASS_ID_PATTERN = /^[A-HJ-NP-Z2-9]{5}$/;
+
+function assertValidClassId(classId: string): void {
+  if (!CLASS_ID_PATTERN.test(classId)) {
+    throw invalidInput("class_id is not a valid class code");
+  }
+}
 
 interface ResolveBody {
   school_id?: string;
@@ -130,6 +157,7 @@ async function findClassByCode(
   if (!body.class_id || typeof body.class_id !== "string" || !body.class_id.trim()) {
     throw invalidInput("class_id missing");
   }
+  assertValidClassId(body.class_id.trim());
 
   const result = await fetchFrappe<FindClassByCodeFrappeResult>(env, FRAPPE_METHODS.findClassByCode, {
     school,
@@ -181,6 +209,7 @@ async function getClassRoster(
   if (!body.class_id || typeof body.class_id !== "string" || !body.class_id.trim()) {
     throw invalidInput("class_id missing");
   }
+  assertValidClassId(body.class_id.trim());
 
   const result = await fetchFrappe<GetClassRosterFrappeResult>(env, FRAPPE_METHODS.getClassRoster, {
     school,
@@ -231,6 +260,7 @@ async function searchStudents(
   if (!body.class_id || typeof body.class_id !== "string" || !body.class_id.trim()) {
     throw invalidInput("class_id missing");
   }
+  assertValidClassId(body.class_id.trim());
   if (!body.grade || typeof body.grade !== "string" || !body.grade.trim()) {
     throw invalidInput("grade missing");
   }
@@ -343,6 +373,7 @@ async function confirm(
   const body = (await req.json().catch(() => ({}))) as ConfirmBody;
 
   if (!body.class_id || typeof body.class_id !== "string") throw invalidInput("class_id missing");
+  assertValidClassId(body.class_id.trim());
   if (!body.student_id || typeof body.student_id !== "string") throw invalidInput("student_id missing");
   if (!body.found_via || !VALID_FOUND_VIA.has(body.found_via)) {
     throw invalidInput("found_via must be 'class_roster' or 'school_search'");

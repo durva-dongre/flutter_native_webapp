@@ -17,6 +17,14 @@
  * worker/src/handlers/profileHandlers.ts's ProfileResult type now declares.
  * This is a representative sample value only — the fixture carries no real
  * phone number, masked or otherwise.
+ *
+ * SCHOOL TOKEN HELPERS (this revision): makeSchoolToken / makeExpiredSchoolToken
+ * added, mirroring makeStudentToken/makePhoneToken and
+ * makeExpiredStudentToken/makeExpiredPhoneToken exactly — for
+ * handlers/schoolHandlers.ts's school-login flow (resolve / find_class_by_code /
+ * get_class_roster / search_students / confirm), which authenticates every
+ * post-resolve call via a "school"-kind bearer token (see auth/middleware.ts's
+ * requireSchoolToken and auth/sessionToken.ts's mintSchoolToken).
  */
 
 import type { Env } from '../../env';
@@ -30,7 +38,7 @@ import {
   hmacSign,
   stripDashes,
 } from '../../auth/hmac';
-import { mintStudentToken, mintPhoneToken } from '../../auth/sessionToken';
+import { mintStudentToken, mintPhoneToken, mintSchoolToken } from '../../auth/sessionToken';
 import { createMagicLinkV2, type ParsedDest } from '../../auth/magicLink';
 import { mintUploadToken } from '../../storage/uploadToken';
 import { mintScopeToken } from '../../storage/scopeToken';
@@ -119,18 +127,13 @@ export async function makePhoneToken(phone: string, env: Env, ttlSeconds = 77760
   return mintPhoneToken(phone, env, ttlSeconds);
 }
 
-export async function makeMagicLink(
-  env: Env,
-  opts: {
-    phone: string;
-    destType?: 'home' | 'feedback' | 'submit' | 'later' | 'gallery';
-    destId?: string;
-    ttlSeconds?: number;
-  }
-): Promise<string> {
-  const dest: ParsedDest | undefined =
-    opts.destType && opts.destType !== 'home' ? { type: opts.destType, id: opts.destId } : undefined;
-  return createMagicLinkV2(env.MAGIC_LINK_SECRET, DEFAULT_CONFIG, { phone: opts.phone, dest });
+/** Mirrors makeStudentToken/makePhoneToken exactly, for the school-login
+ *  flow's own bearer token (see auth/sessionToken.ts::mintSchoolToken,
+ *  auth/middleware.ts::requireSchoolToken). Default TTL (2592000s = 30
+ *  days) matches token.ts's own documented default for
+ *  Shared Settings.school_token_ttl_seconds. */
+export async function makeSchoolToken(school: string, env: Env, ttlSeconds = 2592000): Promise<string> {
+  return mintSchoolToken(school, env, ttlSeconds);
 }
 
 /** Hand-builds an expired student JWT by constructing claims directly and
@@ -158,6 +161,21 @@ export async function makeExpiredPhoneToken(phone: string, env: Env): Promise<st
   const payloadB64 = base64urlEncode(encoder.encode(JSON.stringify(claims)));
   const signingInput = `${headerB64}.${payloadB64}`;
   const sig = await hmacSign(env.PHONE_TOKEN_SECRET, encoder.encode(signingInput));
+  return `${signingInput}.${base64urlEncode(sig)}`;
+}
+
+/** Mirrors makeExpiredStudentToken/makeExpiredPhoneToken exactly, for the
+ *  school-login flow's own bearer token. */
+export async function makeExpiredSchoolToken(school: string, env: Env): Promise<string> {
+  const JWT_HEADER_JSON = '{"alg":"HS256","typ":"JWT"}';
+  const encoder = new TextEncoder();
+  const iat = Math.floor(Date.now() / 1000) - 1000;
+  const exp = iat - 500;
+  const claims = { typ: 'school', school, iat, exp };
+  const headerB64 = base64urlEncode(encoder.encode(JWT_HEADER_JSON));
+  const payloadB64 = base64urlEncode(encoder.encode(JSON.stringify(claims)));
+  const signingInput = `${headerB64}.${payloadB64}`;
+  const sig = await hmacSign(env.SCHOOL_TOKEN_SECRET, encoder.encode(signingInput));
   return `${signingInput}.${base64urlEncode(sig)}`;
 }
 
@@ -392,6 +410,47 @@ export const FRAPPE_FIXTURES = {
   },
   enrollEvent: { enrolled: true, already_enrolled: false },
   isEnrolled: { enrolled: true, last_activity_type: 'video', current_event_learning_unit: 'LU-0210' },
+  // Sample happy-path bodies for the school-login flow (see
+  // shared/auth/school/* and tap_app/api/school.py on the Frappe side, and
+  // handlers/schoolHandlers.ts on the Worker side).
+  resolveSchool: {
+    school: 'SCH-00123',
+    school_name: 'Zilla Parishad School',
+  },
+  findClassByCode: {
+    class_id: 'K7M9Q',
+    grade: '5',
+    division: 'A',
+    teacher_name: 'Meera Joshi',
+    course_vertical_name: 'Coding',
+  },
+  getClassRoster: {
+    roster: [{ student_id: 'STU-0001', name1: 'Asha Patil', phone_last2: '10' }],
+  },
+  searchStudents: {
+    results: [{ student_id: 'STU-0001', display_name: 'Asha Patil' }],
+    found_via: 'class_roster' as const,
+  },
+  confirmStudent: {
+    student_id: 'STU-0001',
+    name: 'Asha Patil',
+    grade: '5',
+    points: 870,
+    gems: 12,
+    current_learning_unit: 'LU-0089',
+    completed_activities: ['video'],
+    last_activity_type: 'video',
+    state_id: 'MH',
+    district_id: 'Pune',
+    school_id: 'SCH-00123',
+    state_name: 'Maharashtra',
+    district_name: 'Pune',
+    school_name: 'Zilla Parishad School',
+    course_id: 'CAATA3',
+    course_name: 'Coding',
+    language: 'mr',
+    updated_at: 1731920460,
+  },
 } as const;
 
 // ─────────────────────────────────────────────────────────────────────────

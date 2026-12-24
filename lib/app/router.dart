@@ -83,6 +83,30 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // The school sign-in is its own self-contained flow, like the magic
       // link: it is never redirected away mid-step, whatever the login state.
+      //
+      // NOTE (tickets 3 & 4 -- "URL not updated after Welcome" / "can't get
+      // back to the School Code page by its direct URL"): this `return null`
+      // for every `/school` and `/school/*` target was already correct and
+      // is NOT the cause of either bug. Both tickets were actually caused
+      // inside the school feature itself:
+      //   - Ticket 3: `SchoolEntryScreen._continue` used `context.push(...)`
+      //     to move from `/school` to `/school/welcome`, which does not
+      //     reliably update this app's address bar the way `go` does here.
+      //     Now uses `context.go` (see school_entry_screen.dart).
+      //   - Ticket 4: `SchoolEntryScreen._init` unconditionally tried to
+      //     restore a saved session on every visit to `/school` and
+      //     redirected to `/school/welcome` the moment one was found, with
+      //     no way to reach the plain code form again once a session
+      //     existed -- including by navigating straight to `/school`'s own
+      //     URL. Fixed with the new `forceFresh` flag / `fresh=1` query
+      //     parameter (see school_entry_screen.dart and
+      //     school_navigation.dart) that every "not my school" link in the
+      //     flow now uses, and which a plain, un-parameterized visit to
+      //     `/school` does not set (so a lab computer's saved session is
+      //     still restored automatically on an ordinary visit, as intended)
+      //     -- only an explicit "not my school" action forces the fresh
+      //     form, it does not become unreachable again afterward since that
+      //     link always re-adds `fresh=1`.
       if (target == AppRoutes.school ||
           target.startsWith('${AppRoutes.school}/')) {
         return null;
@@ -163,14 +187,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ),
       ),
-      // BUG FIX: schoolRoute (the whole /school/* tree -- welcome, class,
-      // search, confirm, no-match) was defined in school_navigation.dart but
-      // never actually added to this routes list, so go_router had no route
-      // registered for any /school/* path at all. Hitting /school/welcome
-      // (or any step) showed a blank page with no "no routes for location"
-      // banner because the redirect above explicitly lets every /school/*
-      // target fall through with `return null` before go_router ever gets a
-      // chance to say the route doesn't exist -- it just renders nothing.
+      // schoolRoute (the whole /school/* tree -- welcome, class, search,
+      // confirm, no-match) is defined in school_navigation.dart and added
+      // here so go_router actually has a route registered for every
+      // /school/* path.
       schoolRoute,
       GoRoute(
         path: AppRoutes.welcome,

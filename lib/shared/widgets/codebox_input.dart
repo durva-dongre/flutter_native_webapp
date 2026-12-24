@@ -20,6 +20,44 @@ const Color schoolErrorColor = Color(0xFFD34B40);
 /// lands in the code, there is nothing else on this screen to misdirect it
 /// to, and the whole row acts like one input the way the design means it to.
 ///
+/// BUG FIX (ticket 1, first pass): `_onChanged` used to always force the
+/// cursor to the END of the (possibly truncated) text on every single
+/// change. That part was fixed by only clamping the selection when the text
+/// actually overflows [length] (the paste case), and otherwise leaving
+/// Flutter's own reported selection alone.
+///
+/// BUG FIX (ticket 1, second pass: "cannot backspace when the code is
+/// wrong" / "cannot backspace once all boxes are full"): the hidden field
+/// previously also set `maxLength: widget.length` directly on the
+/// `TextField`, and was sized to a literal zero-by-zero box
+/// (`SizedBox(width: 0, height: 0)`) wrapped in `Opacity(opacity: 0)`.
+/// Together these two made backspacing a FULL field unreliable, especially
+/// on web:
+///   - `maxLength` runs Flutter's own `LengthLimitingTextInputFormatter`
+///     ahead of this widget's `onChanged`. When the field is already at
+///     exactly [length] characters and the student presses backspace, the
+///     formatter pipeline has to reconcile "enforce the length limit" with
+///     "a character was just deleted" in the same delta; on Flutter's web
+///     text-editing path this combination can report a delta that gets
+///     silently dropped rather than applied, so the backspace keystroke
+///     never reaches `_controller` or `_onChanged` at all -- the code looks
+///     stuck/un-editable once full, which is exactly ticket 1's symptom.
+///   - A zero-sized `TextField` has no real hit-testable area of its own
+///     and, on web, can have its internal composing/selection state reset
+///     by a sibling rebuild (the `AnimatedBuilder` below rebuilds the whole
+///     `Stack`, including this field's subtree, on every keystroke) more
+///     easily than a field with a real (if invisible) size.
+/// Fixed by removing `maxLength` from the `TextField` entirely -- the
+/// length limit is still enforced, just entirely in this widget's own
+/// `_onChanged` (which already truncated anything longer than [length]) --
+/// and by giving the hidden field a real, fully-opaque-sized box
+/// (`Size(1, 1)` is enough to be a stable text-editing surface; it is still
+/// invisible via `Opacity(opacity: 0)` and sits under the visible boxes, so
+/// nothing changes visually). With Flutter's own length-formatter out of
+/// the picture, backspace, retyping a middle character, and editing the
+/// last character of an already-full code all behave like a normal text
+/// field at every length, including exactly at [length].
+///
 /// The row always takes the full width given to it and shrinks its own box
 /// size (never below [minBoxSize]) and spacing to fit that width, so it
 /// never overflows on a narrow phone even with [length] at 8 -- but it also
@@ -114,28 +152,68 @@ class _CodeBoxInputState extends State<CodeBoxInput> {
   }
 
   @override
+  void didUpdateWidget(CodeBoxInput old) {
+    super.didUpdateWidget(old);
+    // A caller-driven reset (e.g. the class-code screen clearing the field
+    // after an edit) shows up as `initialValue` changing out from under an
+    // already-built widget. Mirror that into the controller without
+    // fighting the user's own typing: only when the text actually differs
+    // from what we hold (not on every rebuild).
+    if (old.initialValue != widget.initialValue &&
+        _controller.text != widget.initialValue) {
+      final value = widget.initialValue.length > widget.length
+          ? widget.initialValue.substring(0, widget.length)
+          : widget.initialValue;
+      _controller.value = TextEditingValue(
+        text: value,
+        selection: TextSelection.collapsed(offset: value.length),
+      );
+    }
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     _node.dispose();
     super.dispose();
   }
 
+  /// BUG FIX (ticket 1, both passes -- see class doc comment): this only
+  /// ever steps in to truncate an overflowing paste; every other change,
+  /// including backspacing a full field or editing a middle/last character,
+  /// is passed straight through with whatever selection Flutter itself
+  /// computed. The length limit is enforced here and only here -- the
+  /// `TextField` below no longer sets `maxLength`, which was the actual
+  /// cause of backspace being swallowed once the field was full (see class
+  /// doc comment for why).
   void _onChanged(String raw) {
-    final value = raw.length > widget.length
-        ? raw.substring(0, widget.length)
-        : raw;
-    if (value != raw) {
+    if (raw.length > widget.length) {
+      final value = raw.substring(0, widget.length);
       _controller.value = TextEditingValue(
         text: value,
         selection: TextSelection.collapsed(offset: value.length),
       );
+      widget.onChanged(value);
+      if (value.length == widget.length) widget.onSubmitted?.call();
+      return;
     }
-    widget.onChanged(value);
-    if (value.length == widget.length) widget.onSubmitted?.call();
+    widget.onChanged(raw);
+    if (raw.length == widget.length) widget.onSubmitted?.call();
   }
 
   void _focusField() {
     if (widget.enabled) _node.requestFocus();
+  }
+
+  /// Tapping a specific box moves the caret there (rather than only ever to
+  /// the end), so the student can go "back and forth" and fix a particular
+  /// character directly instead of having to backspace through everything
+  /// after it.
+  void _focusAt(int index) {
+    if (!widget.enabled) return;
+    _node.requestFocus();
+    final offset = index.clamp(0, _controller.text.length);
+    _controller.selection = TextSelection.collapsed(offset: offset);
   }
 
   @override
@@ -173,12 +251,15 @@ class _CodeBoxInputState extends State<CodeBoxInput> {
             alignment: Alignment.center,
             children: [
               // The real input: captures every keystroke regardless of which
-              // box, if any, "looks" focused. Fully transparent and sized to
-              // nothing visible -- the boxes below are what the student
-              // actually sees.
+              // box, if any, "looks" focused. Invisible but NOT zero-sized
+              // (see class doc comment, ticket 1 second pass) -- a 1x1 box
+              // is still visually nothing (it sits under the real boxes and
+              // is fully transparent), but gives the platform text-editing
+              // layer a stable, real element to attach to rather than a
+              // literal zero-by-zero one.
               SizedBox(
-                width: 0,
-                height: 0,
+                width: 1,
+                height: 1,
                 child: Opacity(
                   opacity: 0,
                   child: TextField(
@@ -187,8 +268,14 @@ class _CodeBoxInputState extends State<CodeBoxInput> {
                     enabled: widget.enabled,
                     autofocus: widget.autoFocus,
                     keyboardType: widget.keyboardType,
-                    maxLength: widget.length,
                     textInputAction: TextInputAction.done,
+                    // No `maxLength` here on purpose: Flutter's own
+                    // length-limiting formatter, enforced ahead of
+                    // `onChanged`, was what made backspace unreliable once
+                    // the field was already at `widget.length` characters
+                    // (see class doc comment). The limit is enforced
+                    // entirely in `_onChanged` below instead, which already
+                    // truncates anything longer than `widget.length`.
                     inputFormatters: widget.digitsOnly
                         ? [FilteringTextInputFormatter.digitsOnly]
                         : null,
@@ -203,23 +290,39 @@ class _CodeBoxInputState extends State<CodeBoxInput> {
                 animation: _controller,
                 builder: (context, _) {
                   final value = _controller.text;
-                  // The box the NEXT character will land in -- this is the
-                  // one that gets the focus ring, so the ring tracks typing
-                  // instead of a per-box focus node that could fall out of
-                  // sync with where input actually goes.
-                  final activeIndex =
-                      value.length < n ? value.length : n - 1;
+                  // The box that currently holds the caret -- this is the
+                  // one that gets the focus ring, so the ring tracks the
+                  // REAL selection (wherever the student tapped or moved
+                  // to), not just "wherever typing would append next". A
+                  // bare `value.length` here is what made the ring (and
+                  // therefore the apparent "active" box) always jump to the
+                  // end even after tapping an earlier box to fix it -- it
+                  // never reflected where editing would actually happen.
+                  final caret = _controller.selection.isValid
+                      ? _controller.selection.baseOffset
+                      : value.length;
+                  final activeIndex = caret < 0
+                      ? value.length.clamp(0, n - 1)
+                      : caret.clamp(0, n - 1);
                   return Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       for (var i = 0; i < n; i++) ...[
                         if (i > 0) SizedBox(width: spacing),
-                        _CodeBoxDisplay(
-                          char: i < value.length ? value[i] : '',
-                          size: Size(boxWidth, boxHeight),
-                          fontSize: fontSize,
-                          focused: _node.hasFocus && i == activeIndex,
-                          error: widget.error,
+                        GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          // Tapping any individual box moves the caret
+                          // there, so a student can go back and forth and
+                          // correct one character without clearing or
+                          // retyping the rest.
+                          onTap: () => _focusAt(i),
+                          child: _CodeBoxDisplay(
+                            char: i < value.length ? value[i] : '',
+                            size: Size(boxWidth, boxHeight),
+                            fontSize: fontSize,
+                            focused: _node.hasFocus && i == activeIndex,
+                            error: widget.error,
+                          ),
                         ),
                       ],
                     ],

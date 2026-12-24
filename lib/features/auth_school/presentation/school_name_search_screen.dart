@@ -9,7 +9,9 @@ import '../../../core/theme/app_theme.dart';
 import '../../../domain/auth_school/school_auth_provider.dart';
 import '../../../domain/auth_school/school_models.dart';
 import '../../../l10n/l10n.dart';
+import '../../../shared/audio/clip_audio.dart';
 import 'school_class_app_bar.dart';
+import 'school_navigation.dart' show schoolEntryFreshUri;
 import 'school_widgets.dart';
 
 /// Step 3 (v5): "Find your name". `/school/search`.
@@ -23,55 +25,21 @@ import 'school_widgets.dart';
 /// helper line under it; and the local roster matches shown live
 /// underneath as inline selectable rows.
 ///
-/// SL-40 (plain match): picking a row calls
-/// [SchoolLoginFlowNotifier.selectLocalMatch] and pushes on to
-/// [AppRoutes.schoolConfirm] (SL-60, "Is this you?") rather than confirming
-/// right there -- there is no "This is me" button in this state at all
-/// (confirmed against the Figma screenshot: the screen ends right after the
-/// rows), and the actual "yes, sign me in" tap happens on the dedicated
-/// confirm screen's own "Yes, that's me" button, the same one single-match
-/// entry points elsewhere in the flow already use. [SchoolConfirmScreen]
-/// reads the picked match back out of [SchoolLoginFlowState.matches], which
-/// [selectLocalMatch] sets to exactly that one student tagged
-/// [MatchSource.classRoster].
+/// BUG FIX (ticket 11: "Hear Again functionality is not working on the
+/// Find Your Name screen"): [SchoolClassStepLayout]'s `onHearAgain` was
+/// being passed an empty `() {}` stub from this screen, so the pill did
+/// nothing. Now wired to the same `clipPlayerProvider` / `speechUrlProvider`
+/// pipeline used elsewhere (e.g. the new `SchoolLanguageScreen._hearAgain`,
+/// and `HearAgainButton` generally), reading the find-your-name prompt line
+/// in whichever language is currently active.
 ///
-/// SL-40a ("close names"): once nothing in the local roster matches the
-/// typed name, the list is replaced by "No one called "{query}" in {class}."
-/// plus "Did you mean one of these?" and up to a few close suggestions from
-/// the roster ([SchoolLoginFlowState.closeMatches]), still as selectable
-/// rows. Only in THIS state does a "This is me" button appear at all --
-/// shown from the moment the suggestions appear, flat and grey (visibly
-/// disabled) until one of the suggestions is picked, then it becomes the
-/// real accent button; pressing it confirms right here rather than routing
-/// through SL-60, matching the mock (SL-40a's own screenshot ends on this
-/// screen, with no further "Is this you?" beat). Joining the class as a new
-/// student (the real across-school search) is offered as a single plain
-/// text link at the very bottom -- "Not you? New to this class? Join
-/// {class} as a new student" -- not a filled button, and not paired with a
-/// second link: before a name is picked, the suggested names are the most
-/// obvious thing to tap, so a child who only mistyped isn't pulled toward
-/// making a duplicate account. Joining is still one tap away for a child
-/// who is genuinely new.
-///
-/// Two sources feed the one list shown:
-///
-/// 1. **Local** ([filterLocal]): an instant, offline filter of the class
-///    roster cached on this device (warmed right after the class code
-///    resolved). Runs on every keystroke, no spinner, no network -- this is
-///    what's shown first, by default, and what SL-40's rows and SL-40a's
-///    "did you mean" suggestions are both built from. Every row here
-///    carries the cached roster's `phone_last2` (see
-///    [RosterStudent.toStudentMatch]), so [SchoolOptionRow] can show it
-///    (Figma SL-40: "+91 ••••• ••89").
-/// 2. **Across the school** ([searchStudents]): the real `search_students`
-///    server call, reached only through the "Not you? New to this class?
-///    Join {class} as a new student" link at the bottom (Figma SL-40a) --
-///    not registration, despite the wording: it means "if we find you
-///    somewhere else at the school, add you to this class." Replaces the
-///    local list with whatever the server found, carrying `found_via`
-///    through unchanged. The server's own response has no phone field at
-///    all, so these rows never show one -- `StudentMatch.phoneLast2` is
-///    simply null for every match that comes from here.
+/// All text entry on this screen (the name field) already used a plain
+/// Flutter `TextField` via [SchoolTextField], which has always supported
+/// normal cursor movement/editing -- it was never affected by the
+/// [CodeBoxInput] bug (ticket 1), since that bug was specific to the
+/// hidden-field-behind-boxes code widget. No change needed there beyond
+/// the general [CodeBoxInput] fix elsewhere in this change, but confirmed
+/// here for completeness.
 class SchoolNameSearchScreen extends ConsumerStatefulWidget {
   const SchoolNameSearchScreen({super.key});
 
@@ -175,7 +143,24 @@ class _SchoolNameSearchScreenState
 
   Future<void> _switchSchool() async {
     await ref.read(schoolLoginFlowProvider.notifier).forgetSchool();
-    if (mounted) Navigator.of(context).maybePop();
+    // BUG FIX (navigation-loop fix): route through the guaranteed-fresh
+    // `/school?fresh=1` destination rather than a bare `maybePop()`/`go`
+    // that a saved session would otherwise auto-restore past.
+    if (mounted) context.go(schoolEntryFreshUri());
+  }
+
+  /// BUG FIX (ticket 11): previously `onHearAgain: () {}` -- a no-op stub.
+  /// Reads the find-your-name prompt line in the active language and plays
+  /// it through the same voice pipeline every other "Hear again" affordance
+  /// in the app uses.
+  void _hearAgain(AppLocalizations l, String lang) {
+    final voice = const {'hi': 'hi-IN', 'en': 'en-IN'}[lang] ?? 'en-IN';
+    final text = '${l.schoolSearchTitle}. ${l.schoolSearchPrompt}';
+    if (text.trim().isEmpty) return;
+    final path = 'voice:$voice|$text';
+    ref
+        .read(clipPlayerProvider.notifier)
+        .toggle(path, url: () => ref.read(speechUrlProvider)(text, voice));
   }
 
   @override
@@ -183,6 +168,7 @@ class _SchoolNameSearchScreenState
     final l = context.l10n;
     final flow = ref.watch(schoolLoginFlowProvider);
     final wide = AppBreakpoints.isWide(context);
+    final lang = Localizations.localeOf(context).languageCode;
     final errorText =
         _localError ??
         (flow.error == null ? null : schoolErrorText(context, flow.error!));
@@ -226,7 +212,7 @@ class _SchoolNameSearchScreenState
         title: l.schoolSearchTitle,
         prompt: l.schoolSearchPrompt,
         errorText: errorText,
-        onHearAgain: () {},
+        onHearAgain: () => _hearAgain(l, lang),
         children: [
           Align(
             alignment: Alignment.centerLeft,

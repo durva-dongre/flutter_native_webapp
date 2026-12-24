@@ -12,11 +12,11 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@cloudflare/vitest-pool-workers": "^0.8.71",
+    "@cloudflare/vitest-pool-workers": "^0.8.19",
     "@cloudflare/workers-types": "^4.20241022.0",
     "@types/node": "^26.6.12",
     "typescript": "^5.7.3",
-    "vitest": "^2.1.4",
+    "vitest": "^3.1.4",
     "wrangler": "^3.90.0"
   },
   "allowScripts": {

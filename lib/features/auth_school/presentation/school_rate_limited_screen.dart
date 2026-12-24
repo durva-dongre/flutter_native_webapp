@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_breakpoints.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/l10n.dart';
+import '../../../shared/audio/clip_audio.dart';
 import '../../../shared/widgets/tap_buddy_disc.dart';
 
 /// SL-20b: "Let's take a short break" -- shown instead of the class-code
@@ -30,6 +31,12 @@ import '../../../shared/widgets/tap_buddy_disc.dart';
 /// [onExpired] is called once, right when the timer reaches zero, so the
 /// caller can re-enable its own form instead of this screen trying to pop
 /// itself.
+///
+/// BUG FIX (ticket 13: "Hear Again functionality is not working on the
+/// Incorrect Code Attempt screen"): `_hearAgain` used to be an empty stub
+/// (same pattern as the Welcome screen's ticket-5 bug). Now wired to the
+/// same `clipPlayerProvider` / `speechUrlProvider` pipeline, reading the
+/// rate-limited explanation line in the active language.
 class SchoolRateLimitedScreen extends ConsumerStatefulWidget {
   const SchoolRateLimitedScreen({
     required this.lockedFor,
@@ -87,10 +94,19 @@ class _SchoolRateLimitedScreenState
     super.dispose();
   }
 
+  /// BUG FIX (ticket 13): was a no-op stub. Reads the two explanatory lines
+  /// shown on this screen in the active language and plays them through the
+  /// same voice pipeline used across the rest of the school flow.
   void _hearAgain() {
-    // shortcut: no audio pipeline wired up yet for this screen -- kept so
-    // the layout matches Figma exactly and can be wired to read-aloud once
-    // that lands (see SettingsSheet._readAloud).
+    final lang = Localizations.localeOf(context).languageCode;
+    final voice = const {'hi': 'hi-IN', 'en': 'en-IN'}[lang] ?? 'en-IN';
+    final l = context.l10n;
+    final text = '${l.schoolRateLimitedTitle}. ${l.schoolRateLimitedBody}';
+    if (text.trim().isEmpty) return;
+    final path = 'voice:$voice|$text';
+    ref
+        .read(clipPlayerProvider.notifier)
+        .toggle(path, url: () => ref.read(speechUrlProvider)(text, voice));
   }
 
   String get _clock {
@@ -105,6 +121,7 @@ class _SchoolRateLimitedScreenState
     final l = context.l10n;
     final wide = AppBreakpoints.isWide(context);
     final expired = _remaining == Duration.zero;
+    final playing = ref.watch(clipPlayerProvider)?.startsWith('voice:') ?? false;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -173,7 +190,10 @@ class _SchoolRateLimitedScreenState
                           Align(
                             alignment: Alignment.center,
                             child: IntrinsicWidth(
-                              child: _HearAgainPill(onTap: _hearAgain),
+                              child: _HearAgainPill(
+                                onTap: _hearAgain,
+                                playing: playing,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 14),
@@ -300,10 +320,16 @@ class _RateLimitButton extends StatelessWidget {
 /// is private to its file) rather than shared, to keep each screen's file
 /// self-contained. No fixed height -- see that screen's own doc comment for
 /// why a hardcoded height fights the box IntrinsicWidth computes.
+///
+/// BUG FIX (ticket 13): now takes [playing] and shows a stop icon while
+/// audio plays, matching the fix applied to the Welcome screen's identical
+/// pill, so there is visible feedback that the (now-working) tap did
+/// something.
 class _HearAgainPill extends StatelessWidget {
-  const _HearAgainPill({required this.onTap});
+  const _HearAgainPill({required this.onTap, this.playing = false});
 
   final VoidCallback onTap;
+  final bool playing;
 
   @override
   Widget build(BuildContext context) {
@@ -321,8 +347,8 @@ class _HearAgainPill extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.volume_up_rounded,
+            Icon(
+              playing ? Icons.stop_circle_outlined : Icons.volume_up_rounded,
               size: 11,
               color: AppTheme.buttonColor,
             ),

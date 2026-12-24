@@ -23,6 +23,14 @@ import 'school_widgets.dart';
 /// [SchoolIsThisYouCard] exactly as before; two-or-more matches keep the
 /// existing [SchoolOptionRow] list, now inside the class app-bar frame
 /// instead of the plain one.
+///
+/// No change needed here for the "not my school" / navigation-loop fix:
+/// this screen is reached deep into a single sign-in attempt (after a class
+/// and a name match are already staged), and "Not me" here correctly means
+/// "go back to name search", not "abandon the school entirely" -- that stays
+/// a `context.pop()`, unchanged. The school-level "wrong school" action
+/// lives on the screens before this one (entry, welcome, class code), where
+/// it actually makes sense to offer.
 class SchoolConfirmScreen extends ConsumerStatefulWidget {
   const SchoolConfirmScreen({super.key});
 
